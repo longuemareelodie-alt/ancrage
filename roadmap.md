@@ -12,4 +12,5 @@
 - [x] Nana lot 02 : préparer les RPC d’invitation, validation propriétaire et autorisations sur les cinq tables.
 - [x] Nana lot 02 : préparer les adaptateurs applicatifs et les contrôles ciblés, sans activation ; 15 tests locaux réussis.
 - [x] Nana lot 02 : préparer la livraison des SQL, du rapport, des risques et des empreintes.
-- [ ] Nana lot 02 : application et branchement uniquement après autorisation explicite ; tests serveur en environnement jetable à valider avant exécution.
+- [x] Nana lot 02 : six raccordements frontend réalisés, gestion désactivée ; tests ciblés et aperçus publics vérifiés sans données réelles.
+- [ ] Nana lot 02 : SQL, service d’envoi et activation attendent autorisation ; tests serveur isolés à valider avant exécution.

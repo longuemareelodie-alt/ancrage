@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { shouldForgetInvitation, type AcceptanceResult } from "./familyAuthorization";
 
 /**
  * Inviter un proche : le lien est généré côté base, l'e-mail part via la
@@ -51,7 +52,7 @@ export interface InvitationPreview {
   personal_note?: string | null;
   inviter_first_name?: string | null;
   invited_email?: string;
-  status?: "pending" | "accepted" | "revoked" | "expired";
+  status?: "pending" | "pending_review" | "accepted" | "revoked" | "expired";
   expires_at?: string;
 }
 
@@ -70,7 +71,7 @@ export async function listMyInvitations(): Promise<Invitation[]> {
 }
 
 export class InvitationError extends Error {
-  constructor(public code: string, message: string) {
+  constructor(public code: string, message: string, public url?: string) {
     super(message);
   }
 }
@@ -81,7 +82,7 @@ export async function sendInvitation(params: {
   role: InvitationRole;
   note?: string;
   inviterFirstName?: string | null;
-}): Promise<{ token: string; url: string }> {
+}): Promise<{ token: string; url: string; sent: boolean }> {
   const { data, error } = await supabase.rpc("create_family_invitation", {
     _email: params.email,
     _role: params.role,
@@ -111,7 +112,7 @@ export async function sendInvitation(params: {
   const result = data as { token: string; role: string };
   const url = invitationUrl(result.token);
 
-  const { error: mailError } = await supabase.functions.invoke(
+  const { data: mailResult, error: mailError } = await supabase.functions.invoke(
     "send-family-invitation",
     {
       body: {
@@ -122,19 +123,22 @@ export async function sendInvitation(params: {
     },
   );
 
-  if (mailError) {
+  if (mailError || mailResult?.success !== true || typeof mailResult?.sent !== "boolean") {
     throw new InvitationError(
       "email_failed",
       "L'invitation est enregistrée mais l'e-mail n'est pas parti. Tu peux copier le lien et l'envoyer toi-même.",
+      url,
     );
   }
 
-  return { token: result.token, url };
+  return { token: result.token, url, sent: mailResult.sent };
 }
 
 export async function revokeInvitation(id: string): Promise<void> {
-  const { error } = await supabase.rpc("revoke_family_invitation", { _id: id });
-  if (error) throw new InvitationError("revoke_failed", "L'invitation n'a pas pu être annulée.");
+  const { data, error } = await supabase.rpc("revoke_family_invitation", { _id: id });
+  if (error || (data as { success?: boolean } | null)?.success !== true) {
+    throw new InvitationError("revoke_failed", "L'invitation n'a pas pu être annulée.");
+  }
 }
 
 export async function fetchInvitationByToken(token: string): Promise<InvitationPreview> {
@@ -152,48 +156,71 @@ export async function fetchInvitationByToken(token: string): Promise<InvitationP
  * ------------------------------------------------------------------ */
 
 const PENDING_KEY = "eclosia_pending_invitation";
+const PENDING_EVENT = "nana-pending-invitation-changed";
+let fallbackToken: string | null = null;
+
+export function subscribePendingInvitation(listener: () => void) {
+  const storageChanged = (event: StorageEvent) => {
+    if (event.key === PENDING_KEY || event.key === null) listener();
+  };
+  window.addEventListener(PENDING_EVENT, listener);
+  window.addEventListener("storage", storageChanged);
+  return () => {
+    window.removeEventListener(PENDING_EVENT, listener);
+    window.removeEventListener("storage", storageChanged);
+  };
+}
 
 export function rememberPendingInvitation(token: string) {
+  if (!token) return;
+  fallbackToken = token;
   try {
     if (token) localStorage.setItem(PENDING_KEY, token);
   } catch {
     /* stockage indisponible : le lien reste utilisable manuellement */
   }
+  window.dispatchEvent(new Event(PENDING_EVENT));
 }
 
 export function getPendingInvitation(): string | null {
   try {
     return localStorage.getItem(PENDING_KEY);
   } catch {
-    return null;
+    return fallbackToken;
   }
 }
 
 export function forgetPendingInvitation() {
+  fallbackToken = null;
   try {
     localStorage.removeItem(PENDING_KEY);
   } catch {
     /* rien à nettoyer */
   }
+  window.dispatchEvent(new Event(PENDING_EVENT));
 }
 
 /**
  * Marque l'invitation comme acceptée si l'adresse du compte correspond.
  * Silencieux par nature : ça ne doit jamais gêner l'entrée dans l'app.
  */
-export async function acceptPendingInvitation(): Promise<boolean> {
-  const token = getPendingInvitation();
-  if (!token) return false;
+export async function acceptStoredFamilyInvitation(token = getPendingInvitation()): Promise<AcceptanceResult | null> {
+  if (!token) return null;
 
   const { data, error } = await supabase.rpc("accept_family_invitation", {
     _token: token,
   });
-  if (error) return false;
-
-  const result = data as { accepted?: boolean; reason?: string } | null;
-  // On ne réessaie indéfiniment que si l'adresse ne correspond pas encore.
-  if (result?.accepted || result?.reason === "not_found" || result?.reason === "not_valid") {
+  if (error) throw error;
+  const result = data as unknown as AcceptanceResult | null;
+  // Une réponse tardive ne doit jamais effacer une nouvelle invitation.
+  if (result && shouldForgetInvitation(result) && getPendingInvitation() === token) {
     forgetPendingInvitation();
   }
-  return !!result?.accepted;
+  return result;
+}
+
+/** Compatibilité historique : demande prise en compte, jamais preuve d’autorisation. */
+export async function acceptPendingInvitation(): Promise<boolean> {
+  try { return !!(await acceptStoredFamilyInvitation())?.accepted; }
+  catch { return false; }
 }

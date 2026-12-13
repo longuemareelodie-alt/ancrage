@@ -24,7 +24,10 @@ const Invitation = () => {
       setPreview({ found: false });
       return;
     }
-    fetchInvitationByToken(token).then(setPreview);
+    let active = true;
+    setPreview(null);
+    fetchInvitationByToken(token).then(result => { if (active) setPreview(result); });
+    return () => { active = false; };
   }, [token]);
 
   if (!preview) {
@@ -65,13 +68,13 @@ const Invitation = () => {
                   : "Le lien semble incomplet. Vérifie l'e-mail reçu, ou demande une nouvelle invitation."}
             </p>
           </>
-        ) : preview.status === "accepted" ? (
+        ) : preview.status === "accepted" || preview.status === "pending_review" ? (
           <>
             <h1 className="mt-6 font-serif text-2xl leading-snug text-night">
-              Tu as déjà rejoint Éclosia 🌸
+              Ton invitation a été prise en compte
             </h1>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-              Connecte-toi pour retrouver ton espace.
+              Le propriétaire choisit ce qu’il partage avec toi. Accepter une invitation ne donne aucun accès automatique.
             </p>
             <Link
               to="/auth"
@@ -89,12 +92,13 @@ const Invitation = () => {
                 : "Tu es invité·e"}{" "}
               à rejoindre Éclosia
             </h1>
-            <p className="mt-3 text-sm text-muted-foreground">
+            {preview.role && <p className="mt-3 text-sm text-muted-foreground">
               En tant que{" "}
               <span className="font-medium text-foreground">
-                {roleLabel(preview.role ?? "")}
+                {roleLabel(preview.role)}
               </span>
-            </p>
+            </p>}
+            {!preview.role && <p className="mt-3 text-sm text-muted-foreground">Connecte-toi avec l’adresse qui a reçu cette invitation pour la vérifier.</p>}
 
             {preview.personal_note && (
               <p className="mt-6 rounded-2xl bg-muted/50 px-5 py-4 text-sm italic leading-relaxed text-foreground/80">

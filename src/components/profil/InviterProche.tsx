@@ -16,6 +16,7 @@ import {
 
 const statusLabel: Record<string, string> = {
   pending: "En attente",
+  pending_review: "À valider par le propriétaire",
   accepted: "A rejoint",
   revoked: "Annulée",
   expired: "Expirée",
@@ -69,7 +70,7 @@ const InviterProche = ({ firstName }: { firstName?: string | null }) => {
     if (!email.trim() || !role) return;
     setSending(true);
     try {
-      const { url } = await sendInvitation({
+      const { url, sent } = await sendInvitation({
         email,
         role,
         note: note.trim() || undefined,
@@ -78,8 +79,8 @@ const InviterProche = ({ firstName }: { firstName?: string | null }) => {
       setLastLink(url);
       if (navigator.vibrate) navigator.vibrate(12);
       toast({
-        title: "Invitation envoyée 🌸",
-        description: `${email.trim()} va recevoir ton invitation.`,
+        title: sent ? "Invitation envoyée 🌸" : "Invitation enregistrée, e-mail non envoyé",
+        description: sent ? `${email.trim()} va recevoir ton invitation.` : "Tu peux copier le lien et le transmettre toi-même.",
       });
       setEmail("");
       setNote("");
@@ -87,7 +88,8 @@ const InviterProche = ({ firstName }: { firstName?: string | null }) => {
       setOpen(false);
       load();
     } catch (e) {
-      const err = e as { code?: string; message?: string };
+      const err = e as { code?: string; message?: string; url?: string };
+      if (err.url) { setLastLink(err.url); void load(); }
       toast({
         title: "Invitation non envoyée",
         description: err.message ?? "Réessaie dans un instant.",
@@ -264,7 +266,7 @@ const InviterProche = ({ firstName }: { firstName?: string | null }) => {
                   </p>
                 </div>
                 <div className="flex flex-shrink-0 items-center gap-1">
-                  {status === "pending" && (
+                  {["pending", "pending_review", "accepted"].includes(status) && (
                     <button
                       onClick={() => cancel(inv)}
                       className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-muted"

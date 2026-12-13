@@ -31,15 +31,16 @@ const Auth = () => {
 
   // Invitation reçue : on prépare le terrain (adresse préremplie, jeton gardé)
   useEffect(() => {
+    setInvitationHint(null);
     if (!invitationToken) return;
     rememberPendingInvitation(invitationToken);
     let active = true;
     fetchInvitationByToken(invitationToken).then((inv) => {
       if (!active || !inv.found || inv.status !== "pending") return;
       if (inv.invited_email) setEmail(inv.invited_email);
-      setInvitationHint(
-        `${inv.inviter_first_name ? `${inv.inviter_first_name} t'a invité·e` : "Tu as été invité·e"} en tant que ${roleLabel(inv.role ?? "").toLowerCase()}. Connecte-toi avec cette adresse pour rattacher l'invitation.`,
-      );
+      setInvitationHint(inv.role
+        ? `${inv.inviter_first_name ? `${inv.inviter_first_name} t'a invité·e` : "Tu as été invité·e"} en tant que ${roleLabel(inv.role).toLowerCase()}. Connecte-toi avec l’adresse confirmée qui a reçu cette invitation. Aucun accès n’est accordé automatiquement.`
+        : "Tu as reçu une invitation personnelle. Connecte-toi avec l’adresse confirmée qui l’a reçue pour la vérifier. Aucun accès n’est accordé automatiquement.");
     });
     return () => {
       active = false;
