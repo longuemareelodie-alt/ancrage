@@ -8,4 +8,8 @@
 - [x] 6. Menu « Explorer Éclosia » avec recherche et catégories
 - [x] 7. Bouton jour/nuit sans chevauchement (en-tête Aujourd'hui + Menu)
 - [x] 8. Vérification téléphone de tous les écrans
-- [ ] Plus tard (à décider) : droits d'accès par membre et par proche invité
+- [x] Nana lot 01 : modèle additif appliqué ; clôture du contrôle d’historique des migrations.
+- [x] Nana lot 02 : préparer les RPC d’invitation, validation propriétaire et autorisations sur les cinq tables.
+- [x] Nana lot 02 : préparer les adaptateurs applicatifs et les contrôles ciblés, sans activation ; 15 tests locaux réussis.
+- [x] Nana lot 02 : préparer la livraison des SQL, du rapport, des risques et des empreintes.
+- [ ] Nana lot 02 : application et branchement uniquement après autorisation explicite ; tests serveur en environnement jetable à valider avant exécution.
