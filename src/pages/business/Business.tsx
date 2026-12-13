@@ -95,7 +95,9 @@ const Business = () => {
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) return;
     const { id, ...rest } = editing;
-    const clean = Object.fromEntries(Object.entries(rest).map(([k, v]) => [k, v === "" ? null : v]));
+    const clean = Object.fromEntries(
+      Object.entries(rest).map(([k, v]) => [k, v === "" ? null : v]),
+    ) as Partial<Omit<Contact, "id">>;
     const { error } = id
       ? await supabase.from("business_contacts").update(clean).eq("id", id)
       : await supabase.from("business_contacts").insert({ ...clean, first_name: editing.first_name!, user_id: auth.user.id });
