@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Loader2, Mic, PenLine, Square, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,7 +16,7 @@ const HelpNowBlock = ({ next }: { next: { title: string; to: string } | null }) 
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
-  const [ctx, setCtx] = useState<HelpContext | null>(null);
+  const { user } = useAuth();
   const [result, setResult] = useState<HelpResult | null>(null);
   const [more, setMore] = useState(false);
 
@@ -26,28 +28,24 @@ const HelpNowBlock = ({ next }: { next: { title: string; to: string } | null }) 
     onError: (m) => toast({ description: m }),
   });
 
-  useEffect(() => {
-    if (!open || ctx) return;
-    (async () => {
-      const { data: auth } = await supabase.auth.getUser();
-      const uid = auth.user?.id;
-      if (!uid) return;
+  const { data: ctx, isPending: contextLoading, isError: contextError, refetch } = useQuery<HelpContext>({
+    queryKey: ["help-now-context", user?.id],
+    enabled: open && !!user,
+    queryFn: async () => {
+      const uid = user!.id;
       const [family, contacts, supports] = await Promise.all([
         supabase.from("family_medical_profiles").select("id, first_name").eq("user_id", uid),
         supabase.from("business_contacts").select("id, first_name, last_exchange_date, next_action").eq("user_id", uid),
         supabase.from("autonomy_supports").select("id, title, support_type, profile_id").eq("user_id", uid).eq("archived", false).limit(200),
       ]);
-      setCtx({
-        family: family.data ?? [],
-        contacts: contacts.data ?? [],
-        supports: supports.data ?? [],
-        next: null,
-      });
-    })();
-  }, [open, ctx]);
+      const failed = [family, contacts, supports].find((response) => response.error);
+      if (failed) throw failed.error;
+      return { family: family.data ?? [], contacts: contacts.data ?? [], supports: supports.data ?? [], next: null };
+    },
+  });
 
   const run = (value = text) => {
-    if (!value.trim()) return;
+    if (!value.trim() || !ctx || contextError) return;
     setMore(false);
     setResult(helpNow(value, { ...(ctx ?? { family: [], contacts: [], supports: [], next: null }), next }));
   };
@@ -126,11 +124,13 @@ const HelpNowBlock = ({ next }: { next: { title: string; to: string } | null }) 
               className="mt-3 w-full resize-none rounded-[16px] border border-border/70 bg-card px-4 py-3 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary/50"
             />
           )}
+          {open && contextLoading && <p role="status" className="mt-3 text-xs text-muted-foreground">Je retrouve tes proches et tes supports…</p>}
+          {open && contextError && <div role="alert" className="mt-3 text-sm text-muted-foreground">Je n'ai pas pu retrouver tes informations. <button onClick={() => void refetch()} className="underline">Réessayer</button></div>}
           <div className="mt-3 grid grid-cols-2 gap-2">
             {open ? (
               <button
                 onClick={() => run()}
-                disabled={!text.trim()}
+                disabled={!text.trim() || contextLoading || contextError || !ctx}
                 className="flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
               >
                 M'aider <ArrowRight className="h-4 w-4" />

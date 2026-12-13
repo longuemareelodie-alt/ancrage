@@ -23,3 +23,6 @@
 - [x] Nana lot 03 : SQL de bascule et retour arrière adaptés, lectures partagées raccordées, espaces privés préservés ; contrôles locaux ciblés réussis sans migration active.
 - [x] Nana lot 03 : SQL autorisé appliqué sur Nana actif ; sept anciennes politiques retirées, droits et empreintes des données contrôlés, compilation réussie.
 - [ ] Nana lot 03 : publication attend une autorisation distincte ; parcours réels multi-comptes et accès aux fichiers restent à vérifier après publication.
+
+- [x] Finalisation quotidienne : champs des statistiques corrigés et erreurs visibles ; aide immédiate attend le contexte du compte.
+- [ ] Vider ma tête : reprise après échec partiel à sécuriser lors d’une intervention dédiée (budget actuel limité).

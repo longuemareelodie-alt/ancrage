@@ -12,3 +12,6 @@
 - Nana family authorization mutations must verify the household owner and serialize on the household row before invitation or membership locks, to keep consent and revocation atomic.
 - Keep unapproved Nana lot 03 SQL under `.lovable/prepared/nana-lot03`; shared profile reads go through `src/lib/familyProfiles.ts` and shared screens stay read-only even when direct RPC mutations exist.
 - Child observation history stays append-only in every path and rollback: a follow-up before final Save inserts a new observation, never an update.
+
+- Daily statistics use existing date and completion fields and surface read failures, so unavailable counts never appear as zero.
+- Help-now context is query-keyed by account and matching waits for successful context loading, so family suggestions cannot use empty or another account’s data.

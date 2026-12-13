@@ -1,5 +1,6 @@
 import { entriesForMonth } from "@/lib/budgetMonth";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { BarChart3, Heart, Wallet, CheckCircle2, BookOpen, Calendar, TrendingUp, TrendingDown, Sparkles } from "lucide-react";
 import {
@@ -22,43 +23,42 @@ interface Stats {
   emotions: { date: string; mood: string; created_at: string }[];
   moods: { mood: string; created_at: string }[];
   budget: { kind: string; category: string; amount_cents: number; month: string | null; created_at: string }[];
-  todos: { is_done: boolean; created_at: string; completed_at: string | null }[];
+  todos: { done: boolean; created_at: string }[];
   journal: { created_at: string }[];
-  agenda: { created_at: string; starts_at: string }[];
-  appointments: { date: string }[];
+  agenda: { created_at: string; event_date: string }[];
+  appointments: { appointment_at: string }[];
 }
 
 export default function Statistiques() {
   const { user } = useAuth();
-  const [loading, setLoading] = useState(true);
-  const [data, setData] = useState<Stats | null>(null);
-
-  useEffect(() => {
-    if (!user) return;
-    (async () => {
-      setLoading(true);
-      const since = subDays(new Date(), 30).toISOString();
+  const { data, isPending: loading, isError, refetch } = useQuery<Stats>({
+    queryKey: ["daily-statistics", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const now = new Date();
+      const since = subDays(now, 30).toISOString();
       const [e, m, b, t, j, a, ap] = await Promise.all([
-        supabase.from("emotion_checkins").select("date,mood,created_at").eq("user_id", user.id).gte("created_at", since).order("created_at"),
-        supabase.from("mood_responses").select("mood,created_at").eq("user_id", user.id).gte("created_at", since).order("created_at"),
-        supabase.from("budget_entries").select("kind,category,amount_cents,month,created_at").eq("user_id", user.id),
-        supabase.from("todo_items").select("is_done,created_at,completed_at").eq("user_id", user.id).gte("created_at", since),
-        supabase.from("private_journal_entries").select("created_at").eq("user_id", user.id).gte("created_at", since),
-        supabase.from("agenda_events").select("created_at,starts_at").eq("user_id", user.id).gte("starts_at", since),
-        supabase.from("appointments").select("date").eq("user_id", user.id).gte("date", subDays(new Date(), 90).toISOString().slice(0, 10)),
+        supabase.from("emotion_checkins").select("emotion,created_at").eq("user_id", user!.id).gte("created_at", since).order("created_at"),
+        supabase.from("mood_responses").select("mood,created_at").eq("user_id", user!.id).gte("created_at", since).order("created_at"),
+        supabase.from("budget_entries").select("kind,category,amount_cents,month,created_at").eq("user_id", user!.id),
+        supabase.from("todo_items").select("done,created_at").eq("user_id", user!.id).gte("created_at", since),
+        supabase.from("private_journal_entries").select("created_at").eq("user_id", user!.id).gte("created_at", since),
+        supabase.from("agenda_events").select("created_at,event_date").eq("user_id", user!.id).gte("event_date", since.slice(0, 10)),
+        supabase.from("appointments").select("appointment_at").eq("user_id", user!.id).gte("appointment_at", subDays(now, 90).toISOString()).lte("appointment_at", now.toISOString()),
       ]);
-      setData({
-        emotions: (e.data as any) || [],
-        moods: (m.data as any) || [],
-        budget: entriesForMonth((b.data as any) || []),
-        todos: (t.data as any) || [],
-        journal: (j.data as any) || [],
-        agenda: (a.data as any) || [],
-        appointments: (ap.data as any) || [],
-      });
-      setLoading(false);
-    })();
-  }, [user]);
+      const failed = [e, m, b, t, j, a, ap].find((result) => result.error);
+      if (failed) throw failed.error;
+      return {
+        emotions: (e.data ?? []).map((entry) => ({ date: entry.created_at.slice(0, 10), mood: entry.emotion, created_at: entry.created_at })),
+        moods: m.data ?? [],
+        budget: entriesForMonth(b.data ?? []),
+        todos: t.data ?? [],
+        journal: j.data ?? [],
+        agenda: a.data ?? [],
+        appointments: ap.data ?? [],
+      };
+    },
+  });
 
   const emotionSeries = useMemo(() => {
     if (!data) return [];
@@ -98,7 +98,7 @@ export default function Statistiques() {
 
   const productivity = useMemo(() => {
     if (!data) return { done: 0, total: 0, rate: 0 };
-    const done = data.todos.filter((t) => t.is_done).length;
+    const done = data.todos.filter((t) => t.done).length;
     return { done, total: data.todos.length, rate: data.todos.length ? Math.round((done / data.todos.length) * 100) : 0 };
   }, [data]);
 
@@ -113,6 +113,13 @@ export default function Statistiques() {
     }
     return streak;
   }, [data]);
+
+  if (isError) {
+    return <div className="min-h-screen bg-background px-5 py-12 text-center">
+      <p role="alert">Tes statistiques n'ont pas pu être chargées. Tes données sont toujours conservées.</p>
+      <button onClick={() => void refetch()} className="mt-4 rounded-full bg-primary px-5 py-3 text-primary-foreground">Réessayer</button>
+    </div>;
+  }
 
   if (loading || !data) {
     return (
