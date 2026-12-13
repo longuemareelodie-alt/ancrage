@@ -1233,8 +1233,8 @@
   },
   "payment_pending": {
     "pending": {
-      "title": "Activation de ton accès en cours…",
-      "text": "Ton paiement a bien été reçu. On confirme ton accès à vie dans quelques secondes.",
+      "title": "Vérification de ton paiement…",
+      "text": "Nous attendons la confirmation du paiement et de ton accès à vie.",
       "hint": "Ne ferme pas cette page, on s'occupe de tout."
     },
     "confirmed": {

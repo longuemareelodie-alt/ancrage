@@ -161,7 +161,7 @@ const PaymentPending = () => {
           body: { paymentId },
         });
         if (error || !data?.status) return "still_open";
-        if (data.status === "paid" || data.status === "authorized") return "paid";
+        if (data.status === "paid") return "paid";
         if (["canceled", "failed", "expired"].includes(data.status)) return "terminal_failure";
         return "still_open";
       } catch {
@@ -212,6 +212,13 @@ const PaymentPending = () => {
       setAttempts(attempt);
       updateLastState("checking");
 
+      const mollieStatus = await checkMollieStatus();
+      if (cancelled.current) return;
+      if (mollieStatus === "terminal_failure") {
+        navigate("/payment-canceled", { replace: true });
+        return;
+      }
+
       const { data, error } = await withRetry(
         () =>
           supabase
@@ -225,7 +232,7 @@ const PaymentPending = () => {
       if (cancelled.current) return;
 
       // Confirmation : Premium activé.
-      const confirmed = data?.is_premium === true;
+      const confirmed = data?.is_premium === true && (!paymentId || mollieStatus === "paid");
 
       if (!error && data && confirmed) {
         setStatus("confirmed");
@@ -259,16 +266,7 @@ const PaymentPending = () => {
       setTimeout(poll, POLL_INTERVAL_MS);
     };
 
-    // Kick off: check Mollie status first to short-circuit cancel/failure.
-    (async () => {
-      const mollieStatus = await checkMollieStatus();
-      if (cancelled.current) return;
-      if (mollieStatus === "terminal_failure") {
-        navigate("/payment-canceled", { replace: true });
-        return;
-      }
-      poll();
-    })();
+    poll();
 
     return () => {
       cancelled.current = true;
@@ -327,7 +325,7 @@ const PaymentPending = () => {
               <p className="text-sm text-muted-foreground">
                 {user
                   ? t("payment_pending.confirmed.text")
-                  : "Ton accès est activé. Tu vas recevoir un email pour créer ton mot de passe et te connecter."}
+                  : "Ton paiement est confirmé. L’activation de ton accès peut prendre un instant. Consulte l’email pour créer ton mot de passe, ou connecte-toi si tu as déjà un compte."}
               </p>
             </div>
             {user ? (
@@ -340,7 +338,7 @@ const PaymentPending = () => {
                 to="/activation-compte"
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground"
               >
-                J'ai reçu mon email
+                Activer mon compte
                 <ArrowRight className="h-4 w-4" />
               </Link>
             )}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { CheckCircle, Sparkles, ArrowRight, Download, Loader2, BookOpen, Compass } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -9,7 +9,9 @@ import logo from "@/assets/logo-ancrage.png";
 import { haptic } from "@/lib/feedback";
 
 const PaymentSuccess = () => {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
+  const [accessConfirmed, setAccessConfirmed] = useState(false);
   const [searchParams] = useSearchParams();
   const paymentIdFromUrl = searchParams.get("payment_id");
   const [firstName, setFirstName] = useState("");
@@ -20,7 +22,7 @@ const PaymentSuccess = () => {
 
   useEffect(() => {
     // Célébration discrète : une vibration douce, jamais de confettis.
-    haptic("success");
+    if (accessConfirmed) haptic("success");
     if (typeof window !== "undefined") {
       try {
         const raw = window.localStorage.getItem("ancrage:pendingCheckin");
@@ -38,16 +40,28 @@ const PaymentSuccess = () => {
         // ignore
       }
     }
-  }, []);
+  }, [accessConfirmed]);
 
   useEffect(() => {
-    if (!user) return;
+    if (authLoading) return;
+    const pendingUrl = paymentIdFromUrl
+      ? `/payment-pending?payment_id=${encodeURIComponent(paymentIdFromUrl)}`
+      : "/payment-pending";
+    if (!user) {
+      navigate(pendingUrl, { replace: true });
+      return;
+    }
     supabase
       .from("profiles")
-      .select("first_name")
+      .select("first_name, is_premium")
       .eq("user_id", user.id)
       .single()
-      .then(({ data }) => {
+      .then(({ data, error }) => {
+        if (error || data?.is_premium !== true) {
+          navigate(pendingUrl, { replace: true });
+          return;
+        }
+        setAccessConfirmed(true);
         if (data?.first_name) setFirstName(data.first_name);
       });
 
@@ -69,7 +83,7 @@ const PaymentSuccess = () => {
           setLatestPaymentId(data.payment_id);
         }
       });
-  }, [user, paymentIdFromUrl]);
+  }, [user, authLoading, paymentIdFromUrl, navigate]);
 
   const handleDownloadInvoice = async () => {
     if (!latestPaymentId || downloadingInvoice) return;
@@ -111,6 +125,10 @@ const PaymentSuccess = () => {
       setDownloadingInvoice(false);
     }
   };
+
+  if (!accessConfirmed) {
+    return <div className="flex min-h-screen items-center justify-center bg-background" role="status">Vérification de ton accès…</div>;
+  }
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-6">

@@ -1,3 +1,4 @@
+import { FunctionsHttpError } from "@supabase/supabase-js";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -60,10 +61,11 @@ export const useMolliePayment = () => {
         }
       );
 
-      const structuredError =
-        (error as { context?: { error?: string } } | null)?.context?.error ??
-        (data as { error?: string } | null)?.error ??
-        null;
+      let structuredError = (data as { error?: string } | null)?.error ?? null;
+      if (error instanceof FunctionsHttpError) {
+        const details = await error.context.clone().json().catch(() => null);
+        structuredError = details?.error ?? structuredError;
+      }
 
       if (structuredError === "promo_not_allowed_for_product") {
         toast.error("Les codes promo ne sont pas applicables sur cette offre.");

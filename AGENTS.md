@@ -22,3 +22,5 @@
 - Day reviews extend the account-owned `daily_planner` row and existing task/emotion data; only rows with `review_saved_at` may influence next-day ranking, and missing feelings stay unknown.
 - Day review writes use `reviewSaveQueue` to serialize revisioned snapshots and upsert the same account/day row; show “saved” only after the latest revision is server-confirmed, keep failures pending for retry, and wait for confirmation before in-app leave.
 - Onboarding steps come from `src/lib/onboardingSteps.ts` over the existing profile: known answers are skipped, nothing is required, and completion is stored on `profiles.onboarding_completed_at` as well as locally, so it never re-shows on another device.
+
+- Payment return screens must distinguish a paid Mollie payment from account access: authorized is not paid, and success content requires a server-read premium profile, to avoid premature confirmations.

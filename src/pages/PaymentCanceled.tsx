@@ -21,13 +21,13 @@ const PaymentCanceled = () => {
         <div className="space-y-2">
           <h1 className="text-2xl font-bold">Paiement non finalisé</h1>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            Aucune somme n'a été débitée. Tu peux réessayer quand tu te sens prête.
+            Le paiement n’a pas été confirmé. Si une opération apparaît sur ton compte bancaire, vérifie son statut avant de réessayer.
           </p>
         </div>
 
         <div className="space-y-2">
           <Link
-            to="/comparaison"
+            to="/#tarif"
             className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25"
           >
             <RefreshCw className="h-4 w-4" />
