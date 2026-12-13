@@ -74,7 +74,9 @@ Deno.serve(async (req) => {
 
     // Parse body: redirectUrl, promoCode, product, and (for guests) guestEmail
     let redirectUrl = "https://ancrage.lovable.app/dashboard?payment=success";
-    let webhookUrl = `${supabaseUrl}/functions/v1/mollie-webhook`;
+    // Mollie must always call our own webhook. Never let a checkout caller
+    // choose an outbound destination.
+    const webhookUrl = `${supabaseUrl}/functions/v1/mollie-webhook`;
     let rawPromoCode: string | null = null;
     let rawProduct: string | null = null;
     let guestEmail: string | null = null;
@@ -85,7 +87,6 @@ Deno.serve(async (req) => {
     try {
       const body = await req.json();
       if (body?.redirectUrl) redirectUrl = body.redirectUrl;
-      if (body?.webhookUrl) webhookUrl = body.webhookUrl;
       if (typeof body?.promoCode === "string") rawPromoCode = body.promoCode;
       if (typeof body?.product === "string") rawProduct = body.product;
       if (typeof body?.guestEmail === "string") guestEmail = body.guestEmail.trim().toLowerCase();

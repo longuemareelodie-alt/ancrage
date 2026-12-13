@@ -1,6 +1,7 @@
 import { sendAppEmail } from "../_shared/transactional-email-templates/send-app-email.ts";
 import { corsHeaders } from "https://esm.sh/@supabase/supabase-js@2.95.0/cors";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
+import { isServiceRoleCredential } from "./auth.ts";
 
 // Sends:
 //  - email reminders 24h and 1h before each appointment
@@ -25,19 +26,7 @@ Deno.serve(async (req) => {
   const presented =
     (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "") ||
     (req.headers.get("apikey") ?? "");
-  const isServiceRole = (() => {
-    if (!presented) return false;
-    if (presented === serviceKey) return true;
-    const parts = presented.split(".");
-    if (parts.length < 2) return false;
-    try {
-      const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-      const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
-      return JSON.parse(atob(padded)).role === "service_role";
-    } catch {
-      return false;
-    }
-  })();
+  const isServiceRole = isServiceRoleCredential(presented, serviceKey);
   let cronOk = false;
   const cronToken = req.headers.get("x-cron-token");
   if (!isServiceRole && cronToken) {
