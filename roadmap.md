@@ -26,3 +26,4 @@
 
 - [x] Finalisation quotidienne : champs des statistiques corrigés et erreurs visibles ; aide immédiate attend le contexte du compte.
 - [x] Vider ma tête : brouillon privé persistant, restauration et identifiants stables pour les reprises sans doublons.
+- [x] Copilote intelligent : profil existant, objectifs et priorités du jour raccordés ; temps disponible et accompagnement modifiables ; huit tests de règles et six contrôles navigateur fictifs réussis, sans déploiement.

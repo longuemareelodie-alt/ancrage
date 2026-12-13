@@ -91,10 +91,26 @@ const Onboarding = () => {
       if (!uid) return;
       const { data } = await supabase
         .from("profiles")
-        .select("first_name")
+        .select("first_name, preferred_needs, challenges, organization_goal, caregiver_role, address_style, address_custom")
         .eq("user_id", uid)
         .maybeSingle();
-      if (alive) setFirstName(data?.first_name ?? "");
+      if (alive) {
+        setFirstName(data?.first_name ?? "");
+        if (needsOnly && data) {
+          setNeeds((current) => ({
+            ...current,
+            places: data.preferred_needs ?? [],
+            difficulties: data.challenges ?? [],
+            goals: data.organization_goal ?? [],
+          }));
+          setState((current) => ({
+            ...current,
+            role: (data.caregiver_role as OnboardingState["role"]) ?? current.role,
+            addressStyle: (data.address_style as OnboardingState["addressStyle"]) ?? current.addressStyle,
+            addressCustom: data.address_custom ?? current.addressCustom,
+          }));
+        }
+      }
     })();
     return () => {
       alive = false;

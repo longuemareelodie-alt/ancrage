@@ -9,6 +9,12 @@ import {
   type DurationSample,
 } from "@/lib/pulseDurations";
 import { emitPulseChange, onPulseChange } from "@/lib/pulseBus";
+import { useCopilotProfile } from "@/hooks/useCopilotProfile";
+import {
+  canSuggestHabits,
+  readDayPriorities,
+  selectCopilotActions,
+} from "@/lib/copilotProfile";
 
 /**
  * ⚡ Prochaine action — le cœur de PULSE.
@@ -24,7 +30,7 @@ import { emitPulseChange, onPulseChange } from "@/lib/pulseBus";
  */
 export type NextAction = {
   id: string;
-  source: "tache" | "rdv" | "famille" | "business" | "habitude";
+  source: "tache" | "rdv" | "famille" | "business" | "habitude" | "priorite";
   rowId: string;
   label: string;
   minutes: number;
@@ -38,23 +44,12 @@ export type NextAction = {
   to: string;
   /** Peut être cochée directement (tâches uniquement). */
   completable: boolean;
-};
-
-/** Effort maximal acceptable selon l'état du cerveau du jour. */
-const maxMinutesFor = (state: BrainState | null) => {
-  switch (state) {
-    case "ko":
-      return 5;
-    case "sature":
-      return 10;
-    case "moyen":
-      return 20;
-    default:
-      return 999;
-  }
+  /** Pourquoi cette action remonte, affiché seulement si la personne le souhaite. */
+  reason: string | null;
 };
 
 export function useNextAction(brainState: BrainState | null) {
+  const { profile: copilotProfile } = useCopilotProfile();
   const [queue, setQueue] = useState<NextAction[]>([]);
   const [loading, setLoading] = useState(true);
   const [tick, setTick] = useState(0);
@@ -81,7 +76,7 @@ export function useNextAction(brainState: BrainState | null) {
       const dayEnd = new Date(iso + "T23:59:59").toISOString();
       const horizon = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
 
-      const [todos, appts, events, samples, profiles, vaccins, medEvents, skips, relances, habits, checks] =
+      const [todos, appts, events, samples, profiles, vaccins, medEvents, skips, relances, habits, checks, planner] =
         await Promise.all([
           supabase
             .from("todo_items")
@@ -136,6 +131,7 @@ export function useNextAction(brainState: BrainState | null) {
             .limit(10),
           supabase.from("habits").select("id, name").eq("archived", false).limit(20),
           supabase.from("habit_checks").select("habit_id").eq("day", iso).limit(50),
+          supabase.from("daily_planner").select("priorities").eq("user_id", uid).eq("day", iso).maybeSingle(),
         ]);
 
       if (cancelled) return;
@@ -171,6 +167,7 @@ export function useNextAction(brainState: BrainState | null) {
           profileId,
           to,
           completable,
+          reason: null,
           weight,
         });
       };
@@ -233,6 +230,21 @@ export function useNextAction(brainState: BrainState | null) {
         );
       });
 
+      const dayPriorities = readDayPriorities(planner.data?.priorities);
+      dayPriorities.forEach((priority) => {
+        push(
+          "p",
+          "priorite",
+          `${iso}-${priority.index}`,
+          priority.text,
+          guessDomain(priority.text),
+          null,
+          "/plus/organisation",
+          false,
+          0.5,
+        );
+      });
+
       (todos.data ?? []).forEach((t) => {
         const late = !!t.due_date && t.due_date < iso;
         const dueToday = t.due_date === iso;
@@ -265,8 +277,9 @@ export function useNextAction(brainState: BrainState | null) {
         );
       });
 
-      // 🌿 Habitudes : seulement quand la tête a de la place (GO / Moyen).
-      if (brainState === "go" || brainState === "moyen") {
+      // 🌿 Habitudes : seulement quand la tête et la journée ont de la place.
+      const scheduledCount = (appts.data?.length ?? 0) + (events.data?.length ?? 0) + (medEvents.data?.length ?? 0);
+      if (canSuggestHabits(brainState, scheduledCount, dayPriorities.length)) {
         const done = new Set((checks.data ?? []).map((c) => c.habit_id as string));
         (habits.data ?? [])
           .filter((h) => !done.has(h.id))
@@ -278,25 +291,21 @@ export function useNextAction(brainState: BrainState | null) {
       // Reporté aujourd'hui → on le garde, mais en fin de file.
       const skipped = new Set((skips.data ?? []).map((s) => s.action_key as string));
 
-      const max = maxMinutesFor(brainState);
-      const fits = items.filter((i) => i.minutes <= max);
-      // Les jours saturés ou KO, on ne remonte jamais une action trop lourde.
-      const strict = brainState === "ko" || brainState === "sature";
-      const pool = fits.length || strict ? fits : items;
-      pool.sort(
-        (a, b) =>
-          Number(skipped.has(a.id)) - Number(skipped.has(b.id)) ||
-          a.weight - b.weight ||
-          a.minutes - b.minutes,
-      );
-
-      setQueue(pool.map(({ weight: _w, ...rest }) => rest));
+      const pool = selectCopilotActions(items, { brainState, skipped, profile: copilotProfile });
+      setQueue(pool.map(({ weight: _w, ...rest }) => ({
+        ...rest,
+        reason: rest.source === "priorite"
+          ? "Dans tes priorités du jour"
+          : rest.source === "rdv"
+            ? "Déjà prévu aujourd'hui"
+            : null,
+      })));
       setLoading(false);
     })();
     return () => {
       cancelled = true;
     };
-  }, [brainState, tick]);
+  }, [brainState, tick, copilotProfile]);
 
   /** On note l'heure où l'action arrive devant les yeux. */
   const head = queue[0];

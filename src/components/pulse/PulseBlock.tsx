@@ -10,6 +10,8 @@ import PulseDictation from "@/components/pulse/PulseDictation";
 import MascotAvatar from "@/components/pulse/MascotAvatar";
 import SpeakButton from "@/components/pulse/SpeakButton";
 import { STYLE_FOR_STATE, voiceForChild } from "@/data/softVoices";
+import { useCopilotProfile } from "@/hooks/useCopilotProfile";
+import type { CopilotPreferences } from "@/lib/copilotProfile";
 
 /**
  * PULSE — le moteur quotidien, posé en haut d'« Aujourd'hui ».
@@ -19,6 +21,15 @@ const PulseBlock = ({ onChange }: { onChange?: () => void }) => {
   const navigate = useNavigate();
   const { state, save } = usePulseState();
   const { next, others, remaining, complete, skip, rename } = useNextAction(state);
+  const { profile, savePreferences, saving } = useCopilotProfile();
+
+  const updatePreferences = async (patch: Partial<CopilotPreferences>) => {
+    try {
+      await savePreferences({ ...profile.preferences, ...patch });
+    } catch {
+      toast({ description: "Ta préférence n'a pas pu être enregistrée. Réessaie dans un instant." });
+    }
+  };
 
   const hint = BRAIN_STATES.find((s) => s.id === state)?.hint;
 
@@ -123,6 +134,9 @@ const PulseBlock = ({ onChange }: { onChange?: () => void }) => {
                   {next.learned ? " (d'après tes habitudes)" : ""}
                   {remaining > 1 ? ` · ${remaining - 1} autre${remaining > 2 ? "s" : ""} ensuite` : ""}
                 </p>
+                {profile.preferences.guidance === "contexte" && next.reason && (
+                  <p className="mt-1 text-xs text-primary-dark">{next.reason}</p>
+                )}
                 <div className="mt-2">
                   <SpeakButton
                     text={`${next.label}${next.who ? `, pour ${next.who}` : ""}. Environ ${next.minutes} minutes.`}
@@ -182,7 +196,9 @@ const PulseBlock = ({ onChange }: { onChange?: () => void }) => {
         ) : (
           <>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              Rien ne t'attend pour l'instant 🌸
+              {profile.preferences.availableMinutes
+                ? `Rien de prévu ne rentre dans ${profile.preferences.availableMinutes} min. Tu peux choisir un autre créneau, sans rien changer à tes tâches.`
+                : "Rien ne t'attend pour l'instant 🌸"}
             </p>
             <Link
               to="/pulse/vider-ma-tete"
@@ -209,6 +225,59 @@ const PulseBlock = ({ onChange }: { onChange?: () => void }) => {
           }
         />
       </div>
+
+      <details className="mt-4 rounded-[20px] border border-border/60 bg-card px-4 py-3">
+        <summary className="cursor-pointer list-none text-xs font-semibold text-primary-dark">
+          Adapter les suggestions de Nana
+        </summary>
+        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+          Nana utilise seulement ce que tu as renseigné. Tu peux changer ces choix à tout moment.
+        </p>
+        <fieldset disabled={saving} className="mt-4">
+          <legend className="text-xs font-semibold text-foreground">Mon temps disponible</legend>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {[5, 10, 20, 30, 60].map((minutes) => (
+              <button
+                key={minutes}
+                type="button"
+                aria-pressed={profile.preferences.availableMinutes === minutes}
+                onClick={() => void updatePreferences({ availableMinutes: minutes })}
+                className={`min-h-[40px] rounded-full border px-3 text-xs font-medium ${profile.preferences.availableMinutes === minutes ? "border-primary bg-primary/10 text-foreground" : "border-border/70 text-muted-foreground"}`}
+              >
+                {minutes} min
+              </button>
+            ))}
+            <button
+              type="button"
+              aria-pressed={profile.preferences.availableMinutes === null}
+              onClick={() => void updatePreferences({ availableMinutes: null })}
+              className={`min-h-[40px] rounded-full border px-3 text-xs font-medium ${profile.preferences.availableMinutes === null ? "border-primary bg-primary/10 text-foreground" : "border-border/70 text-muted-foreground"}`}
+            >
+              Sans limite
+            </button>
+          </div>
+        </fieldset>
+        <fieldset disabled={saving} className="mt-4">
+          <legend className="text-xs font-semibold text-foreground">Mon accompagnement</legend>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {([
+              ["essentiel", "Juste l'action"],
+              ["contexte", "Avec le pourquoi"],
+            ] as const).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={profile.preferences.guidance === value}
+                onClick={() => void updatePreferences({ guidance: value })}
+                className={`min-h-[40px] rounded-full border px-3 text-xs font-medium ${profile.preferences.guidance === value ? "border-primary bg-primary/10 text-foreground" : "border-border/70 text-muted-foreground"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        {saving && <p role="status" className="mt-3 text-xs text-muted-foreground">Enregistrement…</p>}
+      </details>
 
       {/* 3 — L'équipe : six compagnons, six domaines */}
       <div className="mt-4 border-t border-border/60 pt-3">

@@ -17,3 +17,4 @@
 - Help-now context is query-keyed by account and matching waits for successful context loading, so family suggestions cannot use empty or another account’s data.
 
 - Brain-dump drafts persist per account in Cloud, with row IDs saved before writes and insert-on-conflict-ignore retries, so partial saves and repeat confirmation never overwrite existing entries or duplicate them.
+- Copilot preferences stay in `profiles.personalization_prefs.copilot`, read through `useCopilotProfile`, and next-action ranking reuses existing goals and daily planner data: one profile and one suggestion engine, never parallel stores.
