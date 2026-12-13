@@ -20,6 +20,15 @@ import { toast } from "@/hooks/use-toast";
 import { useSearchParams } from "react-router-dom";
 import { DIFFICULTY_OPTIONS, GOAL_OPTIONS, PLACE_OPTIONS, computeSpaces, saveSpaces } from "@/lib/spaces";
 import { usePulseState, type BrainState } from "@/hooks/usePulseState";
+import { CHOICE_STEP, nextStep, onboardingPath, type KnownProfile } from "@/lib/onboardingSteps";
+import { CalendarDays, Brain, Star, Sparkles } from "lucide-react";
+
+const FIRST_ACTIONS = [
+  { to: "/organisation", icon: CalendarDays, label: "Organiser ma journée", hint: "Rendez-vous et tâches, à ta mesure" },
+  { to: "/pulse/vider-ma-tete", icon: Brain, label: "Vider ma tête", hint: "Tout noter, trier ensuite" },
+  { to: "/organisation?priorite=1", icon: Star, label: "Définir une priorité", hint: "Une seule chose qui compte aujourd'hui" },
+  { to: "/aujourdhui?copilote=1", icon: Sparkles, label: "Demander au copilote", hint: "Une prochaine action simple" },
+];
 
 const ENERGY: { id: BrainState; dot: string; label: string; hint: string; symbol: string }[] = [
   { id: "go", dot: "🟢", symbol: "▲", label: "GO", hint: "J'ai de l'énergie" },
@@ -38,6 +47,7 @@ const NEEDS_KEY = "eclosia_needs_draft";
 
 
 
+const ENERGY_STEP_SAVED = 4;
 const ease = [0.22, 1, 0.36, 1] as const;
 
 const stepVariants = {
@@ -54,7 +64,11 @@ const Onboarding = () => {
   const [saving, setSaving] = useState(false);
   const [params] = useSearchParams();
   const needsOnly = params.get("besoins") === "1";
-  const TOTAL = needsOnly ? 5 : 8;
+  const mode = params.get("completer") === "1" ? "complete" : "full";
+  const [known, setKnown] = useState<KnownProfile | null>(null);
+  const [ready, setReady] = useState(needsOnly);
+  const path = useMemo(() => (needsOnly ? [0, 1, 2, 3, 4] : onboardingPath(known, mode)), [needsOnly, known, mode]);
+  const TOTAL = path.length;
   const { save: setBrain } = usePulseState();
   const [needs, setNeeds] = useState<Needs>(() => {
     try {
@@ -94,9 +108,21 @@ const Onboarding = () => {
         .select("first_name, preferred_needs, challenges, organization_goal, caregiver_role, address_style, address_custom")
         .eq("user_id", uid)
         .maybeSingle();
+      const { count } = await supabase
+        .from("family_medical_profiles")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", uid)
+        .eq("relation", "enfant");
       if (alive) {
         setFirstName(data?.first_name ?? "");
-        if (needsOnly && data) {
+        const k: KnownProfile = { ...(data ?? {}), childCount: count ?? 0 };
+        setKnown(k);
+        if (!needsOnly) {
+          const p = onboardingPath(k, params.get("completer") === "1" ? "complete" : "full");
+          setState((current) => ({ ...current, step: p.includes(current.step) && current.step !== CHOICE_STEP ? current.step : p[0] }));
+        }
+        setReady(true);
+        if (data) {
           setNeeds((current) => ({
             ...current,
             places: data.preferred_needs ?? [],
@@ -129,12 +155,9 @@ const Onboarding = () => {
     [state.addressStyle, state.addressCustom, firstName]
   );
 
-  const canContinue = () => {
-    if (step === 1) return needs.places.length > 0;
-    if (step === 5) return !!state.role;
-    if (step === 6) return !!state.addressStyle;
-    return true;
-  };
+  // Aucune réponse n'est obligatoire : on peut avancer sans choisir.
+  const canContinue = () => true;
+  const stepIndex = Math.max(0, path.indexOf(step));
 
   const next = async () => {
     if (step === 4) {
@@ -148,8 +171,10 @@ const Onboarding = () => {
         return;
       }
     }
-    if (step < TOTAL - 1) set({ step: step + 1 });
-    else void finish();
+    if (needsOnly) { if (step < 4) set({ step: step + 1 }); return; }
+    const n = nextStep(path, step);
+    if (n === CHOICE_STEP || n === null) { await finish(); return; }
+    set({ step: n });
   };
 
   const sendWelcome = () => {
@@ -160,6 +185,7 @@ const Onboarding = () => {
 
   const later = () => {
     if (needsOnly) { navigate("/mon-eclosia"); return; }
+    if (mode === "complete") { navigate("/aujourdhui"); return; }
     markOnboardingDone();
     sendWelcome();
     toast({ description: "Tu peux reprendre quand tu veux, c'est gardé." });
@@ -168,14 +194,15 @@ const Onboarding = () => {
 
   const finish = async () => {
     setSaving(true);
+    if (!path.includes(ENERGY_STEP_SAVED)) await saveNeeds();
     const res = await persistOnboarding(state, children);
     setSaving(false);
     if (!res.ok) {
       markOnboardingDone();
+      toast({ description: "Certaines réponses n'ont pas pu être gardées. Tu pourras les compléter plus tard." });
     }
-    sendWelcome();
-    toast({ description: "C'est prêt. Éclosia s'adapte à toi. 🌸" });
-    navigate("/aujourdhui");
+    if (mode !== "complete") sendWelcome();
+    set({ step: CHOICE_STEP });
   };
 
   const updateChild = (i: number, patch: Partial<ChildDraft>) =>
@@ -192,6 +219,14 @@ const Onboarding = () => {
     "w-full rounded-[22px] border border-border/70 bg-card px-5 py-4 text-left transition-all duration-300 hover:border-primary/60";
   const selected = "border-primary bg-primary/10 shadow-[0_10px_30px_-18px_hsl(var(--primary))]";
 
+  if (!ready) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <Loader2 className="h-5 w-5 animate-spin text-primary" aria-label="Chargement" />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <div className="mx-auto flex min-h-screen w-full max-w-lg flex-col px-6 pb-10 pt-10">
@@ -199,9 +234,9 @@ const Onboarding = () => {
         <div className="mb-8">
           <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground">
             <span>
-              Étape {step + 1} sur {TOTAL}
+              {step === CHOICE_STEP ? "C'est prêt" : `Étape ${stepIndex + 1} sur ${TOTAL}`}
             </span>
-            {step > 0 && (
+            {step > 0 && step !== CHOICE_STEP && (
               <button
                 type="button"
                 onClick={later}
@@ -215,7 +250,7 @@ const Onboarding = () => {
             <motion.div
               className="h-full rounded-full bg-primary"
               initial={false}
-              animate={{ width: `${((step + 1) / TOTAL) * 100}%` }}
+              animate={{ width: `${((stepIndex + 1) / TOTAL) * 100}%` }}
               transition={{ duration: 0.7, ease }}
             />
           </div>
@@ -241,16 +276,19 @@ const Onboarding = () => {
                   className="mx-auto mb-8 flex h-24 w-24 items-center justify-center rounded-full bg-primary/15 text-5xl"
                   aria-hidden="true"
                 >
-                  🌸
+                  🐰
                 </motion.div>
-                <h1 className="font-serif text-3xl leading-snug text-foreground">
-                  Bienvenue dans Éclosia 🌸
+                <h1 className="text-3xl font-semibold leading-snug text-foreground">
+                  Bienvenue dans Nana
                 </h1>
                 <p className="mx-auto mt-4 max-w-sm text-base leading-relaxed text-muted-foreground">
-                  On ne va pas tout te montrer.
-                  <br />
-                  Juste ce dont tu as besoin.
+                  Ton copilote du quotidien : journée, famille, rendez-vous, tâches et objectifs perso.
                 </p>
+                <ul className="mx-auto mt-6 max-w-sm space-y-2 text-left text-sm text-foreground">
+                  <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />Tu choisis ce que tu partages. Rien n'est obligatoire.</li>
+                  <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />Nana propose, tu décides.</li>
+                  <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />Deux minutes suffisent. Le reste viendra au fil du temps.</li>
+                </ul>
               </div>
             )}
 
@@ -259,11 +297,11 @@ const Onboarding = () => {
                 null,
                 { k: "places" as const, title: "Qu'est-ce qui prend le plus de place dans ta tête actuellement ?", opts: PLACE_OPTIONS },
                 { k: "difficulties" as const, title: "Qu'est-ce qui te pèse le plus en ce moment ?", opts: DIFFICULTY_OPTIONS },
-                { k: "goals" as const, title: "Qu'aimerais-tu qu'Éclosia t'aide à faire en premier ?", opts: GOAL_OPTIONS },
+                { k: "goals" as const, title: "Qu'aimerais-tu que Nana t'aide à faire en premier ?", opts: GOAL_OPTIONS },
               ][step]!;
               return (
                 <div>
-                  <h1 className="font-serif text-2xl leading-snug text-foreground">{cfg.title}</h1>
+                  <h1 className="text-2xl font-semibold leading-snug text-foreground">{cfg.title}</h1>
                   <p className="mt-2 text-sm text-muted-foreground">Plusieurs réponses possibles.</p>
                   <div className="mt-6 space-y-2.5">
                     {cfg.opts.map((o) => {
@@ -289,8 +327,8 @@ const Onboarding = () => {
 
             {step === 4 && (
               <div>
-                <h1 className="font-serif text-2xl leading-snug text-foreground">Et aujourd'hui, tu te sens comment ?</h1>
-                <p className="mt-2 text-sm text-muted-foreground">Éclosia adapte ta journée à ton énergie.</p>
+                <h1 className="text-2xl font-semibold leading-snug text-foreground">Et aujourd'hui, tu te sens comment ?</h1>
+                <p className="mt-2 text-sm text-muted-foreground">Nana adapte ta journée à ton énergie.</p>
                 <div className="mt-6 space-y-2.5">
                   {ENERGY.map((e) => {
                     const on = needs.energy === e.id;
@@ -320,11 +358,11 @@ const Onboarding = () => {
             {/* 2 — Rôle */}
             {step === 5 && (
               <div>
-                <h1 className="font-serif text-2xl leading-snug text-foreground">
+                <h1 className="text-2xl font-semibold leading-snug text-foreground">
                   Quel est ton rôle auprès de l'enfant ?
                 </h1>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Les mots d'Éclosia s'adapteront à toi.
+                  Les mots de Nana s'adapteront à toi.
                 </p>
                 <div className="mt-6 space-y-2.5">
                   {CAREGIVER_ROLES.map((r) => (
@@ -348,7 +386,7 @@ const Onboarding = () => {
             {/* 3 — Formule d'appel */}
             {step === 6 && (
               <div>
-                <h1 className="font-serif text-2xl leading-snug text-foreground">
+                <h1 className="text-2xl font-semibold leading-snug text-foreground">
                   Comment souhaites-tu être appelée ?
                 </h1>
                 <p className="mt-2 text-sm text-muted-foreground">
@@ -391,11 +429,11 @@ const Onboarding = () => {
             {/* 4 — Enfants */}
             {step === 7 && (
               <div>
-                <h1 className="font-serif text-2xl leading-snug text-foreground">
+                <h1 className="text-2xl font-semibold leading-snug text-foreground">
                   Parle-moi de ton enfant.
                 </h1>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Le prénom suffit pour commencer. Tout reste modifiable, quand tu veux.
+                  Facultatif. Le prénom suffit, et tu peux passer cette étape.
                 </p>
 
                 <div className="mt-6 space-y-4">
@@ -483,11 +521,37 @@ const Onboarding = () => {
               </div>
             )}
 
+            {step === CHOICE_STEP && (
+              <div>
+                <h1 className="text-2xl font-semibold leading-snug text-foreground">Par quoi veux-tu commencer ?</h1>
+                <p className="mt-2 text-sm text-muted-foreground">Une petite action, au choix. Tu pourras faire le reste plus tard.</p>
+                <div className="mt-6 space-y-2.5">
+                  {FIRST_ACTIONS.map((a) => (
+                    <button
+                      key={a.to}
+                      type="button"
+                      onClick={() => navigate(a.to)}
+                      className={`${cardBase} flex min-h-[60px] items-center gap-3`}
+                    >
+                      <a.icon className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                      <span className="flex-1">
+                        <span className="block text-sm font-semibold text-foreground">{a.label}</span>
+                        <span className="block text-xs text-muted-foreground">{a.hint}</span>
+                      </span>
+                      <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                    </button>
+                  ))}
+                </div>
+                <button type="button" onClick={() => navigate("/aujourdhui")} className="mt-5 w-full text-center text-xs text-muted-foreground underline-offset-4 hover:underline">
+                  Juste découvrir Nana
+                </button>
+              </div>
+            )}
           </motion.div>
         </AnimatePresence>
 
         {/* Action unique */}
-        <div className="mt-8 space-y-3">
+        {step !== CHOICE_STEP && <div className="mt-8 space-y-3">
           <button
             type="button"
             onClick={() => void next()}
@@ -499,11 +563,11 @@ const Onboarding = () => {
             ) : (
               <>
                 {step === 0
-                  ? "Personnaliser mon Éclosia"
+                  ? "Commencer"
                   : needsOnly && step === 4
                     ? "Enregistrer"
-                  : step === TOTAL - 1
-                    ? "Entrer dans Éclosia"
+                  : !needsOnly && nextStep(path, step) === CHOICE_STEP
+                    ? "C'est bon"
                     : "Continuer"}
                 <ArrowRight className="h-4 w-4" />
               </>
@@ -515,10 +579,10 @@ const Onboarding = () => {
               onClick={later}
               className="w-full text-center text-xs text-muted-foreground underline-offset-4 hover:underline"
             >
-              Plus tard
+              Passer l'accueil
             </button>
           )}
-        </div>
+        </div>}
       </div>
     </div>
   );

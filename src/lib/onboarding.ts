@@ -122,13 +122,28 @@ export function hasCompletedOnboarding(): boolean {
   }
 }
 
-export function markOnboardingDone() {
+export function markOnboardingDone(syncAccount = true) {
   if (typeof window === "undefined") return;
   try {
     localStorage.setItem(ONBOARDING_DONE_KEY, "1");
   } catch {
     /* ignore */
   }
+  // Gardé sur le compte : l'accueil ne revient pas sur un autre appareil.
+  if (syncAccount) {
+    void supabase.auth.getUser().then(({ data }) => {
+      const uid = data.user?.id;
+      if (!uid) return;
+      void supabase.from("profiles").update({ onboarding_completed_at: new Date().toISOString() }).eq("user_id", uid).is("onboarding_completed_at", null);
+    });
+  }
+}
+
+/** Remet l'accueil à revoir (sans toucher aux réponses déjà données). */
+export async function resetOnboardingDone() {
+  try { localStorage.removeItem(ONBOARDING_DONE_KEY); } catch { /* ignore */ }
+  const { data } = await supabase.auth.getUser();
+  if (data.user) await supabase.from("profiles").update({ onboarding_completed_at: null }).eq("user_id", data.user.id);
 }
 
 /** Construit la formule d'appel utilisée partout dans l'application. */
@@ -230,9 +245,9 @@ export async function persistOnboarding(
     await supabase
       .from("profiles")
       .update({
-        caregiver_role: state.role,
-        address_style: state.addressStyle,
-        address_custom: state.addressCustom || null,
+        // Seulement les réponses données : on n'efface jamais ce qui existe.
+        ...(state.role ? { caregiver_role: state.role } : {}),
+        ...(state.addressStyle ? { address_style: state.addressStyle, address_custom: state.addressCustom || null } : {}),
         onboarding_completed_at: new Date().toISOString(),
       })
       .eq("user_id", uid);
@@ -260,7 +275,7 @@ export async function persistOnboarding(
       await supabase.from("family_medical_profiles").insert(rows);
     }
 
-    markOnboardingDone();
+    markOnboardingDone(false);
     clearDraft();
     return { ok: true };
   } catch {

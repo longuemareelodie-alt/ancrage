@@ -1,3 +1,4 @@
+import { resetOnboardingDone } from "@/lib/onboarding";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Settings as SettingsIcon, RotateCcw, Check } from "lucide-react";
 import { useState } from "react";
@@ -34,6 +35,7 @@ export default function Parametres() {
       localStorage.removeItem(PARENT_TYPE_CHOSEN_KEY);
       localStorage.removeItem(SCHOOL_CONTEXT_CHOSEN_KEY);
     } catch { /* noop */ }
+    void resetOnboardingDone();
     setConfirmReset(false);
     toast.success("Onboarding réinitialisé", {
       description: "Il s'affichera à votre prochaine visite de l'accueil.",

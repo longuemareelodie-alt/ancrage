@@ -23,7 +23,7 @@ import { celebrate } from "@/lib/gentleBadges";
 
 import { useProgressStats } from "@/hooks/useProgressStats";
 import { toast } from "@/hooks/use-toast";
-import { getCachedAddressLabel, hasCompletedOnboarding } from "@/lib/onboarding";
+import { getCachedAddressLabel, hasCompletedOnboarding, markOnboardingDone } from "@/lib/onboarding";
 import { DayNightButton } from "@/components/DayNightToggle";
 
 /**
@@ -96,7 +96,18 @@ const Aujourdhui = () => {
 
   // Premier passage : on propose l'accueil personnalisé, jamais imposé deux fois.
   useEffect(() => {
-    if (!hasCompletedOnboarding()) navigate("/bienvenue", { replace: true });
+    if (hasCompletedOnboarding()) return;
+    // Déjà vu sur un autre appareil ? On ne le remontre pas.
+    let alive = true;
+    void (async () => {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) return;
+      const { data, error } = await supabase.from("profiles").select("onboarding_completed_at").eq("user_id", auth.user.id).maybeSingle();
+      if (!alive || error) return;
+      if (data?.onboarding_completed_at) markOnboardingDone(false);
+      else navigate("/bienvenue", { replace: true });
+    })();
+    return () => { alive = false; };
   }, [navigate]);
 
   /** Formule d'appel choisie pendant l'accueil, sinon le prénom. */
