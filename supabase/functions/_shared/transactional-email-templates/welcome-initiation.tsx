@@ -4,7 +4,7 @@ import {
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
 
-const SITE_NAME = "Nana"
+const SITE_NAME = "Nanãh"
 const SITE_URL = "https://www.digitalmamanlibre.com"
 
 interface WelcomeInitiationProps {
@@ -23,11 +23,11 @@ const WelcomeInitiationEmail = ({ firstName, actionUrl }: WelcomeInitiationProps
   return (
     <Html lang="fr" dir="ltr">
       <Head />
-      <Preview>Ton accès NANA est activé 💛</Preview>
+      <Preview>Ton accès NANÃH est activé 💛</Preview>
       <Body style={main}>
         <Container style={container}>
           <Section style={logoSection}>
-            <Text style={logoText}>NANA</Text>
+            <Text style={logoText}>NANÃH</Text>
           </Section>
 
           <Heading style={h1}>
@@ -77,7 +77,7 @@ const WelcomeInitiationEmail = ({ firstName, actionUrl }: WelcomeInitiationProps
 
 export const template = {
   component: WelcomeInitiationEmail,
-  subject: "Ton accès NANA est activé 💛",
+  subject: "Ton accès NANÃH est activé 💛",
   displayName: 'Welcome',
   previewData: { firstName: 'Marie', actionUrl: 'https://example.com/reset-password' },
 } satisfies TemplateEntry

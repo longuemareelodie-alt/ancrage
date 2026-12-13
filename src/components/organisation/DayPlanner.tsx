@@ -268,7 +268,7 @@ export default function DayPlanner({ userId, onChange }: { userId: string; onCha
       {p.light_day && <p className="rounded-2xl bg-secondary px-4 py-3 text-sm text-foreground">Journée légère : une seule priorité et peu de tâches. Le reste peut attendre. ❤️</p>}
 
       <Card title="Une journée à ta mesure" tone="soft">
-        <p className="text-sm text-muted-foreground">Nana garde les rendez-vous et l'urgent visibles, puis adapte le nombre de tâches proposées.</p>
+        <p className="text-sm text-muted-foreground">Nanãh garde les rendez-vous et l'urgent visibles, puis adapte le nombre de tâches proposées.</p>
         <fieldset disabled={savingPreferences} className="mt-4">
           <legend className="text-xs font-semibold text-foreground">Mon énergie</legend>
           <div className="mt-2 grid grid-cols-4 gap-2">

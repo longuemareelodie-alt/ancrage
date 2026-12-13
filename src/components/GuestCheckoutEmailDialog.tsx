@@ -39,7 +39,7 @@ const GuestCheckoutEmailDialog = ({ open, onOpenChange, onSubmit, loading = fals
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Ton email pour activer Nana</DialogTitle>
+          <DialogTitle>Ton email pour activer Nanãh</DialogTitle>
           <DialogDescription>
             Il sert à créer ton compte et à t’envoyer ton lien d’accès après le paiement.
           </DialogDescription>

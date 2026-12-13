@@ -50,7 +50,7 @@ const PersonalizeBanner = () => {
       <p className="text-sm font-semibold text-foreground">Compléter mon profil, quand tu veux</p>
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
         {toComplete > 0
-          ? `${toComplete} petite${toComplete > 1 ? "s" : ""} question${toComplete > 1 ? "s" : ""} pour que Nana t'aide mieux. Ce que tu as déjà dit ne sera pas redemandé.`
+          ? `${toComplete} petite${toComplete > 1 ? "s" : ""} question${toComplete > 1 ? "s" : ""} pour que Nanãh t'aide mieux. Ce que tu as déjà dit ne sera pas redemandé.`
           : "Quatre petites questions pour ne voir que ce dont tu as besoin. Rien n'est supprimé."}
       </p>
       <div className="mt-3 flex gap-2">

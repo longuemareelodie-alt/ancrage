@@ -59,10 +59,10 @@ export const Hero = (p: CTA) => (
     <div className="mx-auto max-w-[1200px] text-center">
       <h1 className="font-wide text-[clamp(1.9rem,7.6vw,4.1rem)] font-bold uppercase leading-[0.98] tracking-[-0.01em]">
         <span className="mb-4 block font-sans text-[12px] leading-normal font-semibold tracking-[0.2em] text-night-foreground/70 md:text-[13px]">
-          Nana, l'appli pour mamans
+          Nanãh, l'appli pour mamans
         </span>
         <span className="block text-night-foreground">Ta tête est pleine.</span>
-        <span className="block text-primary">Nana fait le tri.</span>
+        <span className="block text-primary">Nanãh fait le tri.</span>
       </h1>
       <p className="mx-auto mt-6 max-w-xl text-[16px] leading-relaxed text-night-foreground/75 md:text-[18px]">
         Ta famille, tes enfants, ta santé, ta maison, ton budget, ton business et toi.{" "}
@@ -133,12 +133,12 @@ const ETATS = [
 export const Mecanisme = (p: CTA) => (
   <section id="mecanisme" className="px-5 pt-24 md:pt-32">
     <div className="mx-auto max-w-[900px] text-center">
-      <p className="font-wide text-[12px] font-bold uppercase tracking-[0.2em] text-primary">Le cœur d'Nana</p>
+      <p className="font-wide text-[12px] font-bold uppercase tracking-[0.2em] text-primary">Le cœur d'Nanãh</p>
       <h2 className="mt-3 font-wide text-[clamp(1.7rem,4.6vw,3rem)] font-bold uppercase leading-[1.02]">
-        Même quand tu n'as plus d'énergie, <span className="text-primary">Nana sait simplifier.</span>
+        Même quand tu n'as plus d'énergie, <span className="text-primary">Nanãh sait simplifier.</span>
       </h2>
       <p className="mx-auto mt-4 max-w-lg text-[16px] leading-relaxed text-night-foreground/75">
-        Tu dis comment va ta tête. Nana te donne <strong className="font-semibold text-night-foreground">une seule prochaine action</strong>, à ta mesure. Tu peux la reporter d'un geste.
+        Tu dis comment va ta tête. Nanãh te donne <strong className="font-semibold text-night-foreground">une seule prochaine action</strong>, à ta mesure. Tu peux la reporter d'un geste.
       </p>
       <ul className="mt-8 grid gap-3 text-left sm:grid-cols-2">
         {ETATS.map((x) => (
@@ -149,7 +149,7 @@ export const Mecanisme = (p: CTA) => (
         ))}
       </ul>
       <p className="mx-auto mt-6 max-w-lg text-[15.5px] text-night-foreground/80">
-        Et quand tout déborde : <strong className="text-night-foreground">« Vider ma tête »</strong>. Tu écris ou dictes en vrac, Nana trie en rendez-vous, tâches et relances.
+        Et quand tout déborde : <strong className="text-night-foreground">« Vider ma tête »</strong>. Tu écris ou dictes en vrac, Nanãh trie en rendez-vous, tâches et relances.
       </p>
     </div>
   </section>
@@ -160,7 +160,7 @@ export const RappelOffre = (p: CTA) => (
   <section className="px-5 pt-20 text-center md:pt-28">
     <p className="mx-auto max-w-lg text-[17px] leading-relaxed text-night-foreground md:text-[19px]">
       Tu n'as pas besoin de multiplier les applications.{" "}
-      <strong className="font-semibold text-primary">Nana rassemble ton quotidien et t'aide à avancer une chose à la fois.</strong>
+      <strong className="font-semibold text-primary">Nanãh rassemble ton quotidien et t'aide à avancer une chose à la fois.</strong>
     </p>
     <div className="mt-6 flex flex-col items-center gap-2.5">
       <PillCTA {...p} from="rappel" />
@@ -175,7 +175,7 @@ const FEATURES = [
     n: "01",
     label: "Aujourd'hui",
     title: "Une seule chose à faire.",
-    text: "Tu dis comment va ta tête. Nana sort une seule prochaine action, à ta mesure. Le reste attend sans te peser.",
+    text: "Tu dis comment va ta tête. Nanãh sort une seule prochaine action, à ta mesure. Le reste attend sans te peser.",
     gain: "Tu sais quoi faire, même les jours sans énergie.",
     chips: ["GO · Moyen · Saturé · KO", "Reporter", "M'apaiser", "Dictée"],
     screen: <ScreenTodayKO />,
@@ -193,8 +193,8 @@ const FEATURES = [
     n: "03",
     label: "Vider ma tête",
     title: "Tu déposes. Elle range.",
-    text: "Écris ou dicte tout en vrac. Nana trie : rendez-vous, tâches, relances, observations sur tes enfants.",
-    gain: "Tu déposes tes pensées, Nana les organise.",
+    text: "Écris ou dicte tout en vrac. Nanãh trie : rendez-vous, tâches, relances, observations sur tes enfants.",
+    gain: "Tu déposes tes pensées, Nanãh les organise.",
     chips: ["Écrire ou dicter", "Tri en un geste", "M'aide maintenant"],
     screen: <ScreenDump />,
   },
@@ -277,13 +277,13 @@ export const Histoire = () => {
         <div className="text-center md:text-left">
           <p className="font-wide text-[12px] font-bold uppercase tracking-[0.2em] text-primary">Mon histoire</p>
           <h2 className="mt-3 font-wide text-[clamp(1.7rem,4.6vw,3rem)] font-bold uppercase leading-[1.02]">
-            Pourquoi j'ai créé Nana.
+            Pourquoi j'ai créé Nanãh.
           </h2>
           <p className="mx-auto mt-4 max-w-md text-[16px] leading-relaxed text-night-foreground/80 md:mx-0">
             Je ne voulais pas créer une application de plus. Je voulais créer
             l'endroit que j'aurais aimé avoir quand tout devenait trop lourd à gérer.
           </p>
-          <p className="mt-2 text-[14px] text-night-foreground/55">Élodie — fondatrice d'Nana</p>
+          <p className="mt-2 text-[14px] text-night-foreground/55">Élodie — fondatrice d'Nanãh</p>
           {open && (
             <div className="mx-auto mt-4 max-w-md space-y-3 text-[15px] leading-relaxed text-night-foreground/75 md:mx-0">
               <p>
@@ -296,7 +296,7 @@ export const Histoire = () => {
               <p>
                 Vous ne verrez pas les visages de mes enfants, et c'est voulu :
                 ce sont mes enfants avant d'être une histoire à raconter.
-                Nana est née de ce réflexe-là — protéger ce qui compte, et
+                Nanãh est née de ce réflexe-là — protéger ce qui compte, et
                 tout garder au même endroit.
               </p>
             </div>
@@ -367,7 +367,7 @@ export const Prix = ({ onCTA, loading }: CTA) => {
           <p className="mt-3 font-wide text-[clamp(2.6rem,9vw,3.6rem)] font-bold leading-none text-night">
             {promoOk ? "4,50\u00A0€" : price ?? "Accès à vie"}
           </p>
-          <p className="mt-1.5 text-[14px] text-muted-foreground">Un seul paiement. Nana évolue, ton accès reste acquis.</p>
+          <p className="mt-1.5 text-[14px] text-muted-foreground">Un seul paiement. Nanãh évolue, ton accès reste acquis.</p>
 
           <p className="mt-5 text-left text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
             Dès l'achat, tu as :
@@ -413,7 +413,7 @@ export const Prix = ({ onCTA, loading }: CTA) => {
             disabled={loading}
             className="mt-4 inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-full bg-night px-6 text-[15px] font-semibold text-night-foreground transition-transform hover:-translate-y-[1px] disabled:opacity-60"
           >
-            Je rejoins Nana{promoOk ? " — 4,50\u00A0€" : price ? ` — ${price}` : ""}
+            Je rejoins Nanãh{promoOk ? " — 4,50\u00A0€" : price ? ` — ${price}` : ""}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
           <p className="mt-3 text-[12px] text-muted-foreground">Paiement sécurisé · Accès immédiat</p>
@@ -428,12 +428,12 @@ export const Prix = ({ onCTA, loading }: CTA) => {
 type Item = { q: string; text: string; a?: React.ReactNode };
 const ITEMS: Item[] = [
   { q: "C'est pour qui ?", text: "Pour les mamans dont la tête est pleine : famille, rendez-vous, enfants, activité. Particulièrement utile quand un enfant a des besoins spécifiques." },
-  { q: "C'est réservé aux enfants avec des besoins spécifiques ?", text: "Non. Nana sert à toutes les familles. Les outils pour les enfants (pictogrammes, situations, supports) sont là si tu en as besoin, et restent cachés sinon." },
+  { q: "C'est réservé aux enfants avec des besoins spécifiques ?", text: "Non. Nanãh sert à toutes les familles. Les outils pour les enfants (pictogrammes, situations, supports) sont là si tu en as besoin, et restent cachés sinon." },
   { q: "Je peux partager avec le papa ou un proche ?", text: "Oui. Tu invites qui tu veux par e-mail (papa, grand-parent, professionnel…). La personne voit seulement ce que tu partages, après avoir accepté l'invitation. Pour la santé, les proches invités peuvent lire mais rien modifier. Tu peux retirer l'accès à tout moment." },
-  { q: "Ça marche sur téléphone et ordinateur ?", text: "Oui. Nana s'ouvre dans le navigateur, sur téléphone, tablette ou ordinateur. Tu peux l'ajouter à ton écran d'accueil comme une appli." },
+  { q: "Ça marche sur téléphone et ordinateur ?", text: "Oui. Nanãh s'ouvre dans le navigateur, sur téléphone, tablette ou ordinateur. Tu peux l'ajouter à ton écran d'accueil comme une appli." },
   { q: "Il y a de l'intelligence artificielle ?", text: "La prochaine action, le tri de « Vider ma tête » et les situations suivent des règles simples : rien n'est décidé à ta place. L'IA sert seulement à quelques outils précis : la dictée, la lecture à voix haute, la création de supports dans l'Assistant, et la relecture douce de ton journal et de ton portrait du mois." },
-  { q: "C'est compliqué ?", text: "Non. Quelques questions au début, une par écran, et Nana ne te montre que les espaces dont tu as besoin." },
-  { q: "Que se passe-t-il après l'achat ?", text: "1. Tu paies une fois. 2. Tu reçois un e-mail pour créer ton mot de passe. 3. Quelques questions, une par écran, pour choisir ce qu'Nana te propose. 4. Ta première prochaine action s'affiche. Tout est prêt en quelques minutes, sur téléphone, tablette ou ordinateur." },
+  { q: "C'est compliqué ?", text: "Non. Quelques questions au début, une par écran, et Nanãh ne te montre que les espaces dont tu as besoin." },
+  { q: "Que se passe-t-il après l'achat ?", text: "1. Tu paies une fois. 2. Tu reçois un e-mail pour créer ton mot de passe. 3. Quelques questions, une par écran, pour choisir ce qu'Nanãh te propose. 4. Ta première prochaine action s'affiche. Tout est prêt en quelques minutes, sur téléphone, tablette ou ordinateur." },
   { q: "« À vie », ça veut dire quoi ?", text: "Tu paies une seule fois. Aucun abonnement, aucun renouvellement automatique. Toutes les fonctionnalités actuelles et les futures mises à jour sont incluses sans supplément, tant que le service existe. Klarna permet de payer en plusieurs fois si c'est disponible pour toi." },
   {
     q: "Mes données sont protégées ?",
@@ -506,7 +506,7 @@ export const Questions = () => (
 export const Final = (p: CTA) => (
   <section id="rejoindre" className="px-5 pb-24 pt-24 text-center md:pb-32 md:pt-36">
     <h2 className="font-wide text-[clamp(2rem,7vw,4.6rem)] font-bold uppercase leading-[0.98]">
-      Ton Nana <span className="block text-primary">t'attend.</span>
+      Ton Nanãh <span className="block text-primary">t'attend.</span>
     </h2>
     <div className="mt-8 flex flex-col items-center gap-3">
       <PillCTA {...p} from="final" />

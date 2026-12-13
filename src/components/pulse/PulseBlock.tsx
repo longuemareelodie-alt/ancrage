@@ -243,10 +243,10 @@ const PulseBlock = ({ onChange }: { onChange?: () => void }) => {
 
       <details className="mt-4 rounded-[20px] border border-border/60 bg-card px-4 py-3">
         <summary className="cursor-pointer list-none text-xs font-semibold text-primary-dark">
-          Adapter les suggestions de Nana
+          Adapter les suggestions de Nanãh
         </summary>
         <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-          Nana utilise seulement ce que tu as renseigné. Tu peux changer ces choix à tout moment.
+          Nanãh utilise seulement ce que tu as renseigné. Tu peux changer ces choix à tout moment.
         </p>
         <fieldset disabled={saving} className="mt-4">
           <legend className="text-xs font-semibold text-foreground">Mon temps disponible</legend>

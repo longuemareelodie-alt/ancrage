@@ -21,7 +21,7 @@ const Nav = ({ onCTA, loading }: { onCTA: () => void; loading: boolean }) => {
     >
       <div className="mx-auto flex h-16 max-w-[1180px] items-center justify-between px-5">
         <Link to="/" className="font-wide text-[14px] font-bold tracking-[0.22em] text-night-foreground">
-          NANA
+          NANÃH
         </Link>
         <div className="flex items-center gap-2 sm:gap-4">
           <Link

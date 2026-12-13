@@ -279,14 +279,14 @@ const Onboarding = () => {
                   🐰
                 </motion.div>
                 <h1 className="text-3xl font-semibold leading-snug text-foreground">
-                  Bienvenue dans Nana
+                  Bienvenue dans Nanãh
                 </h1>
                 <p className="mx-auto mt-4 max-w-sm text-base leading-relaxed text-muted-foreground">
                   Ton copilote du quotidien : journée, famille, rendez-vous, tâches et objectifs perso.
                 </p>
                 <ul className="mx-auto mt-6 max-w-sm space-y-2 text-left text-sm text-foreground">
                   <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />Tu choisis ce que tu partages. Rien n'est obligatoire.</li>
-                  <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />Nana propose, tu décides.</li>
+                  <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />Nanãh propose, tu décides.</li>
                   <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />Deux minutes suffisent. Le reste viendra au fil du temps.</li>
                 </ul>
               </div>
@@ -297,7 +297,7 @@ const Onboarding = () => {
                 null,
                 { k: "places" as const, title: "Qu'est-ce qui prend le plus de place dans ta tête actuellement ?", opts: PLACE_OPTIONS },
                 { k: "difficulties" as const, title: "Qu'est-ce qui te pèse le plus en ce moment ?", opts: DIFFICULTY_OPTIONS },
-                { k: "goals" as const, title: "Qu'aimerais-tu que Nana t'aide à faire en premier ?", opts: GOAL_OPTIONS },
+                { k: "goals" as const, title: "Qu'aimerais-tu que Nanãh t'aide à faire en premier ?", opts: GOAL_OPTIONS },
               ][step]!;
               return (
                 <div>
@@ -328,7 +328,7 @@ const Onboarding = () => {
             {step === 4 && (
               <div>
                 <h1 className="text-2xl font-semibold leading-snug text-foreground">Et aujourd'hui, tu te sens comment ?</h1>
-                <p className="mt-2 text-sm text-muted-foreground">Nana adapte ta journée à ton énergie.</p>
+                <p className="mt-2 text-sm text-muted-foreground">Nanãh adapte ta journée à ton énergie.</p>
                 <div className="mt-6 space-y-2.5">
                   {ENERGY.map((e) => {
                     const on = needs.energy === e.id;
@@ -362,7 +362,7 @@ const Onboarding = () => {
                   Quel est ton rôle auprès de l'enfant ?
                 </h1>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Les mots de Nana s'adapteront à toi.
+                  Les mots de Nanãh s'adapteront à toi.
                 </p>
                 <div className="mt-6 space-y-2.5">
                   {CAREGIVER_ROLES.map((r) => (
@@ -543,7 +543,7 @@ const Onboarding = () => {
                   ))}
                 </div>
                 <button type="button" onClick={() => navigate("/aujourdhui")} className="mt-5 w-full text-center text-xs text-muted-foreground underline-offset-4 hover:underline">
-                  Juste découvrir Nana
+                  Juste découvrir Nanãh
                 </button>
               </div>
             )}

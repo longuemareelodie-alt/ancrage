@@ -12,12 +12,12 @@ describe("purchase success requires account access", () => {
   it("a payment id alone does not claim active access", async () => {
     open();
     await waitFor(() => expect(screen.getByText("VERIFICATION_REQUIRED")).toBeInTheDocument());
-    expect(screen.queryByText(/Ton accès Nana est actif/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Ton accès Nanãh est actif/)).not.toBeInTheDocument();
   });
   it("a server-confirmed premium profile can enter the app", async () => {
     state.premium = true;
     open();
-    await waitFor(() => expect(screen.getByText(/Ton accès Nana est actif/)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/Ton accès Nanãh est actif/)).toBeInTheDocument());
     expect(screen.getByRole("link", { name: "Explorer mon espace" })).toHaveAttribute("href", "/dashboard");
   });
 });

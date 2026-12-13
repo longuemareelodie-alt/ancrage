@@ -44,7 +44,7 @@ export const PRODUCT_CATALOG: Readonly<Record<ProductKey, ProductDefinition>> =
       key: "premium",
       priceCents: 9700,
       currency: "EUR",
-      description: "NANA — Accès à vie",
+      description: "NANÃH — Accès à vie",
       allowPromo: true,
       allowGuestCheckout: true,
       metadataType: "lifetime",
@@ -68,7 +68,7 @@ export const PRODUCT_CATALOG: Readonly<Record<ProductKey, ProductDefinition>> =
  * Format: `<sha256-hex-truncated-to-16>` — the same value is asserted by
  * `tests/productCatalog.spec.ts`.
  */
-export const PRODUCT_CATALOG_FINGERPRINT = "78262378b874d90d";
+export const PRODUCT_CATALOG_FINGERPRINT = "6456d088ab312687";
 
 /** Canonical, stable serialization used by the fingerprint algorithm. */
 export function canonicalCatalogString(): string {

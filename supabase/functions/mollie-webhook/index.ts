@@ -1156,7 +1156,7 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
                   templateName: "welcome-initiation",
                   recipientEmail: email,
                   idempotencyKey: `account-activation-${paymentId}`,
-                  fromName: "Nana",
+                  fromName: "Nanãh",
                   templateData: { firstName: "", actionUrl: actionLink },
                 });
             if (sendErr) throw sendErr;
@@ -1292,7 +1292,7 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
               templateName: "welcome-initiation",
               recipientEmail: initRecipient,
               idempotencyKey: `welcome-initiation-${paymentId}`,
-              fromName: "Nana",
+              fromName: "Nanãh",
               templateData: { firstName: initProfileData?.first_name || "" },
             });
         } else {
@@ -1308,7 +1308,7 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
             templateName: "admin-payment-notification",
             recipientEmail: "longuemareelodie9@gmail.com",
             idempotencyKey: `admin-notify-${paymentId}`,
-            fromName: "Nana",
+            fromName: "Nanãh",
             templateData: {
               customerEmail: updatedProfile.email || email || "Inconnu",
               customerName: "",
@@ -1508,7 +1508,7 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
             templateName: "welcome-premium",
             recipientEmail,
             idempotencyKey: `welcome-premium-${paymentId}`,
-            fromName: "Nana",
+            fromName: "Nanãh",
             templateData: { firstName: profileData?.first_name || "" },
           });
         logDebug("Welcome premium email sent", { recipientEmail, paymentId });

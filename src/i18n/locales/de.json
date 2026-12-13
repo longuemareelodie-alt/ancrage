@@ -544,23 +544,23 @@
     },
     "lifetime_box": {
       "title": "Lebenslanger Zugang nach deiner einmaligen Zahlung",
-      "text": "Du zahlst einmal 57 €. Sobald die Zahlung bestätigt ist, wird ganz Nana in deinem Konto freigeschaltet — für immer.",
+      "text": "Du zahlst einmal 57 €. Sobald die Zahlung bestätigt ist, wird ganz Nanãh in deinem Konto freigeschaltet — für immer.",
       "bullet_one_payment": "Eine einzige Zahlung von 57 €",
       "bullet_no_renewal": "Kein Abo, nichts zu verlängern",
       "bullet_all_devices": "Auf allen deinen Geräten, lebenslang",
       "active_title": "Dein lebenslanger Zugang ist aktiv 💛",
-      "active_text": "Du hast bereits bezahlt. Ganz Nana ist in deinem Konto freigeschaltet, lebenslang.",
+      "active_text": "Du hast bereits bezahlt. Ganz Nanãh ist in deinem Konto freigeschaltet, lebenslang.",
       "active_cta": "Zu meinem Bereich"
     },
     "blocked": {
       "title": "Dein voller Zugang ist noch nicht aktiv 💛",
-      "text": "Dein Konto wurde nach dem Start des kostenpflichtigen Zugangs zu Nana erstellt. Um alles freizuschalten (Ritual, Notfall, Gesundheitsbereich, Weg…), brauchst du die einmalige Zahlung von 57€.",
-      "cta": "Nana freischalten — 57€"
+      "text": "Dein Konto wurde nach dem Start des kostenpflichtigen Zugangs zu Nanãh erstellt. Um alles freizuschalten (Ritual, Notfall, Gesundheitsbereich, Weg…), brauchst du die einmalige Zahlung von 57€.",
+      "cta": "Nanãh freischalten — 57€"
     },
     "redirected": {
       "title": "Diese Seite erfordert deinen vollen Zugang 💛",
-      "text": "Um diese Seite zu öffnen, brauchst du den vollen Zugang zu Nana. Du kannst deine Zahlung mit einem Klick fortsetzen.",
-      "text_with_page": "Um « {{page}} » zu öffnen, brauchst du den vollen Zugang zu Nana. Du kannst deine Zahlung mit einem Klick fortsetzen.",
+      "text": "Um diese Seite zu öffnen, brauchst du den vollen Zugang zu Nanãh. Du kannst deine Zahlung mit einem Klick fortsetzen.",
+      "text_with_page": "Um « {{page}} » zu öffnen, brauchst du den vollen Zugang zu Nanãh. Du kannst deine Zahlung mit einem Klick fortsetzen.",
       "resume_cta": "Zahlung fortsetzen",
       "page": {
         "dashboard": "Mein Bereich",
@@ -604,12 +604,12 @@
     },
     "confirmed": {
       "title": "Zugang bestätigt 💛",
-      "text": "Ganz Nana ist in deinem Konto freigeschaltet — für immer.",
+      "text": "Ganz Nanãh ist in deinem Konto freigeschaltet — für immer.",
       "redirect": "Weiterleitung läuft…"
     },
     "error": {
       "title": "Die Aktivierung dauert länger als erwartet",
-      "text": "Solange wir auf die Bestätigung deiner Zahlung warten, bleibt dein Konto auf die Zahlungsseite beschränkt — die übrigen Bereiche von Nana sind noch nicht verfügbar. Keine Sorge, deine Zahlung ist nicht verloren: Sobald deine Bank sie bestätigt, wird der Zugang automatisch freigeschaltet.",
+      "text": "Solange wir auf die Bestätigung deiner Zahlung warten, bleibt dein Konto auf die Zahlungsseite beschränkt — die übrigen Bereiche von Nanãh sind noch nicht verfügbar. Keine Sorge, deine Zahlung ist nicht verloren: Sobald deine Bank sie bestätigt, wird der Zugang automatisch freigeschaltet.",
       "steps_title": "Kurze Schritte:",
       "step_1": "Warte 2–3 Minuten und tippe dann auf „Erneut prüfen“.",
       "step_2": "Schau in deinem Posteingang (und Spam) nach der Mollie-Bestätigungsmail.",

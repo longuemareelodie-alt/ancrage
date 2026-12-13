@@ -10,7 +10,7 @@ import MobileStickyCTA from "@/components/landing/v3/MobileStickyCTA";
 import { Features, Final, Hero, Histoire, Mecanisme, Prix, Questions, RappelOffre, Reconnais } from "@/components/landing/v5/Sections";
 
 /**
- * Page de vente Nana (V5) — courte et percutante.
+ * Page de vente Nanãh (V5) — courte et percutante.
  * Hero → Tu te reconnais ? → 4 blocs numérotés → histoire → tarif → questions → appel final.
  * Aucun chiffre, témoignage ou compte à rebours inventé : le tarif vient de la base.
  */
