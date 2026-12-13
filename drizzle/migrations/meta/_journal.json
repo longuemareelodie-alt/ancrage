@@ -29,6 +29,13 @@
       "when": 1797141897954,
       "tag": "0003_nana_lot02_invitations_permissions_rpc",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797145705762,
+      "tag": "0004_nana_lot03_bascule_rls_integrite",
+      "breakpoints": true
     }
   ]
 }

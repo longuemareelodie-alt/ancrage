@@ -3349,6 +3349,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      can_family_storage_access: {
+        Args: { _category: string; _object_name: string; _operation: string }
+        Returns: boolean
+      }
       claim_founding_slot: {
         Args: { _paid_cents: number; _payment_id: string; _user_id: string }
         Returns: Json
