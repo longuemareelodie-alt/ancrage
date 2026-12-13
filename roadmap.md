@@ -16,4 +16,7 @@
 - [x] Nana lot 02 : neuf scénarios serveur exécutés localement ; neuf réussis cumulés après correction de la seule fixture d’expiration, Auth simulée.
 - [x] Nana lot 02 : prérequis actifs vérifiés ; snapshot confirmé visuellement par la propriétaire.
 - [x] Nana lot 02 : copie d’application autorisée et appliquée ; RPC, privilèges et comptages contrôlés, empreinte des 192 anciennes politiques inchangée.
-- [ ] Nana lot 02 : service d’envoi, activation du panneau et déploiement attendent une autorisation distincte ; panneau maintenu désactivé.
+- [x] Nana lot 02 : signatures actives vérifiées, panneau activé dans l’application existante et service d’envoi intégré dans le code sans déploiement.
+- [x] Nana lot 02 : nouveaux tests d’activation et du service locaux, parcours navigateur avec comptes fictifs et réponses simulées ; aucun rejeu des suites antérieures.
+- [ ] Nana lot 02 : contrôle Deno complet bloqué par une erreur préexistante dans le modèle partagé sepa-batch-ready.tsx (Preview reçoit un nombre) ; correction hors périmètre paiement, attend autorisation distincte.
+- [ ] Nana lot 02 : déploiement du seul service d’envoi et publication de l’application attendent autorisation ; essais avec comptes réels de test et réception effective des e-mails restent à vérifier après déploiement.

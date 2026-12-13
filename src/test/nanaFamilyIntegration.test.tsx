@@ -2,8 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { StrictMode } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+const QueryWrapper = ({ children }: { children: React.ReactNode }) => <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{children}</QueryClientProvider>;
 const mocks = vi.hoisted(() => ({ rpc: vi.fn(), invoke: vi.fn(), from: vi.fn(), toast: vi.fn(), info: vi.fn(), user: { id: 'guest', email_confirmed_at: '2026-12-13' } as { id: string; email_confirmed_at: string | null } | null }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: mocks.rpc, from: mocks.from, functions: { invoke: mocks.invoke } } }));
+vi.mock('@/lib/familyAuthorization', async importOriginal => ({ ...await importOriginal<typeof import('@/lib/familyAuthorization')>(), FAMILY_LOT02_ENABLED: false }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: mocks.user }) }));
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: mocks.toast }) }));
 vi.mock('sonner', () => ({ toast: { info: mocks.info } }));
@@ -77,7 +80,7 @@ describe('Nana — raccordements sans serveur réel', () => {
     await expect(revokeInvitation('inv')).rejects.toMatchObject({ code: 'revoke_failed' });
   });
   it('pending_review reste révocable par la RPC historique', async () => {
-    render(<InviterProche />);
+    render(<InviterProche />, { wrapper: QueryWrapper });
     const cancel = await screen.findByRole('button', { name: "Annuler l'invitation" });
     mocks.rpc.mockResolvedValue({ data: { success: true }, error: null });
     fireEvent.click(cancel);
@@ -86,7 +89,7 @@ describe('Nana — raccordements sans serveur réel', () => {
   it('un e-mail non envoyé garde le lien sans annoncer un envoi', async () => {
     mocks.rpc.mockResolvedValue({ data: { token: 'tok', role: 'proche' }, error: null });
     mocks.invoke.mockResolvedValue({ data: { success: true, sent: false }, error: null });
-    render(<InviterProche />);
+    render(<InviterProche />, { wrapper: QueryWrapper });
     fireEvent.click(screen.getByRole('button', { name: /^Inviter$/ }));
     fireEvent.change(screen.getByPlaceholderText('prenom@exemple.com'), { target: { value: 'alice@example.invalid' } });
     fireEvent.click(screen.getByRole('button', { name: /Proche.*Tante/ }));

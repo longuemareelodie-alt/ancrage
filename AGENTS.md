@@ -6,5 +6,7 @@
 - Child adaptation (`src/lib/childAdapt.ts`) and situation rules (`src/data/situationTemplates.ts`) are deterministic, no AI; pictograms (`src/data/pictograms.ts`) carry source/licence so only commercially licensed sets get added.
 - The sales page (src/pages/Index.tsx) uses the components in src/components/landing/v5; its phone visuals are coded mock screens of the real UI with sample first names (no real user data, no screenshots to keep up to date).
 - Keep `text-night` dark on opaque `bg-night-foreground` surfaces through the shared light-surface foreground token, because those surfaces stay light in both themes.
-- Keep unapproved Nana SQL and service changes under `.lovable/prepared/nana-lot02`; authorized frontend integration uses a code-only disabled gate in `src/lib/familyAuthorization.ts`, so new RPCs cannot run before SQL validation.
+- Keep unapproved Nana SQL under `.lovable/prepared/nana-lot02`; family RPC activation is code-only in `src/lib/familyAuthorization.ts` after SQL/signature validation, so browser storage cannot enable an unapplied contract.
+- Family invitation and management queries are keyed by account and invalidated together after decisions, to prevent stale membership states.
+- The family email service checks the caller-owned invitation and its pending/unrevoked/unexpired state before sending, to avoid emailing unusable links.
 - Nana family authorization mutations must verify the household owner and serialize on the household row before invitation or membership locks, to keep consent and revocation atomic.

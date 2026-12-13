@@ -1,5 +1,5 @@
-/** Intégration transitoire : activation uniquement après validation du SQL LOT 02. */
-export const FAMILY_LOT02_ENABLED: boolean = false;
+/** LOT 02 appliqué et signatures vérifiées ; aucune dépendance aux lots 02A, 02B ou 03. */
+export const FAMILY_LOT02_ENABLED: boolean = true;
 export type MembershipStatus = 'pending_review' | 'active' | 'revoked';
 export type FamilyCategory = 'agenda' | 'sante' | 'documents' | 'routines' | 'observations' | 'evolution' | 'informations_personnelles';
 export type FamilyOperation = 'read' | 'create' | 'update' | 'delete';
@@ -48,9 +48,9 @@ export function hasExplicitFamilyPermission(
     (operation === 'read' || permissions.some(p => matches(p, 'read')));
 }
 
-export function createFamilyAuthorizationApi(transport: RpcTransport, invalidate: () => void | Promise<void>) {
+export function createFamilyAuthorizationApi(transport: RpcTransport, invalidate: () => void | Promise<void>, enabled = FAMILY_LOT02_ENABLED) {
   async function call<T>(name: string, args?: Record<string, unknown>): Promise<T> {
-    if (!FAMILY_LOT02_ENABLED) throw new Error('La gestion familiale attend la validation du lot 02.');
+    if (!enabled) throw new Error('La gestion familiale attend la validation du lot 02.');
     const { data, error } = await transport.rpc(name, args);
     if (error) throw new Error(error.message);
     return data as T;

@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/contexts/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, Copy, Loader2, Mail, UserPlus, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -28,28 +30,26 @@ const statusLabel: Record<string, string> = {
  */
 const InviterProche = ({ firstName }: { firstName?: string | null }) => {
   const { toast } = useToast();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<InvitationRole | null>(null);
   const [note, setNote] = useState("");
   const [sending, setSending] = useState(false);
   const [lastLink, setLastLink] = useState<string | null>(null);
-  const [invitations, setInvitations] = useState<Invitation[]>([]);
-  const [loading, setLoading] = useState(true);
-
+  const { data: invitations = [], isPending: loading, error: listError } = useQuery({
+    queryKey: ['family-invitations', user?.id],
+    queryFn: listMyInvitations,
+    enabled: !!user?.id,
+  });
   const load = async () => {
-    try {
-      setInvitations(await listMyInvitations());
-    } catch {
-      /* silencieux : la liste n'est pas essentielle */
-    } finally {
-      setLoading(false);
-    }
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['family-invitations', user?.id] }),
+      queryClient.invalidateQueries({ queryKey: ['family-household', user?.id] }),
+      queryClient.invalidateQueries({ queryKey: ['family-management', user?.id] }),
+    ]);
   };
-
-  useEffect(() => {
-    load();
-  }, []);
 
   const isExpired = (inv: Invitation) =>
     inv.status === "pending" && new Date(inv.expires_at) < new Date();
@@ -243,6 +243,8 @@ const InviterProche = ({ firstName }: { firstName?: string | null }) => {
           </button>
         </div>
       )}
+
+      {listError && <p role="alert" className="mt-4 text-sm text-muted-foreground">Les invitations n’ont pas pu être chargées. Réessaie dans un instant.</p>}
 
       {!loading && invitations.length > 0 && (
         <div className="mt-5 space-y-2 border-t border-border/60 pt-4">

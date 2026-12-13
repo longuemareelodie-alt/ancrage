@@ -5,9 +5,8 @@ const invitation = { id: 'i', status: 'pending_review', email: 'alice@example.in
 describe('Nana — autorisations transitoires', () => {
   it.each(['management', 'approve', 'setRole', 'grant', 'revokePermission', 'revokeMember', 'revokeInvitation'] as const)('bloque %s avant le SQL, sans appel réseau', async method => {
     const rpc = vi.fn(); const invalidate = vi.fn();
-    const api = createFamilyAuthorizationApi({ rpc }, invalidate);
+    const api = createFamilyAuthorizationApi({ rpc }, invalidate, false);
     const actions = { management: () => api.management('h'), approve: () => api.approve('m'), setRole: () => api.setRole('m', 'membre_adulte'), grant: () => api.grant('m', 'p', 'sante', 'read'), revokePermission: () => api.revokePermission('p'), revokeMember: () => api.revokeMember('m'), revokeInvitation: () => api.revokeInvitation('i') };
-    expect(FAMILY_LOT02_ENABLED).toBe(false);
     await expect(actions[method]()).rejects.toThrow('validation du lot 02');
     expect(rpc).not.toHaveBeenCalled(); expect(invalidate).not.toHaveBeenCalled();
   });
