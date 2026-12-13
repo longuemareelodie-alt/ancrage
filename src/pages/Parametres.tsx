@@ -39,7 +39,7 @@ export default function Parametres() {
     setConfirmReset(false);
     toast.success("Onboarding réinitialisé", {
       description: "Il s'affichera à votre prochaine visite de l'accueil.",
-      action: { label: "Voir maintenant", onClick: () => { window.location.href = "/"; } },
+      action: { label: "Voir maintenant", onClick: () => { window.location.href = "/bienvenue"; } },
     });
   }
 

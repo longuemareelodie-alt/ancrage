@@ -134,7 +134,7 @@ export function markOnboardingDone(syncAccount = true) {
     void supabase.auth.getUser().then(({ data }) => {
       const uid = data.user?.id;
       if (!uid) return;
-      void supabase.from("profiles").update({ onboarding_completed_at: new Date().toISOString() }).eq("user_id", uid).is("onboarding_completed_at", null);
+      void supabase.from("profiles").update({ onboarding_completed_at: new Date().toISOString() }).eq("user_id", uid).is("onboarding_completed_at", null).then(() => undefined);
     });
   }
 }

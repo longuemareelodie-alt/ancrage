@@ -38,6 +38,9 @@ const ViderMaTete = () => {
   const [status, setStatus] = useState("Chargement du brouillon…");
   const draft = useRef<DumpDraft>(emptyDumpDraft());
   const lock = useRef(false);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  // Le champ est désactivé pendant la restauration du brouillon : on place le curseur dès qu'il est prêt.
+  useEffect(() => { if (ready && !resume && !saving) inputRef.current?.focus(); }, [ready, resume, saving]);
   const editVersion = useRef(0);
   useEffect(() => {
     if (!ready || !uid || lock.current || (!text && !items && !draft.current.text && !draft.current.items)) return;
@@ -160,6 +163,7 @@ const ViderMaTete = () => {
               value={text}
               onChange={(e) => setText(e.target.value)}
               rows={9}
+              ref={inputRef}
               autoFocus
               placeholder="Tout ce que tu dois faire, ne pas oublier, organiser ou simplement sortir de ta tête…"
               className="mt-6 w-full resize-none rounded-[20px] border border-border/70 bg-card px-5 py-4 text-base leading-relaxed text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary/50"
