@@ -72,8 +72,6 @@ const Plus = () => {
       <HubCard to="/lies-autrement" icon={Sprout} title="Liés autrement" desc="L'espace des familles qui avancent autrement." />
       <HubCard to="/lies-autrement/communaute" icon={Users} title="Échanges" desc="Parler avec d'autres parents." />
 
-      <HubSection title="Programme" />
-      <HubCard to="/mon-impact" icon={Handshake} title="Programme ambassadrice" desc="Ton impact et tes commissions." />
 
       <HubSection title="Mon compte" />
       <HubCard to="/profil" icon={Heart} title="Mon profil" />

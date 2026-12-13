@@ -65,14 +65,15 @@ describe("Nana — simultaneous paid confirmations", () => {
     expect(SQL).toContain("FOR UPDATE");
     expect(SQL).toContain("premium_activation_log_quote_payment_id_key");
     expect(SQL).toContain("status = 'processing'");
-    expect(SQL).toContain("interval '15 minutes'");
+    expect(SQL).not.toContain("interval '15 minutes'");
+    expect(SQL).toContain("execution_owner");
   });
 
   it("claims before account creation, activation and emails", () => {
     const claim = WEBHOOK.indexOf('rpc("claim_premium_payment"');
     expect(claim).toBeGreaterThan(0);
     expect(claim).toBeLessThan(WEBHOOK.indexOf("const { data: created, error: createErr }"));
-    expect(claim).toBeLessThan(WEBHOOK.indexOf('.update({ is_premium: true'));
+    expect(claim).toBeLessThan(WEBHOOK.indexOf('runPaymentStep(premiumSteps, "premium"'));
     expect(claim).toBeLessThan(WEBHOOK.indexOf('templateName: "welcome-premium"'));
   });
 
@@ -80,7 +81,7 @@ describe("Nana — simultaneous paid confirmations", () => {
     expect(WEBHOOK).toContain("idempotencyKey: `welcome-premium-${paymentId}`");
     expect(WEBHOOK).toContain("idempotencyKey: `admin-notify-${paymentId}`");
     expect(WEBHOOK.indexOf('templateName: "welcome-premium"')).toBeLessThan(
-      WEBHOOK.indexOf('"is_premium activated",\n        premiumCompletionRaw'),
+      WEBHOOK.indexOf("assertPaymentClosure(closure)"),
     );
   });
 

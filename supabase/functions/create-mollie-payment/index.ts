@@ -85,7 +85,6 @@ Deno.serve(async (req) => {
     let guestEmail: string | null = null;
     let billingAddress: Record<string, string> | null = null;
     let forceMethod: string | null = null;
-    let referralCode: string | null = null;
 
     try {
       const body = await req.json();
@@ -97,10 +96,7 @@ Deno.serve(async (req) => {
         billingAddress = body.billingAddress;
       }
       if (typeof body?.method === "string") forceMethod = body.method;
-      if (typeof body?.referralCode === "string") {
-        const normalized = body.referralCode.trim().toUpperCase();
-        if (/^ECL-[A-Z0-9]{4,12}$/.test(normalized)) referralCode = normalized;
-      }
+
     } catch {
       // No body or invalid JSON — use defaults
     }
@@ -274,7 +270,6 @@ Deno.serve(async (req) => {
         founding_tier: foundingApplied ? foundingTier : null,
 
         method_forced: forceMethod ?? null,
-        ref_code: referralCode,
       },
     };
     if (validatedBillingAddress) {
@@ -332,7 +327,7 @@ Deno.serve(async (req) => {
       amount: finalCents,
       source: "create-mollie-payment",
       message: "Server quote persisted before checkout",
-      raw: quote,
+      raw: { ...quote, email: effectiveEmail, is_guest: isGuest },
     });
     if (quoteError) {
       console.error("Payment quote persistence failed:", quoteError.message);
@@ -374,7 +369,7 @@ Deno.serve(async (req) => {
       status: mollieData.status,
     });
   } catch (err) {
-    console.error("Create payment error:", err?.message || err);
+    console.error("Create payment error:", err instanceof Error ? err.message : String(err));
     return jsonResponse({ error: "Internal error" }, 500);
   }
 });

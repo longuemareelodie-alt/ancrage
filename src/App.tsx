@@ -112,7 +112,6 @@ import DevenirAmbassadrice from "./pages/DevenirAmbassadrice";
 
 import OAuthConsent from "./pages/OAuthConsent";
 import { useEffect } from "react";
-import { captureReferralCodeFromUrl } from "@/lib/referralTracking";
 import Budget from "./pages/Budget";
 import Coffre from "./pages/Coffre";
 import Organisation from "./pages/Organisation";
@@ -141,13 +140,6 @@ import GenerateurPdf from "./pages/autonomie/GenerateurPdf";
 
 const queryClient = new QueryClient();
 
-const ReferralCapture = () => {
-  useEffect(() => {
-    captureReferralCodeFromUrl();
-  }, []);
-  return null;
-};
-
 /**
  * AnimatePresence (framer-motion) attaches a ref to its direct child to
  * coordinate exit animations. `<Routes>` from react-router is a function
@@ -174,26 +166,26 @@ const AnimatedRoutes = () => {
       <ScrollToHash />
       <TopNav />
       <DiscoveryBadge />
-      
+
       <GuidedTour />
       <AnimatePresence mode="wait">
         <RoutesWrapper key={location.pathname}>
           <Routes location={location}>
         <Route path="/" element={<PageTransition><Index /></PageTransition>} />
-        <Route path="/devenir-ambassadrice" element={<PageTransition><DevenirAmbassadrice /></PageTransition>} />
+        <Route path="/devenir-ambassadrice" element={<Navigate to="/" replace />} />
 
         <Route path="/quiz-resultat" element={<PageTransition><QuizResultat /></PageTransition>} />
         <Route path="/dashboard" element={<Navigate to="/aujourdhui" replace />} />
         <Route path="/calme" element={<PaidRoute><PageTransition><CalmeEnClair /></PageTransition></PaidRoute>} />
         <Route path="/emotions" element={<PaidRoute><PageTransition><Emotions /></PageTransition></PaidRoute>} />
         <Route path="/emotion/:emotion" element={<PaidRoute><PageTransition><EmotionDetail /></PageTransition></PaidRoute>} />
-        
-        
+
+
         <Route path="/comprendre" element={<PaidRoute><PageTransition><Comprendre /></PageTransition></PaidRoute>} />
         <Route path="/avancer" element={<PaidRoute><PageTransition><Avancer /></PageTransition></PaidRoute>} />
         <Route path="/aller-plus-loin" element={<PageTransition><AllerPlusLoin /></PageTransition>} />
-        
-        
+
+
         <Route path="/post-flow" element={<ProtectedRoute><PageTransition><PostFlow /></PageTransition></ProtectedRoute>} />
         <Route path="/paywall" element={<PageTransition><Paywall /></PageTransition>} />
         <Route path="/pack-sante-familial" element={<PageTransition><PackSanteFamilial /></PageTransition>} />
@@ -216,7 +208,7 @@ const AnimatedRoutes = () => {
         <Route path="/confidentialite" element={<PageTransition><Confidentialite /></PageTransition>} />
         <Route path="/mentions-legales" element={<PageTransition><MentionsLegales /></PageTransition>} />
         <Route path="/urgence" element={<PaidRoute><PageTransition><Emergency /></PageTransition></PaidRoute>} />
-        
+
         <Route path="/sante" element={<PaidRoute><PageTransition><Sante /></PageTransition></PaidRoute>} />
         <Route path="/sante/rendez-vous" element={<PaidRoute><PageTransition><SanteRendezVous /></PageTransition></PaidRoute>} />
         <Route path="/sante/medicaments" element={<PaidRoute><PageTransition><SanteMedicaments /></PageTransition></PaidRoute>} />
@@ -231,7 +223,7 @@ const AnimatedRoutes = () => {
         <Route path="/admin/commandes-29" element={<AdminRoute><PageTransition><FounderOrdersPage /></PageTransition></AdminRoute>} />
         <Route path="/admin/pending-emails" element={<AdminRoute><PageTransition><PendingEmailsAdminPage /></PageTransition></AdminRoute>} />
         <Route path="/admin/communaute-moderation" element={<AdminRoute><PageTransition><CommunauteModeration /></PageTransition></AdminRoute>} />
-        <Route path="/admin/ambassador-payouts" element={<AdminRoute><PageTransition><AmbassadorPayoutsPage /></PageTransition></AdminRoute>} />
+        <Route path="/admin/ambassador-payouts" element={<Navigate to="/profil" replace />} />
         <Route path="/lies-autrement" element={<PaidRoute><PageTransition><LiesAutrementHome /></PageTransition></PaidRoute>} />
         <Route path="/lies-autrement/lsf" element={<PaidRoute><PageTransition><LsfHome /></PageTransition></PaidRoute>} />
         <Route path="/lies-autrement/lsf/:themeSlug" element={<PaidRoute><PageTransition><LsfTheme /></PageTransition></PaidRoute>} />
@@ -293,7 +285,7 @@ const AnimatedRoutes = () => {
         <Route path="/plus/ressources" element={<Navigate to="/ressources" replace />} />
         <Route path="/plus/communaute" element={<Navigate to="/lies-autrement/communaute" replace />} />
         <Route path="/plus/profil" element={<Navigate to="/profil" replace />} />
-        <Route path="/plus/impact" element={<Navigate to="/mon-impact" replace />} />
+        <Route path="/plus/impact" element={<Navigate to="/" replace />} />
         <Route path="/checkin" element={<Navigate to="/moi/emotions" replace />} />
         <Route path="/historique" element={<PaidRoute><PageTransition><Historique /></PageTransition></PaidRoute>} />
         <Route path="/statistiques" element={<PaidRoute><PageTransition><Statistiques /></PageTransition></PaidRoute>} />
@@ -301,13 +293,13 @@ const AnimatedRoutes = () => {
 
         <Route path="/portrait-transformation" element={<PaidRoute><PageTransition><PortraitTransformation /></PageTransition></PaidRoute>} />
         <Route path="/livre-reconstruction" element={<PaidRoute><PageTransition><LivreReconstruction /></PageTransition></PaidRoute>} />
-        
-        <Route path="/mon-impact" element={<PaidRoute><PageTransition><MonImpact /></PageTransition></PaidRoute>} />
-        <Route path="/ambassadrice/contrat" element={<PaidRoute><PageTransition><AmbassadriceContrat /></PageTransition></PaidRoute>} />
+
+        <Route path="/mon-impact" element={<Navigate to="/" replace />} />
+        <Route path="/ambassadrice/contrat" element={<Navigate to="/" replace />} />
         <Route path="/budget" element={<PaidRoute><PageTransition><Budget /></PageTransition></PaidRoute>} />
         <Route path="/coffre" element={<Navigate to="/famille/coffre" replace />} />
         <Route path="/organisation" element={<PaidRoute><PageTransition><Organisation /></PageTransition></PaidRoute>} />
-        
+
         <Route path="/famille" element={<PaidRoute><PageTransition><Famille /></PageTransition></PaidRoute>} />
         <Route path="/famille/coffre" element={<PaidRoute><PageTransition><Coffre /></PageTransition></PaidRoute>} />
         <Route path="/famille/:profileId" element={<PaidRoute><PageTransition><FicheMembre /></PageTransition></PaidRoute>} />
@@ -339,7 +331,7 @@ const App = () => (
           <GentleCelebration />
 
           <BrowserRouter>
-            <ReferralCapture />
+
             <AnimatedRoutes />
           </BrowserRouter>
         </TooltipProvider>

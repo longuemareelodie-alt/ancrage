@@ -24,3 +24,6 @@
 - Onboarding steps come from `src/lib/onboardingSteps.ts` over the existing profile: known answers are skipped, nothing is required, and completion is stored on `profiles.onboarding_completed_at` as well as locally, so it never re-shows on another device.
 
 - Payment return screens must distinguish a paid Mollie payment from account access: authorized is not paid, and success content requires a server-read premium profile, to avoid premature confirmations.
+
+- Payment confirmations checkpoint account, premium and emails in the existing quote row; only the execution-owner RPC may advance or close it, with no timed takeover, to prevent stale executions and skipped recovery steps.
+- Keep payment SQL prepared under `.lovable/prepared/nana-achat` until explicit approval; never deploy payment changes or switch the linked test Mollie connection into the existing payment flow without authorization.

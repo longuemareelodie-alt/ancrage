@@ -34,3 +34,11 @@
 - [x] Audit achat Nana : offre téléphone, erreurs et retours simulés vérifiés ; confirmations corrigées, 31 tests ciblés réussis, livraison sans déploiement.
 - [ ] Finalisation achat Nana : email invité obligatoire, promo Klarna, devis persistant, confirmations concurrentes et identité commerciale ; tests simulés uniquement, sans déploiement.
 - [ ] Audit achat Nana : réception effective des emails et activation réelle non vérifiées (nécessitent une transaction de test autorisée et un déploiement distinct).
+
+## Nanãh — finalisation prioritaire
+- [x] Retirer déclenchement de commissions et entrées commerciales ; fonctions de rémunération désactivées localement, historiques préservés.
+- [x] Préparer propriétaire de confirmation, états par opération et clôture vérifiée ; SQL non appliqué.
+- [x] Tests ciblés et livraison locale ; aucun déploiement ni paiement réel.
+- [ ] Paiement : application SQL et déploiement interdits sans autorisation ; concurrence réelle, récupération des arrêts brutaux et réception des emails non validées.
+- [ ] Retrait complet de l’affiliation Cloud : droits des anciens RPC et éventuelles tâches planifiées à traiter après autorisation de modification Cloud.
+- [ ] Parcours d’évolution : inventaire effectué ; contenus originaux huit semaines et C.L.A.R.T.É. à fournir avant intégration.

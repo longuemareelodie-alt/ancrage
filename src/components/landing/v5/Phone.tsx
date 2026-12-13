@@ -24,7 +24,7 @@ export const Phone = ({
       <div className="absolute left-1/2 top-2 z-10 h-[18px] w-[70px] -translate-x-1/2 rounded-full bg-night" />
       <div className="flex items-center justify-between px-4 pb-2 pt-9">
         <Menu className="h-3.5 w-3.5 text-night/70" />
-        <span className="font-wide text-[10px] font-bold tracking-[0.18em] text-night">ÉCLOSIA</span>
+        <span className="font-wide text-[10px] font-bold tracking-[0.18em] text-night">NANÃH</span>
         <span className="rounded-full bg-primary/25 px-2 py-0.5 text-[8.5px] font-medium text-night">Elo ✿</span>
       </div>
       <div className="flex-1 overflow-hidden px-3.5 pb-4">{children}</div>
@@ -170,7 +170,7 @@ export const ScreenDump = () => (
       relancer Camille pour sa commande, rdv dentiste de Jade jeudi, racheter du pain…
       <span className="mt-1 block text-right text-[9px] text-primary-dark">🎙️ Dicter</span>
     </div>
-    <p className="mt-2.5 text-[9.5px] font-medium text-night">Éclosia a trié :</p>
+    <p className="mt-2.5 text-[9.5px] font-medium text-night">Nanãh a trié :</p>
     <ul className="mt-1.5 space-y-1.5">
       {[
         ["argent", "Business → Camille → Relance"],

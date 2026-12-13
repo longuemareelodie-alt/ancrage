@@ -1,3 +1,4 @@
+import { runPaymentStep, assertPaymentClosure, type PaymentStep } from "../_shared/paymentOperations.ts";
 import { sendAppEmail } from "../_shared/transactional-email-templates/send-app-email.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import {
@@ -19,6 +20,8 @@ const jsonResponse = (payload: unknown, status = 200) =>
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
+
+const retryAck = (payload: Record<string, unknown>) => jsonResponse({ received: false, ...payload }, 503);
 
 const webhookAck = (payload: Record<string, unknown> = {}) =>
   jsonResponse({ received: true, ...payload });
@@ -462,46 +465,6 @@ const extractPaymentEmail = (payment: any) =>
     payment?._embedded?.customer?.email,
   );
 
-const completePremiumClaim = async (
-  supabase: any,
-  claimId: string,
-  userId: string,
-  message: string,
-  raw: Record<string, unknown>,
-) => {
-  const { data: claimed, error: readError } = await supabase
-    .from("premium_activation_log")
-    .select("raw")
-    .eq("id", claimId)
-    .eq("status", "processing")
-    .single();
-  if (readError) throw readError;
-  const { error } = await supabase
-    .from("premium_activation_log")
-    .update({
-      status: "paid",
-      user_id: userId,
-      source: "mollie-webhook",
-      message,
-      raw: { ...(claimed?.raw ?? {}), ...raw, completed_at: new Date().toISOString() },
-    })
-    .eq("id", claimId)
-    .eq("status", "processing");
-  if (error) throw error;
-};
-
-const releasePremiumClaim = async (supabase: any, claimId: string, message: string) => {
-  try {
-    await supabase
-      .from("premium_activation_log")
-      .update({ status: "error", message })
-      .eq("id", claimId)
-      .eq("status", "processing");
-  } catch (error) {
-    logError("Failed to release premium payment claim", error, { claimId });
-  }
-};
-
 export const handleMollieWebhook = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -509,6 +472,8 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
 
   let premiumClaimId: string | null = null;
   let premiumClaimCompleted = false;
+  let premiumOwner: string | null = null;
+  let premiumSteps: Record<string, boolean> = {};
   let premiumSupabase: any = null;
 
   try {
@@ -545,7 +510,7 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
       payload = await parseRequestBody(rawBody, contentType, requestClone);
     } catch (error) {
       logError("Request body parsing crashed", error, { rawBody, contentType });
-      return webhookAck({
+      return retryAck({
         status: "error",
         error: "body_parse_failed",
       });
@@ -589,7 +554,7 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
         hasUrl: !!supabaseUrl,
         hasServiceKey: !!serviceRoleKey,
       });
-      return webhookAck({
+      return retryAck({
         status: "error",
         error: "server_config_error",
       });
@@ -756,7 +721,7 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
       );
     } catch (error) {
       logError("Mollie payment fetch crashed", error, { paymentId });
-      return webhookAck({
+      return retryAck({
         status: "error",
         error: "mollie_payment_fetch_crashed",
         payment_id: paymentId,
@@ -778,7 +743,7 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
         mollieStatus: mollieRes.status,
         bodyPreview: mollieBody.slice(0, 2000),
       });
-      return webhookAck({
+      return retryAck({
         status: "error",
         error: "mollie_payment_fetch_failed",
         payment_id: paymentId,
@@ -789,7 +754,7 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
     const payment = safeParseJsonText(mollieBody);
     if (!payment || typeof payment !== "object") {
       logDebug("Mollie payment payload invalid", { paymentId, mollieBodyPreview: mollieBody.slice(0, 1000) });
-      return webhookAck({
+      return retryAck({
         status: "error",
         error: "mollie_payment_invalid_payload",
         payment_id: paymentId,
@@ -817,6 +782,8 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
       payment?.amount?.value && !Number.isNaN(parseFloat(payment.amount.value))
         ? Math.round(parseFloat(payment.amount.value) * 100)
         : null;
+
+    if (amountCents === null) return retryAck({ status: "error", error: "payment_amount_missing" });
 
     if (payment.status !== "paid") {
       logDebug("Payment not paid", { paymentId, status: payment?.status ?? null });
@@ -901,7 +868,7 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
 
     if (!isInitiationProduct) {
       // Atomically claim the persisted server quote before account creation,
-      // profile activation, commissions or emails. Concurrent deliveries get
+      // profile activation or emails. Concurrent deliveries get
       // already_processed / in_progress and cannot repeat those side effects.
       const legacyExpected = Number(paymentMetadata?.final_cents);
       const { data: claim, error: claimError } = await supabase.rpc("claim_premium_payment", {
@@ -914,14 +881,16 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
       });
       if (claimError) {
         logError("Premium payment claim failed", claimError, { paymentId });
-        return webhookAck({ status: "error", error: "payment_claim_failed" });
+        return retryAck({ status: "error", error: "payment_claim_failed" });
       }
       const claimResult = asRecord(claim);
       if (claimResult?.status !== "claimed") {
         return webhookAck({ ...(claimResult ?? { status: "error", error: "payment_claim_failed" }) });
       }
       premiumClaimId = firstString(claimResult.claim_id);
-      if (!premiumClaimId) {
+      premiumOwner = firstString(claimResult.owner);
+      premiumSteps = asRecord(claimResult.steps) ?? {};
+      if (!premiumClaimId || !premiumOwner) {
         return webhookAck({ status: "error", error: "payment_claim_missing_id" });
       }
     }
@@ -1001,7 +970,7 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
         amount: amountCents,
         message: "user_lookup_crashed",
       });
-      return webhookAck({
+      return retryAck({
         status: "error",
         error: "user_lookup_crashed",
         payment_id: payment?.id ?? paymentId,
@@ -1025,7 +994,7 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
           amount: amountCents,
           message: "guest_no_email_for_account_creation",
         });
-        return webhookAck({
+        return retryAck({
           status: "error",
           error: "guest_no_email",
           payment_id: payment?.id ?? paymentId,
@@ -1040,7 +1009,7 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
       try {
         const { data: created, error: createErr } = await supabase.auth.admin.createUser({
           email,
-          email_confirm: true, // payment proves email ownership
+          email_confirm: false, // payment does not prove mailbox ownership
           user_metadata: { source: "mollie_payment", payment_id: paymentId },
         });
         if (createErr) {
@@ -1062,7 +1031,7 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
           amount: amountCents,
           message: `account_create_failed: ${(e as Error)?.message ?? "unknown"}`,
         });
-        return webhookAck({
+        return retryAck({
           status: "error",
           error: "account_create_failed",
           payment_id: payment?.id ?? paymentId,
@@ -1094,89 +1063,26 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
           amount: amountCents,
           message: "profile_missing_post_create",
         });
-        return webhookAck({
+        return retryAck({
           status: "error",
           error: "profile_missing_post_create",
           payment_id: payment?.id ?? paymentId,
         });
       }
 
-      // 3) Generate a recovery link so the buyer can set their password.
-      //    The link redirects to /activation-compte (étape pédagogique qui
-      //    présente les 3 étapes puis transmet au formulaire /set-password
-      //    en préservant le hash de récupération).
-      //
-      // Fallback policy:
-      //   - If generateLink fails, OR if the transactional email invoke fails,
-      //     we enqueue a row in `pending_account_emails`. A scheduled worker
-      //     (`retry-account-emails`, runs every 5 min) will regenerate a fresh
-      //     action_link and retry sending up to `max_attempts` times with
-      //     exponential backoff. Magic links expire (~1 h), so the worker
-      //     always regenerates one — never reuses the original.
-      const siteOrigin = "https://www.digitalmamanlibre.com";
-      const enqueueFallback = async (reason: string) => {
-        try {
-          await supabase
-            .from("pending_account_emails")
-            .upsert(
-              {
-                email,
-                payment_id: paymentId,
-                user_id: profile?.user_id ?? null,
-                template_name: "welcome-initiation",
-                status: "pending",
-                attempts: 0,
-                next_attempt_at: new Date(Date.now() + 60_000).toISOString(),
-                last_error: reason,
-              },
-              { onConflict: "payment_id,template_name" },
-            );
-          logDebug("Activation email enqueued for retry", { email, paymentId, reason });
-        } catch (e) {
-          logError("Failed to enqueue activation email retry", e, { email, paymentId, reason });
-        }
-      };
-
-      try {
-        const { data: linkData, error: linkErr } = await supabase.auth.admin.generateLink({
-          type: "recovery",
-          email,
-          options: { redirectTo: `${siteOrigin}/activation-compte?welcome=1` },
-        });
-        if (linkErr) throw linkErr;
-        const actionLink =
-          linkData?.properties?.action_link
-          ?? (linkData as any)?.action_link
-          ?? null;
-
-        if (actionLink) {
-          // Try to send immediately — but await so we can fall back on failure.
-          try {
-            const { error: sendErr } = await sendAppEmail({
-                  templateName: "welcome-initiation",
-                  recipientEmail: email,
-                  idempotencyKey: `account-activation-${paymentId}`,
-                  fromName: "Nanãh",
-                  templateData: { firstName: "", actionUrl: actionLink },
-                });
-            if (sendErr) throw sendErr;
-          } catch (sendErr) {
-            logError("activation email send failed, queuing retry", sendErr, { paymentId });
-            await enqueueFallback(`send_failed: ${(sendErr as Error)?.message ?? "unknown"}`);
-          }
-        } else {
-          logError("generateLink returned no action_link", new Error("no_action_link"), { paymentId });
-          await enqueueFallback("no_action_link");
-        }
-      } catch (linkErr) {
-        // Account exists, payment will still be activated below — but the
-        // user won't get the activation email yet. Queue it for retry.
-        logError("Failed to generate activation link, queuing retry", linkErr, { email, paymentId });
-        await enqueueFallback(
-          `generate_link_failed: ${(linkErr as Error)?.message ?? "unknown"}`,
-        );
-      }
     }
+
+    const checkpoint = async (step: PaymentStep) => {
+      if (!premiumClaimId) return;
+      const { data, error } = await supabase.rpc("advance_premium_payment", {
+        _claim_id: premiumClaimId, _owner: premiumOwner, _operation: step, _user_id: profile.user_id,
+      });
+      if (error || data?.status !== "advanced" || data?.updated !== 1) {
+        throw error ?? new Error("payment_checkpoint_failed:" + step);
+      }
+    };
+    await runPaymentStep(premiumSteps, "account", async () => {}, checkpoint);
+
 
     // Premium was already claimed and checked against its persisted quote.
     // The retired initiation flow keeps its legacy validation below.
@@ -1208,7 +1114,7 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
           amount: amountCents,
           message: `amount_validation_failed: ${amountCheck.reason}`,
         });
-        return webhookAck({
+        return retryAck({
           status: "error",
           error: "amount_validation_failed",
           reason: amountCheck.reason,
@@ -1258,7 +1164,7 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
           amount: amountCents,
           message: `initiation_update_failed: ${updateError?.message ?? "empty_result"}`,
         });
-        return webhookAck({
+        return retryAck({
           status: "error",
           error: "initiation_update_failed",
           user_id: profile.user_id,
@@ -1330,37 +1236,17 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
     // ---- Premium activation path (default / lifetime) ----
     const finalPlanType = "paid";
 
-    if (profile.is_premium && profile.plan_type === finalPlanType && profile.has_initiation_access) {
-      logDebug("Profile already at this plan", { profile, paymentId, finalPlanType });
-      if (premiumClaimId) {
-        await completePremiumClaim(
-          supabase,
-          premiumClaimId,
-          profile.user_id,
-          "Profile already premium=true / plan=paid",
-          { already_active: true },
-        );
-        premiumClaimCompleted = true;
-      }
-      return webhookAck({
-        status: "premium_already_active",
-        user_id: profile.user_id,
-        email: profile.email,
-        plan_type: profile.plan_type,
-      });
-    }
-
     logDebug("Running premium update query", {
       targetUserId: profile.user_id,
       update: { is_premium: true, plan_type: finalPlanType, has_initiation_access: true },
       paymentId,
     });
 
+    await runPaymentStep(premiumSteps, "premium", async () => {}, checkpoint);
     const { data: updatedProfile, error: updateError } = await supabase
       .from("profiles")
-      .update({ is_premium: true, plan_type: finalPlanType, has_initiation_access: true })
-      .eq("user_id", profile.user_id)
       .select("user_id, email, is_premium, plan_type")
+      .eq("user_id", profile.user_id)
       .single();
 
     if (updateError) {
@@ -1379,7 +1265,7 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
         message: `profile_update_failed: ${updateError.message}`,
         raw: { code: updateError.code, details: updateError.details, hint: updateError.hint },
       });
-      return webhookAck({
+      return retryAck({
         status: "error",
         error: "profile_update_failed",
         user_id: profile.user_id,
@@ -1399,21 +1285,32 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
         amount: amountCents,
         message: "profile_update_empty_result",
       });
-      return webhookAck({
+      return retryAck({
         status: "error",
         error: "profile_update_empty_result",
         user_id: profile.user_id,
       });
     }
 
-    // Keep the claimed quote row open until all idempotent side effects finish.
-    const premiumCompletionRaw = {
-      previous_is_premium: profile.is_premium,
-      previous_plan_type: profile.plan_type,
-      currency: payment?.amount?.currency ?? null,
-      method: payment?.method ?? null,
-    };
+    await runPaymentStep(premiumSteps, "activation_email", async () => {
+      if (!paymentMetadata?.is_guest) return;
+      if (!email) throw new Error("guest_no_email");
+      const { data: linkData, error: linkErr } = await supabase.auth.admin.generateLink({
+        type: "recovery", email,
+        options: { redirectTo: "https://www.digitalmamanlibre.com/activation-compte?welcome=1" },
+      });
+      if (linkErr) throw linkErr;
+      const actionLink = linkData?.properties?.action_link;
+      if (!actionLink) throw new Error("activation_link_missing");
+      const result = await sendAppEmail({
+        templateName: "welcome-initiation", recipientEmail: email,
+        idempotencyKey: `account-activation-${paymentId}`, fromName: "Nanãh",
+        templateData: { firstName: "", actionUrl: actionLink },
+      });
+      if (result.error || !result.sent) throw result.error ?? new Error("activation_email_not_sent");
+    }, checkpoint);
 
+    // Keep the claimed quote row open until all idempotent side effects finish.
     // --- Familles Fondatrices : place + tarif obtenu + badge à vie ---
     // Idempotent : une famille n'occupe qu'une place, même si le webhook rejoue.
     try {
@@ -1434,181 +1331,34 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
     }
 
 
-    // --- Programme Ambassadrices : ensure profile + attribution commission ---
-    try {
-      // 1. Toute nouvelle premium devient automatiquement ambassadrice (idempotent)
-      const { error: ensureErr } = await supabase.rpc("ensure_ambassador_profile", {
-        _user_id: updatedProfile.user_id,
-      });
-      if (ensureErr) {
-        logError("ensure_ambassador_profile failed (non-fatal)", ensureErr, {
-          user_id: updatedProfile.user_id,
-        });
-      }
-
-      // 2. Si la commande vient d'un lien d'ambassadrice, créer la commission
-      const refCode = firstString(paymentMetadata?.ref_code);
-      if (refCode) {
-        const { data: ambassador } = await supabase
-          .from("ambassador_profiles")
-          .select("user_id, current_tier")
-          .eq("referral_code", refCode)
-          .maybeSingle();
-
-        if (ambassador && ambassador.user_id !== updatedProfile.user_id) {
-          const rate =
-            ambassador.current_tier === "fondatrice"
-              ? 0.30
-              : ambassador.current_tier === "fleur"
-              ? 0.25
-              : 0.20;
-          const commissionCents = Math.round(amountCents * rate);
-
-          const { error: refErr } = await supabase.from("ambassador_referrals").insert({
-            ambassador_user_id: ambassador.user_id,
-            referred_user_id: updatedProfile.user_id,
-            referral_code_used: refCode,
-            payment_id: paymentId,
-            amount_paid_cents: amountCents,
-            commission_rate: rate,
-            commission_cents: commissionCents,
-            status: "pending",
-          });
-
-          if (refErr && !refErr.message?.includes("duplicate key")) {
-            logError("ambassador_referrals insert failed (non-fatal)", refErr, {
-              ambassador_user_id: ambassador.user_id,
-              payment_id: paymentId,
-            });
-          } else {
-            logDebug("Ambassador commission created", {
-              ambassador_user_id: ambassador.user_id,
-              referred_user_id: updatedProfile.user_id,
-              commission_cents: commissionCents,
-              rate,
-            });
-          }
-        }
-      }
-    } catch (ambErr) {
-      logError("Ambassador program block crashed (non-fatal)", ambErr, { paymentId });
-    }
-
-    try {
-      // Fetch first_name for personalization
-      const { data: profileData } = await supabase
-        .from("profiles")
-        .select("first_name")
-        .eq("user_id", updatedProfile.user_id)
-        .single();
-
+    const { data: profileData } = await supabase.from("profiles")
+      .select("first_name").eq("user_id", updatedProfile.user_id).single();
+    await runPaymentStep(premiumSteps, "welcome_email", async () => {
       const recipientEmail = updatedProfile.email || email;
-      if (recipientEmail) {
-        await sendAppEmail({
-            templateName: "welcome-premium",
-            recipientEmail,
-            idempotencyKey: `welcome-premium-${paymentId}`,
-            fromName: "Nanãh",
-            templateData: { firstName: profileData?.first_name || "" },
-          });
-        logDebug("Welcome premium email sent", { recipientEmail, paymentId });
-      }
-
-      // Send admin notification email
-      await sendAppEmail({
-          templateName: "admin-payment-notification",
-          recipientEmail: "longuemareelodie9@gmail.com",
-          idempotencyKey: `admin-notify-${paymentId}`,
-          templateData: {
-            customerEmail: updatedProfile.email || email || "Inconnu",
-            customerName: profileData?.first_name || "",
-            amount: payment?.amount ? `${payment.amount.value} ${payment.amount.currency}` : "",
-            paymentId: paymentId,
-          },
-        });
-      logDebug("Admin payment notification sent", { paymentId });
-    } catch (emailErr) {
-      logError("Failed to send email notifications (non-fatal)", emailErr, { paymentId });
-    }
-
-    // --- Handle subscription creation if this was a "first" payment ---
-    const paymentType = firstString(paymentMetadata?.type);
-    if (paymentType === "subscription_first" && payment.sequenceType === "first") {
-      const subPlan = firstString(paymentMetadata?.plan) || "monthly";
-      const subInterval = firstString(paymentMetadata?.interval) || "1 month";
-      const subAmount = firstString(paymentMetadata?.subscription_amount) || (subPlan === "yearly" ? "59.00" : "9.00");
-      const subDescription = firstString(paymentMetadata?.subscription_description) || "ANCRAGE Premium";
-      const custId = payment.customerId;
-
-      if (custId) {
-        logDebug("Creating Mollie subscription", {
-          customerId: custId,
-          plan: subPlan,
-          interval: subInterval,
-          amount: subAmount,
-        });
-
-        try {
-          const subRes = await fetch(
-            `https://api.mollie.com/v2/customers/${custId}/subscriptions`,
-            {
-              method: "POST",
-              headers: mollieHeaders,
-              body: JSON.stringify({
-                amount: { currency: "EUR", value: subAmount },
-                interval: subInterval,
-                description: subDescription,
-                webhookUrl: `${supabaseUrl}/functions/v1/mollie-webhook`,
-                metadata: { user_id: profile.user_id, plan: subPlan },
-              }),
-            },
-          );
-
-          const subData = await fetch(
-            `https://api.mollie.com/v2/customers/${custId}/subscriptions`,
-            { headers: mollieHeaders },
-          ).then(() => subRes.json());
-
-          const subBody = await subRes.json().catch(() => null);
-          logDebug("Subscription creation result", {
-            status: subRes.status,
-            ok: subRes.ok,
-            body: subBody,
-          });
-
-          if (subRes.ok && subBody?.id) {
-            await supabase
-              .from("subscriptions")
-              .update({
-                mollie_subscription_id: subBody.id,
-                status: "active",
-              })
-              .eq("user_id", profile.user_id)
-              .eq("mollie_customer_id", custId)
-              .eq("status", "pending");
-
-            logDebug("Subscription activated in DB", {
-              subscriptionId: subBody.id,
-              userId: profile.user_id,
-            });
-          }
-        } catch (subErr) {
-          logError("Subscription creation failed", subErr, {
-            customerId: custId,
-            userId: profile.user_id,
-          });
-        }
-      }
-    }
+      if (!recipientEmail) throw new Error("welcome_recipient_missing");
+      const result = await sendAppEmail({
+        templateName: "welcome-premium", recipientEmail,
+        idempotencyKey: `welcome-premium-${paymentId}`, fromName: "Nanãh",
+        templateData: { firstName: profileData?.first_name || "" },
+      });
+      if (result.error || !result.sent) throw result.error ?? new Error("welcome_email_not_sent");
+    }, checkpoint);
+    await runPaymentStep(premiumSteps, "admin_email", async () => {
+      const result = await sendAppEmail({
+        templateName: "admin-payment-notification", recipientEmail: "longuemareelodie9@gmail.com",
+        idempotencyKey: `admin-notify-${paymentId}`, fromName: "Nanãh",
+        templateData: { customerEmail: updatedProfile.email || email, customerName: profileData?.first_name || "",
+          amount: `${payment.amount.value} ${payment.amount.currency}`, paymentId },
+      });
+      if (result.error || !result.sent) throw result.error ?? new Error("admin_email_not_sent");
+    }, checkpoint);
 
     if (premiumClaimId) {
-      await completePremiumClaim(
-        supabase,
-        premiumClaimId,
-        updatedProfile.user_id,
-        "is_premium activated",
-        premiumCompletionRaw,
-      );
+      const { data: closure, error: closeError } = await supabase.rpc("advance_premium_payment", {
+        _claim_id: premiumClaimId, _owner: premiumOwner, _operation: "complete", _user_id: updatedProfile.user_id,
+      });
+      if (closeError) throw closeError;
+      assertPaymentClosure(closure);
       premiumClaimCompleted = true;
     }
 
@@ -1619,16 +1369,16 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
     });
     } finally {
       if (premiumClaimId && !premiumClaimCompleted && premiumSupabase) {
-        await releasePremiumClaim(
-          premiumSupabase,
-          premiumClaimId,
-          "Confirmation interrupted; a later Mollie retry may claim it again",
-        );
+        const { error: releaseError } = await premiumSupabase.rpc("advance_premium_payment", {
+          _claim_id: premiumClaimId, _owner: premiumOwner, _operation: "release", _user_id: null,
+        });
+        if (releaseError) logError("Failed to release owned confirmation", releaseError);
+
       }
     }
   } catch (err) {
     logError("Webhook error", err);
-    return webhookAck({
+    return retryAck({
       status: "error",
       error: "internal_error",
     });

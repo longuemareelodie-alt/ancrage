@@ -33,7 +33,6 @@ export const TOOLS: ToolEntry[] = [
   { label: "Ressources", desc: "Neuroatypie, LSF, activités, annuaire", to: "/ressources", keywords: "ressources lsf neuroatypie annuaire activites" },
   { label: "Liés autrement", desc: "Les familles qui avancent autrement", to: "/lies-autrement", keywords: "communaute familles" },
   { label: "Échanges", desc: "Parler avec d'autres parents", to: "/lies-autrement/communaute", keywords: "communaute parents forum echanges" },
-  { label: "Programme ambassadrice", desc: "Ton impact et tes commissions", to: "/mon-impact", keywords: "ambassadrice parrainage commissions" },
   { label: "Mon profil", desc: "Tes informations", to: "/profil", keywords: "compte profil" },
   { label: "Personnalisation", desc: "Ce qu'Éclosia te propose", to: "/mon-eclosia", keywords: "personnaliser espaces besoins" },
   { label: "Réglages", desc: "Notifications, mode jour et nuit", to: "/parametres", keywords: "parametres reglages notifications theme nuit jour" },

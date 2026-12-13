@@ -634,13 +634,7 @@ const Profil = () => {
                     <h2 className="font-semibold text-foreground">Administration</h2>
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2">
-                    <Link
-                      to="/admin/ambassador-payouts"
-                      className="flex items-center gap-3 rounded-xl bg-secondary/40 p-3 transition-colors hover:bg-secondary"
-                    >
-                      <HandCoins className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm font-medium">Paiements ambassadrices</span>
-                    </Link>
+
                     <Link
                       to="/admin/communaute-moderation"
                       className="flex items-center gap-3 rounded-xl bg-secondary/40 p-3 transition-colors hover:bg-secondary"
