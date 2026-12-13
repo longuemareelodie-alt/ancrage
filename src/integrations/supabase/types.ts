@@ -3335,6 +3335,10 @@ export type Database = {
         Returns: Json
       }
       accept_family_invitation: { Args: { _token: string }; Returns: Json }
+      activate_family_membership: {
+        Args: { _membership_id: string }
+        Returns: Json
+      }
       award_badges: { Args: { _badge_keys: string[] }; Returns: undefined }
       can_family_access: {
         Args: {
@@ -3374,6 +3378,7 @@ export type Database = {
         Args: { _token: string }
         Returns: Json
       }
+      get_family_management: { Args: { _household_id: string }; Returns: Json }
       get_founder_orders_admin: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -3421,6 +3426,19 @@ export type Database = {
         }[]
       }
       get_premium_audit: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_shared_family_profiles: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      grant_family_permission: {
+        Args: {
+          _category: string
+          _membership_id: string
+          _operation: string
+          _profile_id: string
+        }
+        Returns: Json
+      }
       has_family_owner_permission: {
         Args: { _category: string; _operation: string; _owner_user_id: string }
         Returns: boolean
@@ -3467,11 +3485,27 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      require_family_owner_locked: {
+        Args: { _household_id: string }
+        Returns: undefined
+      }
       resolve_webhook_anomaly: {
         Args: { _anomaly_id: string; _new_status: string; _note?: string }
         Returns: Json
       }
       revoke_family_invitation: { Args: { _id: string }; Returns: Json }
+      revoke_family_membership: {
+        Args: { _membership_id: string }
+        Returns: Json
+      }
+      revoke_family_permission: {
+        Args: { _permission_id: string }
+        Returns: Json
+      }
+      set_family_member_role: {
+        Args: { _membership_id: string; _role: string }
+        Returns: Json
+      }
       set_my_iban: {
         Args: { _holder_name: string; _iban: string }
         Returns: Json

@@ -14,5 +14,6 @@
 - [x] Nana lot 02 : préparer la livraison des SQL, du rapport, des risques et des empreintes.
 - [x] Nana lot 02 : six raccordements frontend réalisés, gestion désactivée ; tests ciblés et aperçus publics vérifiés sans données réelles.
 - [x] Nana lot 02 : neuf scénarios serveur exécutés localement ; neuf réussis cumulés après correction de la seule fixture d’expiration, Auth simulée.
-- [x] Nana lot 02 : préparer l’application du SQL et vérifier son empreinte ; prérequis confirmés dans la reconstruction locale seulement.
-- [ ] Nana lot 02 : contrôles actifs en lecture seule, SQL, service d’envoi et activation attendent autorisation explicite ; aucun accès production pendant l’essai local.
+- [x] Nana lot 02 : prérequis actifs vérifiés ; snapshot confirmé visuellement par la propriétaire.
+- [x] Nana lot 02 : copie d’application autorisée et appliquée ; RPC, privilèges et comptages contrôlés, empreinte des 192 anciennes politiques inchangée.
+- [ ] Nana lot 02 : service d’envoi, activation du panneau et déploiement attendent une autorisation distincte ; panneau maintenu désactivé.
