@@ -25,4 +25,4 @@
 - [ ] Nana lot 03 : publication attend une autorisation distincte ; parcours réels multi-comptes et accès aux fichiers restent à vérifier après publication.
 
 - [x] Finalisation quotidienne : champs des statistiques corrigés et erreurs visibles ; aide immédiate attend le contexte du compte.
-- [ ] Vider ma tête : reprise après échec partiel à sécuriser lors d’une intervention dédiée (budget actuel limité).
+- [x] Vider ma tête : brouillon privé persistant, restauration et identifiants stables pour les reprises sans doublons.

@@ -412,6 +412,25 @@ export type Database = {
         }
         Relationships: []
       }
+      brain_dump_drafts: {
+        Row: {
+          payload: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          payload?: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          payload?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       budget_entries: {
         Row: {
           amount_cents: number

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { situationByKey } from "@/data/situationTemplates";
+import { useEffect, useMemo, useState, useRef } from "react";
+import { commitDumpDraft, deleteDumpDraft, emptyDumpDraft, loadDumpDraft, persistDumpDraft, type DumpDraft, type DraftItem } from "@/lib/brainDumpSave";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, Loader2, Mic, Sparkles, Square, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,7 +8,6 @@ import MascotPicker from "@/components/pulse/MascotPicker";
 import { useVoiceDictation } from "@/hooks/useVoiceDictation";
 import { usePulseState } from "@/hooks/usePulseState";
 import { linkBusiness, parseBrainDump, prettyDate, type BizContact, type DumpItem, type FamilyPerson } from "@/lib/brainDump";
-import { isSpaceActive } from "@/lib/spaces";
 import { toast } from "@/hooks/use-toast";
 
 /**
@@ -29,10 +28,27 @@ const ViderMaTete = () => {
   const navigate = useNavigate();
   const { state } = usePulseState();
   const [text, setText] = useState("");
-  const [items, setItems] = useState<DumpItem[] | null>(null);
+  const [items, setItems] = useState<DraftItem[] | null>(null);
   const [saving, setSaving] = useState(false);
   const [people, setPeople] = useState<FamilyPerson[]>([]);
   const [contacts, setContacts] = useState<BizContact[]>([]);
+  const [uid, setUid] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
+  const [resume, setResume] = useState(false);
+  const [status, setStatus] = useState("Chargement du brouillon…");
+  const draft = useRef<DumpDraft>(emptyDumpDraft());
+  const lock = useRef(false);
+  const editVersion = useRef(0);
+  useEffect(() => {
+    if (!ready || !uid || lock.current || (!text && !items && !draft.current.text && !draft.current.items)) return;
+    draft.current = { ...draft.current, text, items };
+    const version = ++editVersion.current;
+    setStatus("Sauvegarde en cours…");
+    void persistDumpDraft(uid, draft.current).then(() => {
+      if (version === editVersion.current) setStatus("Brouillon sauvegardé");
+    }).catch(() => { if (version === editVersion.current) setStatus("Erreur de sauvegarde — réessaie avant de fermer."); });
+  }, [text, items, ready, uid]);
+
 
   const dictation = useVoiceDictation({
     onDone: (spoken) =>
@@ -44,7 +60,14 @@ const ViderMaTete = () => {
     (async () => {
       const { data: auth } = await supabase.auth.getUser();
       const uid = auth.user?.id;
-      if (!uid) return;
+      if (!uid) { setStatus("Connecte-toi pour retrouver ton brouillon."); return; }
+      setUid(uid);
+      try {
+        const restored = await loadDumpDraft(uid);
+        if (restored) { draft.current = restored; setText(restored.text); setItems(restored.items); setResume(true); }
+        setReady(true); setStatus(restored ? "Brouillon retrouvé" : "Ton brouillon sera sauvegardé automatiquement");
+      } catch { setStatus("Erreur de chargement du brouillon. Recharge la page pour réessayer."); }
+
       const { data } = await supabase
         .from("family_medical_profiles")
         .select("id, first_name")
@@ -64,7 +87,7 @@ const ViderMaTete = () => {
       return;
     }
     navigator.vibrate?.(10);
-    setItems(parsed);
+    setItems(parsed.map((item) => ({ ...item, key: crypto.randomUUID(), situationId: crypto.randomUUID() })));
   };
 
   const patch = (key: string, next: Partial<DumpItem>) =>
@@ -86,124 +109,46 @@ const ViderMaTete = () => {
   }, [items]);
 
   const save = async () => {
-    if (!items?.length || saving) return;
-    setSaving(true);
-    const { data: auth } = await supabase.auth.getUser();
-    const uid = auth.user?.id;
-    if (!uid) {
-      setSaving(false);
-      return;
-    }
-
-    const tasks = items.filter((i) => i.kind === "tache" || (i.kind === "rdv" && !i.date));
-    const rdvs = items.filter((i) => i.kind === "rdv" && i.date);
-    const notes = items.filter((i) => i.kind === "note");
-    const relances = items.filter((i) => i.kind === "relance" && i.contactId);
-    // « relance » sans contact connu : gardée comme tâche, rien n'est perdu.
-    items.filter((i) => i.kind === "relance" && !i.contactId).forEach((i) => tasks.push(i));
-    items.filter((i) => i.kind === "observation" && !i.profileId).forEach((i) => tasks.push(i));
-
-    const errors: string[] = [];
-
-    if (tasks.length) {
-      const { error } = await supabase.from("todo_items").insert(
-        tasks.map((i) => ({
-          user_id: uid,
-          title: i.title,
-          domain: i.domain,
-          due_date: i.date,
-          profile_id: i.profileId,
-        })),
-      );
-      if (error) errors.push("tâches");
-    }
-
-    if (rdvs.length) {
-      const { error } = await supabase.from("appointments").insert(
-        rdvs.map((i) => ({
-          user_id: uid,
-          title: i.title,
-          appointment_at: new Date(`${i.date}T${i.time ?? "09:00"}:00`).toISOString(),
-          domain: i.domain,
-          profile_id: i.profileId,
-        })),
-      );
-      if (error) errors.push("rendez-vous");
-    }
-
-    if (notes.length) {
-      const { error } = await supabase.from("organisation_notes").insert(
-        notes.map((i) => ({ user_id: uid, content: i.title, pinned: false })),
-      );
-      if (error) errors.push("notes");
-    }
-
-    const observations = items.filter((i) => i.kind === "observation");
-    for (const o of observations) {
-      if (!o.profileId) continue;
-      const tpl = situationByKey(o.situationKey);
-      const { data: sit, error } = await supabase
-        .from("child_situations")
-        .insert({ user_id: uid, profile_id: o.profileId, template_key: tpl?.key ?? null, title: tpl?.title ?? o.title, context: o.title, occurred_on: o.date ?? undefined })
-        .select("id")
-        .single();
-      if (error || !sit) { errors.push("observations"); continue; }
-      // Noté par le parent : observation du parent, jamais une conclusion.
-      const { error: e2 } = await supabase.from("child_situation_observations").insert({
-        user_id: uid, situation_id: sit.id, profile_id: o.profileId, parent_note: o.title,
-      });
-      if (e2) errors.push("observations");
-    }
-
-    if (relances.length) {
-      const today = new Date().toISOString().slice(0, 10);
-      for (const r of relances) {
-        const { error } = await supabase
-          .from("business_contacts")
-          .update({ followup_date: r.date ?? today, next_action: r.title })
-          .eq("id", r.contactId!)
-          .eq("user_id", uid);
-        if (error) errors.push("relances");
-      }
-      if (!isSpaceActive("business")) {
-        toast({ description: "Relance gardée dans Business (espace masqué, tu le retrouves dans Tous mes espaces)." });
-      }
-    }
-
-    // Historique discret : le vrac d'origine, retrouvable dans les notes.
-    await supabase.from("organisation_notes").insert({
-      user_id: uid,
-      title: "Vidé de ma tête",
-      content: text.trim(),
-      pinned: false,
-    });
-
-    setSaving(false);
-    if (errors.length) {
-      toast({ description: "Une partie n'a pas pu être enregistrée. On réessaie ?" });
-      return;
-    }
-    navigator.vibrate?.(12);
-    toast({
-      description:
-        items.length > 1
-          ? `${items.length} choses sont sorties de ta tête. Elles sont en sécurité.`
-          : "C'est sorti de ta tête. C'est en sécurité.",
-    });
-    navigate("/aujourdhui");
+    if (!items?.length || !uid || lock.current || !ready) return;
+    lock.current = true; setSaving(true); setStatus("Enregistrement en cours…");
+    draft.current = { ...draft.current, text, items };
+    try {
+      await commitDumpDraft(uid, draft.current);
+      setStatus("Sauvegardé");
+      toast({ description: "C'est enregistré, sans doublon." });
+      navigate("/aujourdhui");
+    } catch {
+      setStatus("Erreur — les éléments déjà enregistrés sont conservés. Tu peux reprendre sans doublon.");
+    } finally { lock.current = false; setSaving(false); }
+  };
+  const discard = async () => {
+    if (!uid || lock.current) return;
+    lock.current = true; setSaving(true);
+    try {
+      await deleteDumpDraft(uid);
+      draft.current = emptyDumpDraft(); setText(""); setItems(null); setResume(false);
+      setStatus("Brouillon supprimé. Les éléments déjà enregistrés sont conservés.");
+    } catch { setStatus("Erreur — le brouillon n'a pas pu être supprimé."); }
+    finally { lock.current = false; setSaving(false); }
   };
 
   return (
     <div className="min-h-screen bg-background">
       <div className="mx-auto w-full max-w-lg px-5 pb-28 pt-8 sm:px-6 sm:pt-10">
         <button
-          onClick={() => (items ? setItems(null) : navigate(-1))}
+          disabled={saving}
+          onClick={() => (items && !draft.current.completed.length ? setItems(null) : navigate(-1))}
           className="mb-6 flex items-center gap-2 text-sm text-muted-foreground"
         >
           <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
           Retour
         </button>
 
+        <p role="status" className="mb-3 text-xs text-muted-foreground">{status}</p>
+        {resume && <button onClick={() => setResume(false)} className="mb-3 rounded-full bg-primary px-4 py-2 text-primary-foreground">Reprendre le brouillon</button>}
+        {ready && (text || items) && <button onClick={() => void discard()} disabled={saving} className="mb-3 ml-2 text-xs underline">Supprimer le brouillon</button>}
+        {ready && status.startsWith("Erreur de sauvegarde") && <button onClick={() => { setReady(false); queueMicrotask(() => setReady(true)); }} className="mb-3 text-xs underline">Réessayer la sauvegarde</button>}
+        <fieldset disabled={!ready || saving || resume}>
         {!items ? (
           <>
             <h1 className="font-serif text-3xl text-foreground">Vide ta tête 🧠</h1>
@@ -254,7 +199,7 @@ const ViderMaTete = () => {
             </button>
 
             <p className="mt-4 text-center text-xs text-muted-foreground">
-              Rien n'est enregistré avant que tu aies validé.
+              Ton brouillon est privé. Les tâches sont créées uniquement après validation.
             </p>
           </>
         ) : (
@@ -389,10 +334,11 @@ const ViderMaTete = () => {
             </button>
 
             <p className="mt-4 text-center text-xs text-muted-foreground">
-              Rien ne sera perdu. Tu retrouveras tout dans tes tâches et ton agenda.
+              Les éléments déjà enregistrés ne seront pas créés une deuxième fois.
             </p>
           </>
         )}
+        </fieldset>
       </div>
     </div>
   );

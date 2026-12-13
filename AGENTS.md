@@ -15,3 +15,5 @@
 
 - Daily statistics use existing date and completion fields and surface read failures, so unavailable counts never appear as zero.
 - Help-now context is query-keyed by account and matching waits for successful context loading, so family suggestions cannot use empty or another account’s data.
+
+- Brain-dump drafts persist per account in Cloud, with row IDs saved before writes and insert-on-conflict-ignore retries, so partial saves and repeat confirmation never overwrite existing entries or duplicate them.

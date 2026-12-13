@@ -36,6 +36,13 @@
       "when": 1797145705762,
       "tag": "0004_nana_lot03_bascule_rls_integrite",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797146566263,
+      "tag": "0005_nana_brain_dump_drafts",
+      "breakpoints": true
     }
   ]
 }
