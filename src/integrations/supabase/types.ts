@@ -24,6 +24,7 @@ export type Database = {
           event_time: string | null
           id: string
           location: string | null
+          profile_id: string | null
           reminder_offset_hours: number
           reminder_sent_at: string | null
           title: string
@@ -40,6 +41,7 @@ export type Database = {
           event_time?: string | null
           id?: string
           location?: string | null
+          profile_id?: string | null
           reminder_offset_hours?: number
           reminder_sent_at?: string | null
           title: string
@@ -55,13 +57,22 @@ export type Database = {
           event_time?: string | null
           id?: string
           location?: string | null
+          profile_id?: string | null
           reminder_offset_hours?: number
           reminder_sent_at?: string | null
           title?: string
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "agenda_events_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "family_medical_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       ambassador_contract_acceptances: {
         Row: {
@@ -1244,6 +1255,28 @@ export type Database = {
         }
         Relationships: []
       }
+      family_households: {
+        Row: {
+          created_at: string
+          id: string
+          owner_user_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          owner_user_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          owner_user_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       family_invitations: {
         Row: {
           accepted_at: string | null
@@ -1251,9 +1284,13 @@ export type Database = {
           created_at: string
           email: string
           expires_at: string
+          household_id: string | null
           id: string
           inviter_user_id: string
+          member_role: string | null
           personal_note: string | null
+          revoked_at: string | null
+          revoked_by: string | null
           role: string
           status: string
           token: string
@@ -1266,9 +1303,13 @@ export type Database = {
           created_at?: string
           email: string
           expires_at?: string
+          household_id?: string | null
           id?: string
           inviter_user_id: string
+          member_role?: string | null
           personal_note?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
           role: string
           status?: string
           token: string
@@ -1280,15 +1321,27 @@ export type Database = {
           created_at?: string
           email?: string
           expires_at?: string
+          household_id?: string | null
           id?: string
           inviter_user_id?: string
+          member_role?: string | null
           personal_note?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
           role?: string
           status?: string
           token?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "family_invitations_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "family_households"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       family_medical_documents: {
         Row: {
@@ -1506,6 +1559,227 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      family_memberships: {
+        Row: {
+          created_at: string
+          household_id: string
+          id: string
+          invitation_id: string | null
+          revoked_at: string | null
+          revoked_by: string | null
+          role: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          household_id: string
+          id?: string
+          invitation_id?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          role: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          household_id?: string
+          id?: string
+          invitation_id?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          role?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "family_memberships_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "family_households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "family_memberships_invitation_id_fkey"
+            columns: ["invitation_id"]
+            isOneToOne: false
+            referencedRelation: "family_invitations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      family_permission_audit: {
+        Row: {
+          actor_user_id: string | null
+          created_at: string
+          event_type: string
+          household_id: string
+          id: number
+          invitation_id: string | null
+          membership_id: string | null
+          metadata: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          actor_user_id?: string | null
+          created_at?: string
+          event_type: string
+          household_id: string
+          id?: never
+          invitation_id?: string | null
+          membership_id?: string | null
+          metadata?: NonNullable<Json>
+        }
+        Update: {
+          actor_user_id?: string | null
+          created_at?: string
+          event_type?: string
+          household_id?: string
+          id?: never
+          invitation_id?: string | null
+          membership_id?: string | null
+          metadata?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "family_permission_audit_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "family_households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "family_permission_audit_invitation_id_fkey"
+            columns: ["invitation_id"]
+            isOneToOne: false
+            referencedRelation: "family_invitations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "family_permission_audit_membership_id_fkey"
+            columns: ["membership_id"]
+            isOneToOne: false
+            referencedRelation: "family_memberships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      family_permissions: {
+        Row: {
+          category: string
+          created_at: string
+          granted_by: string
+          household_id: string
+          id: string
+          membership_id: string
+          operation: string
+          profile_id: string | null
+          revoked_at: string | null
+          revoked_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          created_at?: string
+          granted_by: string
+          household_id: string
+          id?: string
+          membership_id: string
+          operation: string
+          profile_id?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          granted_by?: string
+          household_id?: string
+          id?: string
+          membership_id?: string
+          operation?: string
+          profile_id?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "family_permissions_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "family_households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "family_permissions_membership_household_fkey"
+            columns: ["membership_id", "household_id"]
+            isOneToOne: false
+            referencedRelation: "family_memberships"
+            referencedColumns: ["id", "household_id"]
+          },
+          {
+            foreignKeyName: "family_permissions_membership_id_fkey"
+            columns: ["membership_id"]
+            isOneToOne: false
+            referencedRelation: "family_memberships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "family_permissions_profile_household_fkey"
+            columns: ["profile_id", "household_id"]
+            isOneToOne: false
+            referencedRelation: "family_profile_households"
+            referencedColumns: ["profile_id", "household_id"]
+          },
+          {
+            foreignKeyName: "family_permissions_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "family_medical_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      family_profile_households: {
+        Row: {
+          created_at: string
+          household_id: string
+          profile_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          household_id: string
+          profile_id: string
+        }
+        Update: {
+          created_at?: string
+          household_id?: string
+          profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "family_profile_households_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "family_households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "family_profile_households_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: true
+            referencedRelation: "family_medical_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       family_vaccinations: {
         Row: {
@@ -1838,6 +2112,7 @@ export type Database = {
           id: string
           name: string
           notes: string | null
+          profile_id: string | null
           schedule_times: string[]
           start_date: string | null
           updated_at: string
@@ -1853,6 +2128,7 @@ export type Database = {
           id?: string
           name: string
           notes?: string | null
+          profile_id?: string | null
           schedule_times?: string[]
           start_date?: string | null
           updated_at?: string
@@ -1867,12 +2143,21 @@ export type Database = {
           id?: string
           name?: string
           notes?: string | null
+          profile_id?: string | null
           schedule_times?: string[]
           start_date?: string | null
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "medications_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "family_medical_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       mood_responses: {
         Row: {
@@ -3051,6 +3336,15 @@ export type Database = {
       }
       accept_family_invitation: { Args: { _token: string }; Returns: Json }
       award_badges: { Args: { _badge_keys: string[] }; Returns: undefined }
+      can_family_access: {
+        Args: {
+          _category: string
+          _operation: string
+          _owner_user_id: string
+          _profile_id: string
+        }
+        Returns: boolean
+      }
       claim_founding_slot: {
         Args: { _paid_cents: number; _payment_id: string; _user_id: string }
         Returns: Json
@@ -3127,6 +3421,14 @@ export type Database = {
         }[]
       }
       get_premium_audit: { Args: Record<PropertyKey, never>; Returns: Json }
+      has_family_owner_permission: {
+        Args: { _category: string; _operation: string; _owner_user_id: string }
+        Returns: boolean
+      }
+      has_family_permission: {
+        Args: { _category: string; _operation: string; _profile_id: string }
+        Returns: boolean
+      }
       has_family_read_access: {
         Args: { _owner_id: string; _viewer_id: string }
         Returns: boolean
@@ -3139,6 +3441,10 @@ export type Database = {
         Returns: boolean
       }
       is_community_member: { Args: { _user_id: string }; Returns: boolean }
+      is_family_admin: {
+        Args: { _household_id: string; _user_id: string }
+        Returns: boolean
+      }
       list_payout_batches_admin: {
         Args: Record<PropertyKey, never>
         Returns: Json

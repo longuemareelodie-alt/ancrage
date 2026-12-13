@@ -15,6 +15,13 @@
       "when": 1795701244327,
       "tag": "0001_create_daily_planner",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797138178995,
+      "tag": "0002_nana_lot01_modele_autorisations_additif_v3",
+      "breakpoints": true
     }
   ]
 }
