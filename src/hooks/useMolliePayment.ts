@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { getStoredReferralCode } from "@/lib/referralTracking";
+import { isValidCheckoutEmail } from "@/lib/checkoutEmail";
 
 interface StartPaymentOptions {
   promoCode?: string | null;
@@ -37,7 +38,11 @@ export const useMolliePayment = () => {
     const promoCode = options.promoCode?.trim() || null;
     const guestEmail = options.guestEmail?.trim().toLowerCase() || null;
 
-    // Premium accepts promo codes — no per-product guard needed anymore.
+    // No Mollie payment may be opened without an activation email for guests.
+    if (!user && !isValidCheckoutEmail(guestEmail)) {
+      toast.error("Renseigne une adresse email valide avant de continuer vers le paiement.");
+      return false;
+    }
 
     setLoading(true);
     try {
@@ -51,8 +56,7 @@ export const useMolliePayment = () => {
             promoCode,
             product,
             // Server ignores guestEmail when a session is present. For guests,
-            // the email is optional before payment: Mollie/customer details are
-            // used by the webhook to send the account activation link after payment.
+            // this validated email is required to activate the account.
             guestEmail: user ? undefined : guestEmail,
             method: options.method,
             billingAddress: options.billingAddress,
@@ -69,33 +73,35 @@ export const useMolliePayment = () => {
 
       if (structuredError === "promo_not_allowed_for_product") {
         toast.error("Les codes promo ne sont pas applicables sur cette offre.");
-        return;
+        return false;
       }
 
       if (structuredError === "invalid_promo_code") {
         toast.error("Code promo invalide.");
-        return;
+        return false;
       }
 
       if (structuredError === "guest_email_required") {
         toast.error("Email invalide. Vérifie l'orthographe.");
-        return;
+        return false;
       }
 
       if (error) {
         console.error("Payment function error:", error);
         toast.error("Erreur lors de la création du paiement. Réessaie.");
-        return;
+        return false;
       }
 
       if (data?.checkoutUrl) {
         window.location.href = data.checkoutUrl;
-      } else {
-        toast.error("Impossible d'obtenir le lien de paiement.");
+        return true;
       }
+      toast.error("Impossible d'obtenir le lien de paiement.");
+      return false;
     } catch (err) {
       console.error("Payment error:", err);
       toast.error("Une erreur est survenue. Réessaie.");
+      return false;
     } finally {
       setLoading(false);
     }

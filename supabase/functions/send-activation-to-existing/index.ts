@@ -129,6 +129,7 @@ Deno.serve(async (req) => {
           templateName: "welcome-initiation",
           recipientEmail: c.email,
           idempotencyKey: `activation-existing-${c.id}-${Date.now()}`,
+          fromName: "Nana",
           templateData: { firstName: "", actionUrl: actionLink },
         });
       if (sendErr) throw sendErr;

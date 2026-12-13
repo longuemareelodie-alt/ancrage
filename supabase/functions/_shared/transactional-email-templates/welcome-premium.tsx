@@ -4,7 +4,7 @@ import {
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
 
-const SITE_NAME = "Eclosia"
+const SITE_NAME = "Nana"
 const SITE_URL = "https://www.digitalmamanlibre.com"
 
 interface WelcomePremiumProps {
@@ -14,11 +14,11 @@ interface WelcomePremiumProps {
 const WelcomePremiumEmail = ({ firstName }: WelcomePremiumProps) => (
   <Html lang="fr" dir="ltr">
     <Head />
-    <Preview>Bienvenue dans Eclosia — voici par où commencer 💛</Preview>
+    <Preview>Bienvenue dans Nana — voici par où commencer 💛</Preview>
     <Body style={main}>
       <Container style={container}>
         <Section style={logoSection}>
-          <Text style={logoText}>ECLOSIA</Text>
+          <Text style={logoText}>NANA</Text>
         </Section>
 
         <Heading style={h1}>
@@ -26,7 +26,7 @@ const WelcomePremiumEmail = ({ firstName }: WelcomePremiumProps) => (
         </Heading>
 
         <Text style={text}>
-          Tu as survécu. Maintenant tu veux vivre. Ton accès Eclosia est actif —
+          Tu as survécu. Maintenant tu veux vivre. Ton accès Nana est actif —
           voici ton prochain pas, simple et clair.
         </Text>
 
@@ -71,7 +71,7 @@ const WelcomePremiumEmail = ({ firstName }: WelcomePremiumProps) => (
 
 export const template = {
   component: WelcomePremiumEmail,
-  subject: 'Bienvenue dans Eclosia — voici par où commencer 💛',
+  subject: 'Bienvenue dans Nana — voici par où commencer 💛',
   displayName: 'Welcome Premium',
   previewData: { firstName: 'Marie' },
 } satisfies TemplateEntry

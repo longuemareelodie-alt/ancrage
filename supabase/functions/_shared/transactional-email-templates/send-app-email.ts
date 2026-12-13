@@ -9,8 +9,9 @@ export async function sendAppEmail(params: {
   recipientEmail?: string
   idempotencyKey?: string
   templateData?: Record<string, any>
+  fromName?: string
 }): Promise<{ error: Error | null; sent: boolean }> {
-  const { templateName, recipientEmail = '', idempotencyKey, templateData } = params
+  const { templateName, recipientEmail = '', idempotencyKey, templateData, fromName } = params
   const recipient = TEMPLATES[templateName]?.to || recipientEmail
   const db = createClient(
     Deno.env.get('SUPABASE_URL')!,
@@ -29,7 +30,7 @@ export async function sendAppEmail(params: {
   try {
     // Suppression is enforced by the managed email service; no app-side gate.
 
-    const r = await sendTemplateEmail(templateName, recipientEmail, { templateData, idempotencyKey })
+    const r = await sendTemplateEmail(templateName, recipientEmail, { templateData, idempotencyKey, fromName })
     if (r.sent) {
       await log('sent')
       return { error: null, sent: true }

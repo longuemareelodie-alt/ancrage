@@ -462,10 +462,54 @@ const extractPaymentEmail = (payment: any) =>
     payment?._embedded?.customer?.email,
   );
 
+const completePremiumClaim = async (
+  supabase: any,
+  claimId: string,
+  userId: string,
+  message: string,
+  raw: Record<string, unknown>,
+) => {
+  const { data: claimed, error: readError } = await supabase
+    .from("premium_activation_log")
+    .select("raw")
+    .eq("id", claimId)
+    .eq("status", "processing")
+    .single();
+  if (readError) throw readError;
+  const { error } = await supabase
+    .from("premium_activation_log")
+    .update({
+      status: "paid",
+      user_id: userId,
+      source: "mollie-webhook",
+      message,
+      raw: { ...(claimed?.raw ?? {}), ...raw, completed_at: new Date().toISOString() },
+    })
+    .eq("id", claimId)
+    .eq("status", "processing");
+  if (error) throw error;
+};
+
+const releasePremiumClaim = async (supabase: any, claimId: string, message: string) => {
+  try {
+    await supabase
+      .from("premium_activation_log")
+      .update({ status: "error", message })
+      .eq("id", claimId)
+      .eq("status", "processing");
+  } catch (error) {
+    logError("Failed to release premium payment claim", error, { claimId });
+  }
+};
+
 export const handleMollieWebhook = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
+
+  let premiumClaimId: string | null = null;
+  let premiumClaimCompleted = false;
+  let premiumSupabase: any = null;
 
   try {
     // Server-authoritative product catalog must match its locked fingerprint
@@ -849,7 +893,40 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
     }
 
     const supabase = createClient(supabaseUrl, serviceRoleKey);
+    premiumSupabase = supabase;
 
+    const rawProduct = firstString(paymentMetadata?.product);
+    const rawType = firstString(paymentMetadata?.type);
+    const isInitiationProduct = rawProduct === "initiation_7d" || rawType === "initiation_7d";
+
+    if (!isInitiationProduct) {
+      // Atomically claim the persisted server quote before account creation,
+      // profile activation, commissions or emails. Concurrent deliveries get
+      // already_processed / in_progress and cannot repeat those side effects.
+      const legacyExpected = Number(paymentMetadata?.final_cents);
+      const { data: claim, error: claimError } = await supabase.rpc("claim_premium_payment", {
+        _payment_id: paymentId,
+        _user_id: userId || null,
+        _paid_cents: amountCents,
+        _currency: payment?.amount?.currency ?? null,
+        _legacy_expected_cents: Number.isInteger(legacyExpected) ? legacyExpected : null,
+        _legacy_raw: paymentMetadata ?? {},
+      });
+      if (claimError) {
+        logError("Premium payment claim failed", claimError, { paymentId });
+        return webhookAck({ status: "error", error: "payment_claim_failed" });
+      }
+      const claimResult = asRecord(claim);
+      if (claimResult?.status !== "claimed") {
+        return webhookAck({ ...(claimResult ?? { status: "error", error: "payment_claim_failed" }) });
+      }
+      premiumClaimId = firstString(claimResult.claim_id);
+      if (!premiumClaimId) {
+        return webhookAck({ status: "error", error: "payment_claim_missing_id" });
+      }
+    }
+
+    try {
     let profile: {
       user_id: string;
       email: string | null;
@@ -1079,6 +1156,7 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
                   templateName: "welcome-initiation",
                   recipientEmail: email,
                   idempotencyKey: `account-activation-${paymentId}`,
+                  fromName: "Nana",
                   templateData: { firstName: "", actionUrl: actionLink },
                 });
             if (sendErr) throw sendErr;
@@ -1100,21 +1178,14 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
       }
     }
 
-    // --- Determine product type from payment metadata ---
-    // Two products are supported:
-    //   - "initiation_7d" → 4,99 € : grants only has_initiation_access
-    //   - "premium" (default / "lifetime") → 57 € : grants is_premium + initiation
-    const rawProduct = firstString(paymentMetadata?.product);
-    const rawType = firstString(paymentMetadata?.type);
-    const isInitiationProduct =
-      rawProduct === "initiation_7d" || rawType === "initiation_7d";
-
+    // Premium was already claimed and checked against its persisted quote.
+    // The retired initiation flow keeps its legacy validation below.
     // ---- Server-authoritative amount validation ----
     // Refuse activation if Mollie's actual charged amount does not match the
     // catalog price for the declared product (accounting for any recorded
     // promo discount). This catches metadata tampering and partial refunds.
-    {
-      const productKey: ProductKey = isInitiationProduct ? "initiation_7d" : "premium";
+    if (isInitiationProduct) {
+      const productKey: ProductKey = "initiation_7d";
       const discountCents = Number(paymentMetadata?.discount_cents ?? 0);
       const amountCheck = validatePaymentAmount({
         productKey,
@@ -1221,6 +1292,7 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
               templateName: "welcome-initiation",
               recipientEmail: initRecipient,
               idempotencyKey: `welcome-initiation-${paymentId}`,
+              fromName: "Nana",
               templateData: { firstName: initProfileData?.first_name || "" },
             });
         } else {
@@ -1236,6 +1308,7 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
             templateName: "admin-payment-notification",
             recipientEmail: "longuemareelodie9@gmail.com",
             idempotencyKey: `admin-notify-${paymentId}`,
+            fromName: "Nana",
             templateData: {
               customerEmail: updatedProfile.email || email || "Inconnu",
               customerName: "",
@@ -1259,13 +1332,16 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
 
     if (profile.is_premium && profile.plan_type === finalPlanType && profile.has_initiation_access) {
       logDebug("Profile already at this plan", { profile, paymentId, finalPlanType });
-      await logActivation(supabaseUrl, serviceRoleKey, {
-        user_id: profile.user_id,
-        payment_id: paymentId,
-        status: "already_active",
-        amount: amountCents,
-        message: "Profile already premium=true / plan=paid",
-      });
+      if (premiumClaimId) {
+        await completePremiumClaim(
+          supabase,
+          premiumClaimId,
+          profile.user_id,
+          "Profile already premium=true / plan=paid",
+          { already_active: true },
+        );
+        premiumClaimCompleted = true;
+      }
       return webhookAck({
         status: "premium_already_active",
         user_id: profile.user_id,
@@ -1330,20 +1406,13 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
       });
     }
 
-    // --- Successful activation: write the audit-log entry ---
-    await logActivation(supabaseUrl, serviceRoleKey, {
-      user_id: updatedProfile.user_id,
-      payment_id: paymentId,
-      status: "paid",
-      amount: amountCents,
-      message: "is_premium activated",
-      raw: {
-        previous_is_premium: profile.is_premium,
-        previous_plan_type: profile.plan_type,
-        currency: payment?.amount?.currency ?? null,
-        method: payment?.method ?? null,
-      },
-    });
+    // Keep the claimed quote row open until all idempotent side effects finish.
+    const premiumCompletionRaw = {
+      previous_is_premium: profile.is_premium,
+      previous_plan_type: profile.plan_type,
+      currency: payment?.amount?.currency ?? null,
+      method: payment?.method ?? null,
+    };
 
     // --- Familles Fondatrices : place + tarif obtenu + badge à vie ---
     // Idempotent : une famille n'occupe qu'une place, même si le webhook rejoue.
@@ -1439,6 +1508,7 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
             templateName: "welcome-premium",
             recipientEmail,
             idempotencyKey: `welcome-premium-${paymentId}`,
+            fromName: "Nana",
             templateData: { firstName: profileData?.first_name || "" },
           });
         logDebug("Welcome premium email sent", { recipientEmail, paymentId });
@@ -1531,11 +1601,31 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
       }
     }
 
+    if (premiumClaimId) {
+      await completePremiumClaim(
+        supabase,
+        premiumClaimId,
+        updatedProfile.user_id,
+        "is_premium activated",
+        premiumCompletionRaw,
+      );
+      premiumClaimCompleted = true;
+    }
+
     return webhookAck({
       status: "premium_activated",
       user_id: updatedProfile.user_id,
       email: updatedProfile.email,
     });
+    } finally {
+      if (premiumClaimId && !premiumClaimCompleted && premiumSupabase) {
+        await releasePremiumClaim(
+          premiumSupabase,
+          premiumClaimId,
+          "Confirmation interrupted; a later Mollie retry may claim it again",
+        );
+      }
+    }
   } catch (err) {
     logError("Webhook error", err);
     return webhookAck({

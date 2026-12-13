@@ -17,6 +17,7 @@ import { PREMIUM_PRICE_CENTS } from "@/lib/premiumOffer";
 import { fetchFoundingOffer } from "@/lib/foundingFamilies";
 import KlarnaStatusIndicator from "@/components/KlarnaStatusIndicator";
 import KlarnaPayButton from "@/components/KlarnaPayButton";
+import GuestCheckoutEmailDialog from "@/components/GuestCheckoutEmailDialog";
 
 const Paywall = () => {
   const { user, refreshEligibility, isPaid: ctxIsPaid } = useAuth();
@@ -51,6 +52,7 @@ const Paywall = () => {
   const [promoInput, setPromoInput] = useState("");
   const [appliedPromo, setAppliedPromo] = useState<string | null>(null);
   const [promoError, setPromoError] = useState<string | null>(null);
+  const [guestOpen, setGuestOpen] = useState(false);
 
   const applyPromo = () => {
     const code = promoInput.trim().toUpperCase();
@@ -109,8 +111,15 @@ const Paywall = () => {
   }, [user?.id]);
 
   const handlePurchase = () => {
-    startPayment({ promoCode: appliedPromo });
+    if (user) {
+      void startPayment({ promoCode: appliedPromo });
+      return;
+    }
+    setGuestOpen(true);
   };
+
+  const startGuestPayment = (guestEmail: string) =>
+    startPayment({ promoCode: appliedPromo, guestEmail });
 
   const handleRefreshAccess = async () => {
     if (!user || refreshing) return;
@@ -562,6 +571,12 @@ const Paywall = () => {
           </div>
         </motion.div>
       </div>
+      <GuestCheckoutEmailDialog
+        open={guestOpen}
+        onOpenChange={setGuestOpen}
+        onSubmit={startGuestPayment}
+        loading={paymentLoading}
+      />
     </div>
   );
 };

@@ -6,7 +6,7 @@ import {
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
 
-const SITE_NAME = "ancrage"
+const SITE_NAME = "Nana"
 
 interface AdminPaymentNotificationProps {
   customerEmail?: string
@@ -23,11 +23,11 @@ const AdminPaymentNotificationEmail = ({
 }: AdminPaymentNotificationProps) => (
   <Html lang="fr" dir="ltr">
     <Head />
-    <Preview>Nouveau paiement reçu sur Eclosia 🎉</Preview>
+    <Preview>Nouveau paiement reçu sur Nana 🎉</Preview>
     <Body style={main}>
       <Container style={container}>
         <Section style={logoSection}>
-          <Text style={logoText}>ANCRAGE</Text>
+          <Text style={logoText}>NANA</Text>
         </Section>
 
         <Heading style={h1}>Nouveau paiement reçu 🎉</Heading>
@@ -67,7 +67,7 @@ const AdminPaymentNotificationEmail = ({
 
 export const template = {
   component: AdminPaymentNotificationEmail,
-  subject: '🎉 Nouveau paiement reçu sur Eclosia',
+  subject: '🎉 Nouveau paiement reçu sur Nana',
   displayName: 'Admin payment notification',
   to: 'longuemareelodie9@gmail.com',
   previewData: {

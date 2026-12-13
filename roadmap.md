@@ -32,4 +32,5 @@
 - [x] Fiabilisation du bilan : dernière version sérialisée, confirmation serveur explicite, reprise après coupure et sortie confirmée ; huit contrôles réels et deux simulations réseau ciblées réussis, données de test nettoyées, sans déploiement.
 
 - [x] Audit achat Nana : offre téléphone, erreurs et retours simulés vérifiés ; confirmations corrigées, 31 tests ciblés réussis, livraison sans déploiement.
-- [ ] Audit achat Nana : réception effective des emails et activation réelle non vérifiées (nécessitent une transaction de test autorisée) ; décision sur l’identité Nana/Éclosia et les réserves du rapport attend la propriétaire.
+- [ ] Finalisation achat Nana : email invité obligatoire, promo Klarna, devis persistant, confirmations concurrentes et identité commerciale ; tests simulés uniquement, sans déploiement.
+- [ ] Audit achat Nana : réception effective des emails et activation réelle non vérifiées (nécessitent une transaction de test autorisée et un déploiement distinct).

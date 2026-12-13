@@ -13,6 +13,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { useMolliePayment } from "@/hooks/useMolliePayment";
+import { useAuth } from "@/contexts/AuthContext";
+import { isValidCheckoutEmail, normalizeCheckoutEmail } from "@/lib/checkoutEmail";
 import { toast } from "sonner";
 
 interface Props {
@@ -27,9 +29,11 @@ interface Props {
  * côté Mollie pour ouvrir directement le checkout Klarna.
  */
 const KlarnaPayButton = ({ promoCode = null, className }: Props) => {
+  const { user } = useAuth();
   const { startPayment, loading } = useMolliePayment();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
+    email: "",
     givenName: "",
     familyName: "",
     streetAndNumber: "",
@@ -48,8 +52,13 @@ const KlarnaPayButton = ({ promoCode = null, className }: Props) => {
       toast.error("Merci de remplir adresse, code postal, ville et pays.");
       return;
     }
+    if (!user && !isValidCheckoutEmail(form.email)) {
+      toast.error("Saisis une adresse email valide pour activer ton compte après le paiement.");
+      return;
+    }
     await startPayment({
       promoCode,
+      guestEmail: user ? undefined : normalizeCheckoutEmail(form.email),
       method: "klarna",
       billingAddress: {
         givenName: form.givenName.trim() || undefined,
@@ -84,6 +93,22 @@ const KlarnaPayButton = ({ promoCode = null, className }: Props) => {
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
+          {!user && (
+            <div>
+              <Label htmlFor="klarna-email">Email pour activer ton compte *</Label>
+              <Input
+                id="klarna-email"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                required
+                maxLength={254}
+                value={form.email}
+                onChange={update("email")}
+                placeholder="toi@exemple.fr"
+              />
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-2">
             <div>
               <Label htmlFor="givenName">Prénom</Label>

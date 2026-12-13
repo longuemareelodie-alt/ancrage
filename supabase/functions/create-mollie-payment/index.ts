@@ -5,6 +5,7 @@ import {
   assertCatalogIntegrity,
   type ProductKey,
 } from "../_shared/productCatalog.ts";
+import { buildPaymentQuote } from "../_shared/paymentQuote.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -47,6 +48,8 @@ Deno.serve(async (req) => {
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const serviceClient = createClient(supabaseUrl, serviceRoleKey);
     const mollieKey = Deno.env.get("MOLLIE_API_KEY");
 
     if (!mollieKey) {
@@ -121,12 +124,14 @@ Deno.serve(async (req) => {
     const product = PRODUCT_CATALOG[productKey];
 
     // ---- Resolve effective email + identity ----
-    // Authenticated users always use their session email. Guest checkout is
-    // allowed without a pre-payment email field; if Mollie returns buyer email
-    // details after payment, the webhook uses them to create the account and
-    // send the activation link.
+    // A guest must provide a valid email before Mollie creates a payment.
+    // Otherwise a successful charge could have no account-activation path.
     const effectiveEmail = authedUser?.email ?? (isValidEmail(guestEmail) ? guestEmail : null);
     const isGuest = !authedUser;
+
+    if ((isGuest && !isValidEmail(guestEmail)) || !isValidEmail(effectiveEmail)) {
+      return jsonResponse({ error: "guest_email_required" }, 400);
+    }
 
     if (isGuest && !product.allowGuestCheckout) {
       // Guest eligibility is now declared on the product itself in the
@@ -169,8 +174,7 @@ Deno.serve(async (req) => {
     let foundingTier: string | null = null;
     let foundingCents = basePriceCents;
     try {
-      const svc = createClient(supabaseUrl, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-      const { data: offer, error: offerErr } = await svc.rpc("get_founding_offer");
+      const { data: offer, error: offerErr } = await serviceClient.rpc("get_founding_offer");
       if (offerErr) throw offerErr;
       const cents = Number((offer as Record<string, unknown>)?.price_cents);
       const tier = (offer as Record<string, unknown>)?.tier_key;
@@ -308,6 +312,31 @@ Deno.serve(async (req) => {
     if (!checkoutUrl) {
       console.error("No checkout URL in Mollie response:", JSON.stringify(mollieData));
       return jsonResponse({ error: "No checkout URL returned" }, 502);
+    }
+
+    // Freeze the server-issued quote before exposing the checkout URL. The
+    // webhook verifies Mollie's charge against this row, never against a
+    // future catalog price. No checkout is returned if persistence fails.
+    const quote = buildPaymentQuote({
+      product: productKey,
+      base_price_cents: basePriceCents,
+      discount_cents: discountCents,
+      final_cents: finalCents,
+      promo_code: !foundingApplied && promo ? normalizedPromo : null,
+      founding_tier: foundingApplied ? foundingTier : null,
+    });
+    const { error: quoteError } = await serviceClient.from("premium_activation_log").insert({
+      user_id: authedUser?.id ?? null,
+      payment_id: mollieData.id,
+      status: "created",
+      amount: finalCents,
+      source: "create-mollie-payment",
+      message: "Server quote persisted before checkout",
+      raw: quote,
+    });
+    if (quoteError) {
+      console.error("Payment quote persistence failed:", quoteError.message);
+      return jsonResponse({ error: "payment_quote_persistence_failed" }, 502);
     }
 
     // Append the Mollie payment id to the redirectUrl so the front-end can

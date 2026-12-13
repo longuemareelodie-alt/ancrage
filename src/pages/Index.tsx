@@ -1,22 +1,38 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import Footer from "@/components/Footer";
 import { useMolliePayment } from "@/hooks/useMolliePayment";
+import { useAuth } from "@/contexts/AuthContext";
+import GuestCheckoutEmailDialog from "@/components/GuestCheckoutEmailDialog";
 import { track } from "@/lib/landingAnalytics";
 import Nav from "@/components/landing/v5/Nav";
 import MobileStickyCTA from "@/components/landing/v3/MobileStickyCTA";
 import { Features, Final, Hero, Histoire, Mecanisme, Prix, Questions, RappelOffre, Reconnais } from "@/components/landing/v5/Sections";
 
 /**
- * Page de vente Éclosia (V5) — courte et percutante.
+ * Page de vente Nana (V5) — courte et percutante.
  * Hero → Tu te reconnais ? → 4 blocs numérotés → histoire → tarif → questions → appel final.
  * Aucun chiffre, témoignage ou compte à rebours inventé : le tarif vient de la base.
  */
 
 const Index = () => {
+  const { user } = useAuth();
   const { startPayment, loading } = useMolliePayment();
-  const onCTA = (promoCode?: unknown) =>
-    startPayment({ promoCode: typeof promoCode === "string" ? promoCode : null });
+  const [guestOpen, setGuestOpen] = useState(false);
+  const [pendingPromo, setPendingPromo] = useState<string | null>(null);
+
+  const onCTA = (promoCode?: unknown) => {
+    const promo = typeof promoCode === "string" ? promoCode : null;
+    if (user) {
+      void startPayment({ promoCode: promo });
+      return;
+    }
+    setPendingPromo(promo);
+    setGuestOpen(true);
+  };
+
+  const startGuestPayment = (guestEmail: string) =>
+    startPayment({ promoCode: pendingPromo, guestEmail });
 
   useEffect(() => {
     track("landing_view");
@@ -40,6 +56,12 @@ const Index = () => {
         <Footer />
       </div>
       <MobileStickyCTA onCTA={onCTA} loading={loading} />
+      <GuestCheckoutEmailDialog
+        open={guestOpen}
+        onOpenChange={setGuestOpen}
+        onSubmit={startGuestPayment}
+        loading={loading}
+      />
     </div>
   );
 };

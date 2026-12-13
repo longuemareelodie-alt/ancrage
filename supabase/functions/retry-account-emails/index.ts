@@ -108,6 +108,7 @@ Deno.serve(async (req) => {
             templateName: row.template_name,
             recipientEmail: row.email,
             idempotencyKey: `account-activation-${row.payment_id}-r${newAttempts}`,
+            fromName: "Nana",
             templateData: { firstName: "", actionUrl: actionLink },
           });
       if (sendErr) throw sendErr;

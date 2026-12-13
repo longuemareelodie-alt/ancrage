@@ -544,23 +544,23 @@
     },
     "lifetime_box": {
       "title": "Lifetime access after your one-time payment",
-      "text": "You pay €57 once. As soon as the payment is confirmed, all of Eclosia is unlocked in your account — forever.",
+      "text": "You pay €57 once. As soon as the payment is confirmed, all of Nana is unlocked in your account — forever.",
       "bullet_one_payment": "One single €57 payment",
       "bullet_no_renewal": "No subscription, nothing to renew",
       "bullet_all_devices": "On all your devices, for life",
       "active_title": "Your lifetime access is active 💛",
-      "active_text": "You've already paid. All of Eclosia is unlocked in your account, for life.",
+      "active_text": "You've already paid. All of Nana is unlocked in your account, for life.",
       "active_cta": "Go to my space"
     },
     "blocked": {
       "title": "Your full access isn't active yet 💛",
-      "text": "Your account was created after Eclosia's paid access launched. To unlock everything (ritual, emergency, health space, journey…), you need the one-time €57 payment.",
-      "cta": "Unlock Eclosia — €57"
+      "text": "Your account was created after Nana's paid access launched. To unlock everything (ritual, emergency, health space, journey…), you need the one-time €57 payment.",
+      "cta": "Unlock Nana — €57"
     },
     "redirected": {
       "title": "This page requires your full access 💛",
-      "text": "To open this page, you need full access to Eclosia. You can resume your payment in one click.",
-      "text_with_page": "To open « {{page}} », you need full access to Eclosia. You can resume your payment in one click.",
+      "text": "To open this page, you need full access to Nana. You can resume your payment in one click.",
+      "text_with_page": "To open « {{page}} », you need full access to Nana. You can resume your payment in one click.",
       "resume_cta": "Resume payment",
       "page": {
         "dashboard": "My space",
@@ -604,12 +604,12 @@
     },
     "confirmed": {
       "title": "Access confirmed 💛",
-      "text": "All of Eclosia is unlocked in your account, for life.",
+      "text": "All of Nana is unlocked in your account, for life.",
       "redirect": "Redirecting…"
     },
     "error": {
       "title": "Activation is taking longer than expected",
-      "text": "While we wait for your payment to be confirmed, your account stays limited to the payment page — the rest of Eclosia isn't available yet. Don't worry, your payment isn't lost: access will open automatically as soon as your bank validates it.",
+      "text": "While we wait for your payment to be confirmed, your account stays limited to the payment page — the rest of Nana isn't available yet. Don't worry, your payment isn't lost: access will open automatically as soon as your bank validates it.",
       "steps_title": "Quick steps:",
       "step_1": "Wait 2–3 minutes, then tap “Check again”.",
       "step_2": "Check the Mollie confirmation email in your inbox (and spam folder).",
