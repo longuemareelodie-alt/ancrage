@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { format, differenceInDays, parseISO, formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 import { toast } from "sonner";
+import { getOwnedOrSharedFamilyProfile } from "@/lib/familyProfiles";
 
 interface Profile { id: string; first_name: string; relation: string }
 interface Ordonnance {
@@ -57,22 +58,23 @@ export default function OrdonnancesProfil() {
   const [shareExpiresAt, setShareExpiresAt] = useState<Date | null>(null);
   const [shareLoading, setShareLoading] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [isShared, setIsShared] = useState(false);
 
   const load = async () => {
     if (!user || !profileId) return;
     setLoading(true);
-    const [{ data: p }, { data: d }] = await Promise.all([
-      supabase.from("family_medical_profiles").select("id,first_name,relation").eq("id", profileId).maybeSingle(),
+    const [access, { data: d }] = await Promise.all([
+      getOwnedOrSharedFamilyProfile<Profile>(user.id, profileId),
       supabase
         .from("family_medical_documents")
         .select("id,file_name,storage_path,mime_type,created_at,issued_date,expiry_date,doctor_name,notes")
-        .eq("user_id", user.id)
         .eq("profile_id", profileId)
         .eq("doc_type", "ordonnance")
         .order("issued_date", { ascending: false, nullsFirst: false })
         .order("created_at", { ascending: false }),
     ]);
-    setProfile((p as Profile) || null);
+    setProfile(access.profile);
+    setIsShared(access.isShared);
     setItems((d as Ordonnance[]) || []);
     setLoading(false);
   };
@@ -205,9 +207,11 @@ export default function OrdonnancesProfil() {
                 <p className="mt-3 text-sm text-muted-foreground">
                   Aucune ordonnance {filter !== "all" ? STATUS_META[filter as Status].label.toLowerCase() : ""}.
                 </p>
-                <Link to={`/famille/${profileId}/documents`}>
-                  <Button variant="outline" size="sm" className="mt-4">Ajouter une ordonnance</Button>
-                </Link>
+                {!isShared && (
+                  <Link to={`/famille/${profileId}/documents`}>
+                    <Button variant="outline" size="sm" className="mt-4">Ajouter une ordonnance</Button>
+                  </Link>
+                )}
               </CardContent>
             </Card>
           ) : (
@@ -256,9 +260,11 @@ export default function OrdonnancesProfil() {
                           <Button variant="ghost" size="icon" onClick={() => downloadFile(o)} title="Télécharger">
                             <Download className="h-4 w-4" />
                           </Button>
-                          <Button variant="ghost" size="icon" onClick={() => openShare(o)} title="Partager">
-                            <Share2 className="h-4 w-4" />
-                          </Button>
+                          {!isShared && (
+                            <Button variant="ghost" size="icon" onClick={() => openShare(o)} title="Partager">
+                              <Share2 className="h-4 w-4" />
+                            </Button>
+                          )}
                         </div>
                       </div>
                     </CardContent>

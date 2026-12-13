@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { format, differenceInDays, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
+import { getOwnedOrSharedFamilyProfile } from "@/lib/familyProfiles";
 
 interface Profile { id: string; first_name: string; relation: string }
 
@@ -61,15 +62,17 @@ export default function DocumentsProfil() {
   const [editing, setEditing] = useState<Doc | null>(null);
   const [previewDoc, setPreviewDoc] = useState<Doc | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [isShared, setIsShared] = useState(false);
 
   const load = async () => {
     if (!user || !profileId) return;
     setLoading(true);
-    const [{ data: p }, { data: d }] = await Promise.all([
-      supabase.from("family_medical_profiles").select("id,first_name,relation").eq("id", profileId).maybeSingle(),
-      supabase.from("family_medical_documents").select("*").eq("user_id", user.id).eq("profile_id", profileId).order("created_at", { ascending: false }),
+    const [access, { data: d }] = await Promise.all([
+      getOwnedOrSharedFamilyProfile<Profile>(user.id, profileId),
+      supabase.from("family_medical_documents").select("*").eq("profile_id", profileId).order("created_at", { ascending: false }),
     ]);
-    setProfile((p as Profile) || null);
+    setProfile(access.profile);
+    setIsShared(access.isShared);
     setDocs((d as Doc[]) || []);
     setLoading(false);
   };
@@ -185,7 +188,7 @@ export default function DocumentsProfil() {
             {DOC_TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.emoji} {t.label}</SelectItem>)}
           </SelectContent>
         </Select>
-        <Button onClick={() => setUploadOpen(true)}><Upload className="h-4 w-4 mr-1" /> Ajouter</Button>
+        {!isShared && <Button onClick={() => setUploadOpen(true)}><Upload className="h-4 w-4 mr-1" /> Ajouter</Button>}
       </div>
 
       {loading ? (
@@ -194,7 +197,7 @@ export default function DocumentsProfil() {
         <Card><CardContent className="p-8 text-center text-muted-foreground">
           <FileText className="h-10 w-10 mx-auto mb-3 opacity-50" />
           <p>Aucun document pour l'instant.</p>
-          <Button className="mt-4" onClick={() => setUploadOpen(true)}><Upload className="h-4 w-4 mr-1" /> Ajouter un document</Button>
+          {!isShared && <Button className="mt-4" onClick={() => setUploadOpen(true)}><Upload className="h-4 w-4 mr-1" /> Ajouter un document</Button>}
         </CardContent></Card>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -225,13 +228,17 @@ export default function DocumentsProfil() {
                     </div>
                   </div>
                   <div className="flex gap-1 mt-3 justify-end">
-                    <Button size="sm" variant="ghost" onClick={() => toggleFav(d)}>
-                      {d.is_favorite ? <StarOff className="h-4 w-4" /> : <Star className="h-4 w-4" />}
-                    </Button>
-                    <Button size="sm" variant="ghost" onClick={() => setEditing(d)}>Modifier</Button>
+                    {!isShared && (
+                      <>
+                        <Button size="sm" variant="ghost" onClick={() => toggleFav(d)}>
+                          {d.is_favorite ? <StarOff className="h-4 w-4" /> : <Star className="h-4 w-4" />}
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => setEditing(d)}>Modifier</Button>
+                      </>
+                    )}
                     <Button size="sm" variant="ghost" onClick={() => downloadDoc(d)}><Download className="h-4 w-4" /></Button>
                     <Button size="sm" variant="ghost" onClick={() => openPreview(d)}><Eye className="h-4 w-4" /></Button>
-                    <Button size="sm" variant="ghost" onClick={() => removeDoc(d)} className="text-rose-600"><Trash2 className="h-4 w-4" /></Button>
+                    {!isShared && <Button size="sm" variant="ghost" onClick={() => removeDoc(d)} className="text-rose-600"><Trash2 className="h-4 w-4" /></Button>}
                   </div>
                 </CardContent>
               </Card>
@@ -240,19 +247,22 @@ export default function DocumentsProfil() {
         </div>
       )}
 
-      <UploadDialog
-        open={uploadOpen}
-        onClose={() => setUploadOpen(false)}
-        userId={user.id}
-        profileId={profileId!}
-        onSaved={load}
-      />
-
-      <EditDialog
-        doc={editing}
-        onClose={() => setEditing(null)}
-        onSaved={load}
-      />
+      {!isShared && (
+        <>
+          <UploadDialog
+            open={uploadOpen}
+            onClose={() => setUploadOpen(false)}
+            userId={user.id}
+            profileId={profileId!}
+            onSaved={load}
+          />
+          <EditDialog
+            doc={editing}
+            onClose={() => setEditing(null)}
+            onSaved={load}
+          />
+        </>
+      )}
 
       <Dialog open={!!previewDoc} onOpenChange={(o) => !o && setPreviewDoc(null)}>
         <DialogContent className="max-w-3xl h-[85vh] flex flex-col">

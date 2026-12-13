@@ -26,7 +26,7 @@ export function diffObservations(a: Obs, b: Obs) {
     .filter((d) => d.before !== d.after);
 }
 
-const ChildSituations = ({ profileId, firstName }: { profileId: string; firstName: string }) => {
+const ChildSituations = ({ profileId, firstName, readOnly = false }: { profileId: string; firstName: string; readOnly?: boolean }) => {
   const [sits, setSits] = useState<Sit[]>([]);
   const [obs, setObs] = useState<Obs[]>([]);
   const [open, setOpen] = useState<string | null>(null);
@@ -45,12 +45,14 @@ const ChildSituations = ({ profileId, firstName }: { profileId: string; firstNam
 
   return (
     <div className="space-y-2 pt-2">
-      <Link
-        to={`/autonomie/situation?enfant=${profileId}`}
-        className="flex items-center justify-center gap-1.5 rounded-[20px] border border-border/70 bg-card px-5 py-3 text-sm font-semibold text-foreground"
-      >
-        <Plus className="h-4 w-4" strokeWidth={2} /> Comprendre une situation
-      </Link>
+      {!readOnly && (
+        <Link
+          to={`/autonomie/situation?enfant=${profileId}`}
+          className="flex items-center justify-center gap-1.5 rounded-[20px] border border-border/70 bg-card px-5 py-3 text-sm font-semibold text-foreground"
+        >
+          <Plus className="h-4 w-4" strokeWidth={2} /> Comprendre une situation
+        </Link>
+      )}
       {sits.length === 0 && (
         <p className="rounded-[20px] border border-dashed border-border bg-card/50 px-5 py-6 text-sm leading-relaxed text-muted-foreground">
           Aucune situation pour {firstName}. Quand quelque chose se passe, vous pouvez la comprendre ensemble ici.
@@ -105,12 +107,14 @@ const ChildSituations = ({ profileId, firstName }: { profileId: string; firstNam
                   </div>
                 )}
                 <div className="flex gap-2">
-                  <Link
-                    to={`/autonomie/situation?enfant=${profileId}&refaire=${s.id}`}
-                    className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" /> Refaire cette situation
-                  </Link>
+                  {!readOnly && (
+                    <Link
+                      to={`/autonomie/situation?enfant=${profileId}&refaire=${s.id}`}
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" /> Refaire cette situation
+                    </Link>
+                  )}
                   {list.length >= 2 && (
                     <button
                       onClick={() => setCompare(compare === s.id ? null : s.id)}

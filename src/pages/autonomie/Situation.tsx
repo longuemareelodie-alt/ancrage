@@ -140,15 +140,8 @@ const Situation = () => {
       await supabase.from("child_situations").update({ last_observed_at: new Date().toISOString() }).eq("id", sid);
     }
     const parentNote = [who === "parent" && words ? words : "", note.parent_note].filter(Boolean).join(" — ") || null;
-    if (observationId) {
-      // Observation déjà créée par un bouton de suivi : on complète les notes du parent.
-      const { error } = await supabase.from("child_situation_observations")
-        .update({ parent_note: parentNote, helped: note.helped || null, not_helped: note.not_helped || null })
-        .eq("id", observationId);
-      if (error) { toast({ description: "Enregistrement impossible.", variant: "destructive" }); return null; }
-      if (!quiet) { setSaved(true); toast({ description: "C'est gardé en mémoire." }); }
-      return sid;
-    }
+    // Même après un enregistrement déclenché par une action liée, on ajoute une
+    // nouvelle observation : aucune ligne de l'historique n'est réécrite.
     const emotions = answers.filter((a) => a.answer_key.startsWith("emotions:")).map((a) => a.answer_key);
     const { data, error } = await supabase.from("child_situation_observations").insert({
       user_id: uid, situation_id: sid, profile_id: childId,

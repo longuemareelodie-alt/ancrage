@@ -20,3 +20,5 @@
 - [x] Nana lot 02 : nouveaux tests d’activation et du service locaux, parcours navigateur avec comptes fictifs et réponses simulées ; aucun rejeu des suites antérieures.
 - [ ] Nana lot 02 : contrôle Deno complet bloqué par une erreur préexistante dans le modèle partagé sepa-batch-ready.tsx (Preview reçoit un nombre) ; correction hors périmètre paiement, attend autorisation distincte.
 - [ ] Nana lot 02 : déploiement du seul service d’envoi et publication de l’application attendent autorisation ; essais avec comptes réels de test et réception effective des e-mails restent à vérifier après déploiement.
+- [x] Nana lot 03 : SQL de bascule et retour arrière adaptés, lectures partagées raccordées, espaces privés préservés ; contrôles locaux ciblés réussis sans migration active.
+- [ ] Nana lot 03 : exécution de la migration sur Nana actif et publication attendent une autorisation explicite distincte.

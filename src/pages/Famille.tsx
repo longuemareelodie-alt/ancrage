@@ -19,6 +19,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { format, differenceInDays, differenceInYears } from "date-fns";
 import { fr } from "date-fns/locale";
+import { listSharedFamilyProfiles } from "@/lib/familyProfiles";
 
 interface Profile {
   id: string;
@@ -87,17 +88,17 @@ export default function Famille() {
   const load = async () => {
     if (!user) return;
     setLoading(true);
-    const [{ data: p }, { data: v }, { data: d }, { data: shared }] = await Promise.all([
+    const [{ data: p }, { data: v }, { data: d }, shared] = await Promise.all([
       supabase.from("family_medical_profiles").select("*").eq("user_id", user.id).order("created_at", { ascending: true }),
       supabase.from("family_vaccinations").select("*").eq("user_id", user.id).order("date_given", { ascending: false }),
       supabase.from("family_medical_documents").select("id,profile_id,file_name,category,storage_path,created_at").eq("user_id", user.id).order("created_at", { ascending: false }),
-      // Profils partagés par un proche qui m'a invitée : lecture seule.
-      supabase.from("family_medical_profiles").select("*").neq("user_id", user.id).order("created_at", { ascending: true }),
+      // Profils partagés : champs filtrés par les permissions du foyer.
+      listSharedFamilyProfiles().catch(() => []),
     ]);
     setProfiles((p as Profile[]) || []);
     setVaccinations((v as Vaccination[]) || []);
     setDocuments((d as Document[]) || []);
-    setSharedProfiles((shared as Profile[]) || []);
+    setSharedProfiles(shared);
 
     setLoading(false);
   };
@@ -129,7 +130,11 @@ export default function Famille() {
 
   const removeProfile = async (id: string) => {
     if (!confirm("Supprimer ce profil et toutes ses données associées ?")) return;
-    await supabase.from("family_medical_profiles").delete().eq("id", id);
+    const { error } = await supabase.from("family_medical_profiles").delete().eq("id", id);
+    if (error) {
+      toast.error("Suppression impossible. Le profil et ses données sont conservés.");
+      return;
+    }
     setProfiles((p) => p.filter((x) => x.id !== id));
     toast.success("Profil supprimé");
   };
@@ -274,7 +279,8 @@ export default function Famille() {
               {sharedProfiles.map((p) => {
                 const age = p.birth_date ? differenceInYears(new Date(), new Date(p.birth_date)) : null;
                 return (
-                  <Card key={p.id} className="border-dashed">
+                  <Card key={p.id} className="border-dashed transition-colors hover:border-primary/40">
+                    <Link to={`/famille/${p.id}`} className="block">
                     <CardContent className="p-4">
                       <div className="flex items-start gap-3">
                         <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center text-lg font-semibold text-muted-foreground shrink-0">
@@ -305,6 +311,7 @@ export default function Famille() {
                         </div>
                       </div>
                     </CardContent>
+                    </Link>
                   </Card>
                 );
               })}

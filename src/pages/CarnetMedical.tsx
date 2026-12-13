@@ -18,6 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { format, differenceInYears, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
+import { getOwnedOrSharedFamilyProfile } from "@/lib/familyProfiles";
 
 interface Profile {
   id: string;
@@ -67,15 +68,17 @@ export default function CarnetMedical() {
   const [editing, setEditing] = useState<MedicalEvent | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [filterType, setFilterType] = useState<string>("all");
+  const [isShared, setIsShared] = useState(false);
 
   const load = async () => {
     if (!user || !profileId) return;
     setLoading(true);
-    const [{ data: p }, { data: e }] = await Promise.all([
-      supabase.from("family_medical_profiles").select("*").eq("id", profileId).eq("user_id", user.id).maybeSingle(),
-      supabase.from("family_medical_events").select("*").eq("profile_id", profileId).eq("user_id", user.id).order("event_date", { ascending: false }),
+    const [access, { data: e }] = await Promise.all([
+      getOwnedOrSharedFamilyProfile<Profile>(user.id, profileId),
+      supabase.from("family_medical_events").select("*").eq("profile_id", profileId).order("event_date", { ascending: false }),
     ]);
-    setProfile((p as Profile) || null);
+    setProfile(access.profile);
+    setIsShared(access.isShared);
     setEvents((e as MedicalEvent[]) || []);
     setLoading(false);
   };
@@ -165,9 +168,11 @@ export default function CarnetMedical() {
         {/* Historique */}
         <div className="mb-4 flex items-center justify-between gap-2">
           <h2 className="font-playfair text-xl">Historique</h2>
-          <Button size="sm" onClick={() => { setEditing(null); setDialogOpen(true); }}>
-            <Plus className="h-4 w-4 mr-1" /> Ajouter
-          </Button>
+          {!isShared && (
+            <Button size="sm" onClick={() => { setEditing(null); setDialogOpen(true); }}>
+              <Plus className="h-4 w-4 mr-1" /> Ajouter
+            </Button>
+          )}
         </div>
 
         {/* Filtres */}
@@ -228,14 +233,16 @@ export default function CarnetMedical() {
                                   <p className="mt-1.5 text-xs text-foreground/80 whitespace-pre-wrap">{ev.description}</p>
                                 )}
                               </div>
-                              <div className="flex flex-col gap-1 shrink-0">
-                                <button onClick={() => { setEditing(ev); setDialogOpen(true); }} className="text-muted-foreground hover:text-primary p-1" aria-label="Modifier">
-                                  <Pencil className="h-3.5 w-3.5" />
-                                </button>
-                                <button onClick={() => remove(ev.id)} className="text-muted-foreground hover:text-destructive p-1" aria-label="Supprimer">
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </button>
-                              </div>
+                              {!isShared && (
+                                <div className="flex flex-col gap-1 shrink-0">
+                                  <button onClick={() => { setEditing(ev); setDialogOpen(true); }} className="text-muted-foreground hover:text-primary p-1" aria-label="Modifier">
+                                    <Pencil className="h-3.5 w-3.5" />
+                                  </button>
+                                  <button onClick={() => remove(ev.id)} className="text-muted-foreground hover:text-destructive p-1" aria-label="Supprimer">
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              )}
                             </div>
                           </CardContent>
                         </Card>
@@ -249,14 +256,16 @@ export default function CarnetMedical() {
         )}
       </div>
 
-      <EventDialog
-        open={dialogOpen}
-        onClose={() => { setDialogOpen(false); setEditing(null); }}
-        event={editing}
-        profileId={profileId!}
-        userId={user!.id}
-        onSaved={load}
-      />
+      {!isShared && (
+        <EventDialog
+          open={dialogOpen}
+          onClose={() => { setDialogOpen(false); setEditing(null); }}
+          event={editing}
+          profileId={profileId!}
+          userId={user!.id}
+          onSaved={load}
+        />
+      )}
     </div>
   );
 }

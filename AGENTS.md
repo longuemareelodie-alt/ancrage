@@ -10,3 +10,5 @@
 - Family invitation and management queries are keyed by account and invalidated together after decisions, to prevent stale membership states.
 - The family email service checks the caller-owned invitation and its pending/unrevoked/unexpired state before sending, to avoid emailing unusable links.
 - Nana family authorization mutations must verify the household owner and serialize on the household row before invitation or membership locks, to keep consent and revocation atomic.
+- Keep unapproved Nana lot 03 SQL under `.lovable/prepared/nana-lot03`; shared profile reads go through `src/lib/familyProfiles.ts` and shared screens stay read-only even when direct RPC mutations exist.
+- Child observation history stays append-only in every path and rollback: a follow-up before final Save inserts a new observation, never an update.

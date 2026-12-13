@@ -24,9 +24,12 @@ import ChildCommSettings from "@/components/child/ChildCommSettings";
 import ChildSituations from "@/components/child/ChildSituations";
 import ChildEvolution from "@/components/child/ChildEvolution";
 import type { ChildComm } from "@/lib/childAdapt";
+import { getOwnedOrSharedFamilyProfile, listSharedFamilyProfiles } from "@/lib/familyProfiles";
+import { useAuth } from "@/contexts/AuthContext";
 
 type Profile = {
   id: string;
+  user_id: string;
   first_name: string;
   relation: string;
   birth_date: string | null;
@@ -74,6 +77,7 @@ const textToList = (v: string) =>
  */
 const FicheMembre = () => {
   const { profileId } = useParams();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const tab = params.get("onglet") ?? "apercu";
@@ -84,6 +88,7 @@ const FicheMembre = () => {
   const [supports, setSupports] = useState<Support[]>([]);
   const [docCount, setDocCount] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [isShared, setIsShared] = useState(false);
   const [form, setForm] = useState({
     diagnosis_tags: "",
     interests: "",
@@ -94,27 +99,28 @@ const FicheMembre = () => {
   const [newContact, setNewContact] = useState({ name: "", role: "", phone: "" });
 
   const load = async () => {
-    const [{ data: p }, { data: all }, { data: c }, { data: s }, { count }] = await Promise.all([
-      supabase.from("family_medical_profiles").select("*").eq("id", profileId!).maybeSingle(),
-      supabase.from("family_medical_profiles").select("id, first_name, user_id").order("created_at"),
+    if (!user || !profileId) return;
+    const [access, { data: c }, { data: s }, { count }] = await Promise.all([
+      getOwnedOrSharedFamilyProfile<Profile>(user.id, profileId),
       supabase
         .from("child_contacts")
         .select("id, name, role, phone, email, is_trusted")
-        .eq("profile_id", profileId!)
+        .eq("profile_id", profileId)
         .order("created_at"),
       supabase
         .from("autonomy_supports")
         .select("id, title, support_type")
-        .eq("profile_id", profileId!)
+        .eq("profile_id", profileId)
         .order("updated_at", { ascending: false }),
       supabase
         .from("family_medical_documents")
         .select("id", { count: "exact", head: true })
-        .eq("profile_id", profileId!),
+        .eq("profile_id", profileId),
     ]);
-    if (p) {
-      const prof = p as unknown as Profile;
-      setProfile(prof);
+    const prof = access.profile;
+    setProfile(prof);
+    setIsShared(access.isShared);
+    if (prof) {
       setForm({
         diagnosis_tags: listToText(prof.diagnosis_tags ?? []),
         interests: listToText(prof.interests ?? []),
@@ -122,10 +128,20 @@ const FicheMembre = () => {
         soothers: listToText(prof.soothers ?? []),
         preferences: prof.preferences ?? "",
       });
+      if (access.isShared) {
+        const shared = await listSharedFamilyProfiles();
+        setSiblings(shared.filter((item) => item.user_id === prof.user_id));
+      } else {
+        const { data: all } = await supabase
+          .from("family_medical_profiles")
+          .select("id, first_name, user_id")
+          .eq("user_id", user.id)
+          .order("created_at");
+        setSiblings(all ?? []);
+      }
+    } else {
+      setSiblings([]);
     }
-    // Uniquement les membres du même foyer (jamais les fiches partagées par un autre compte).
-    const owner = (p as { user_id?: string } | null)?.user_id;
-    setSiblings((all ?? []).filter((x) => !owner || x.user_id === owner));
     setContacts(c ?? []);
     setSupports(s ?? []);
     setDocCount(count ?? 0);
@@ -134,7 +150,7 @@ const FicheMembre = () => {
   useEffect(() => {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profileId]);
+  }, [profileId, user?.id]);
 
   const age = useMemo(
     () => (profile?.birth_date ? differenceInYears(new Date(), new Date(profile.birth_date)) : null),
@@ -142,6 +158,7 @@ const FicheMembre = () => {
   );
 
   const saveProfile = async () => {
+    if (isShared) return;
     setSaving(true);
     const { error } = await supabase
       .from("family_medical_profiles")
@@ -162,7 +179,7 @@ const FicheMembre = () => {
   };
 
   const addContact = async () => {
-    if (!newContact.name.trim()) return;
+    if (isShared || !newContact.name.trim()) return;
     const { data: auth } = await supabase.auth.getUser();
     const uid = auth.user?.id;
     if (!uid) return;
@@ -209,6 +226,11 @@ const FicheMembre = () => {
       >
         <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2} /> Ma famille
       </button>
+      {isShared && (
+        <p className="mb-3 rounded-2xl bg-secondary/40 px-4 py-2 text-xs text-muted-foreground">
+          Fiche partagée avec toi · consultation seule
+        </p>
+      )}
 
       {siblings.length > 1 && (
         <div className="-mx-1 flex gap-2 overflow-x-auto pb-1">
@@ -299,7 +321,15 @@ const FicheMembre = () => {
         </div>
       )}
 
-      {tab === "jour" && <EnfantJour profileId={profile.id} firstName={profile.first_name} />}
+      {tab === "jour" && (
+        isShared ? (
+          <p className="rounded-[20px] border border-border/70 bg-card px-5 py-5 text-sm text-muted-foreground">
+            Le suivi quotidien et les actions restent dans l’espace privé du propriétaire.
+          </p>
+        ) : (
+          <EnfantJour profileId={profile.id} firstName={profile.first_name} />
+        )
+      )}
 
 
 
@@ -318,6 +348,7 @@ const FicheMembre = () => {
               <Input
                 value={form[f.key as keyof typeof form]}
                 onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
+                disabled={isShared}
                 placeholder={f.hint}
                 className="mt-1.5 text-sm"
               />
@@ -331,13 +362,16 @@ const FicheMembre = () => {
             <Textarea
               value={form.preferences}
               onChange={(e) => setForm({ ...form, preferences: e.target.value })}
+              disabled={isShared}
               placeholder="Ce qu'il faut savoir pour bien l'accompagner…"
               className="mt-1.5 min-h-24 text-sm"
             />
           </div>
-          <Button onClick={saveProfile} disabled={saving} className="w-full">
-            Enregistrer
-          </Button>
+          {!isShared && (
+            <Button onClick={saveProfile} disabled={saving} className="w-full">
+              Enregistrer
+            </Button>
+          )}
         </div>
       )}
 
@@ -388,10 +422,16 @@ const FicheMembre = () => {
       )}
 
       {tab === "communication" && (
-        <ChildCommSettings child={profile as unknown as ChildComm} onSaved={load} />
+        isShared ? (
+          <p className="rounded-[20px] border border-border/70 bg-card px-5 py-5 text-sm text-muted-foreground">
+            Les réglages de communication restent modifiables par le propriétaire de la fiche.
+          </p>
+        ) : (
+          <ChildCommSettings child={profile as unknown as ChildComm} onSaved={load} />
+        )
       )}
 
-      {tab === "situations" && <ChildSituations profileId={profile.id} firstName={profile.first_name} />}
+      {tab === "situations" && <ChildSituations profileId={profile.id} firstName={profile.first_name} readOnly={isShared} />}
       {tab === "evolution" && <ChildEvolution profileId={profile.id} firstName={profile.first_name} />}
 
       {tab === "contacts" && (
@@ -433,34 +473,39 @@ const FicheMembre = () => {
                 <span className="block text-sm font-medium text-foreground">{c.name}</span>
                 <span className="block text-xs text-muted-foreground">{c.role}</span>
               </span>
-              <button
-                onClick={async () => {
-                  await supabase.from("child_contacts").update({ is_trusted: !c.is_trusted }).eq("id", c.id);
-                  load();
-                }}
-                aria-label={c.is_trusted ? "Retirer des adultes de confiance" : "Adulte de confiance"}
-                aria-pressed={c.is_trusted}
-                className={`text-base ${c.is_trusted ? "" : "opacity-30 grayscale"}`}
-              >
-                ⭐
-              </button>
+              {!isShared && (
+                <button
+                  onClick={async () => {
+                    await supabase.from("child_contacts").update({ is_trusted: !c.is_trusted }).eq("id", c.id);
+                    load();
+                  }}
+                  aria-label={c.is_trusted ? "Retirer des adultes de confiance" : "Adulte de confiance"}
+                  aria-pressed={c.is_trusted}
+                  className={`text-base ${c.is_trusted ? "" : "opacity-30 grayscale"}`}
+                >
+                  ⭐
+                </button>
+              )}
               {c.phone && (
                 <a href={`tel:${c.phone}`} className="text-xs text-primary-dark">
                   <Phone className="h-3.5 w-3.5" />
                 </a>
               )}
-              <button
-                onClick={async () => {
-                  await supabase.from("child_contacts").delete().eq("id", c.id);
-                  load();
-                }}
-                aria-label="Supprimer"
-              >
-                <Trash2 className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />
-              </button>
+              {!isShared && (
+                <button
+                  onClick={async () => {
+                    await supabase.from("child_contacts").delete().eq("id", c.id);
+                    load();
+                  }}
+                  aria-label="Supprimer"
+                >
+                  <Trash2 className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />
+                </button>
+              )}
             </div>
           ))}
 
+          {!isShared && (
           <div className="space-y-2 rounded-[20px] border border-dashed border-border bg-card/50 px-5 py-4">
             <Input
               value={newContact.name}
@@ -486,6 +531,7 @@ const FicheMembre = () => {
               <Plus className="mr-1.5 h-3.5 w-3.5" strokeWidth={2} /> Ajouter un contact
             </Button>
           </div>
+          )}
         </div>
       )}
 

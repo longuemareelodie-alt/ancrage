@@ -1,0 +1,19 @@
+NANA LOT 03 — RÉSULTATS RÉELS DU 13 DÉCEMBRE 2026
+
+Base locale jetable nana_test_lot03, comptes et données fictifs. Aucune écriture sur Nana actif.
+Base locale arrêtée et cluster supprimé après les contrôles.
+
+SQL : 47 contrôles réussis sur 48 au premier passage.
+Le contrôle « modification sans opération update » attendait une erreur alors que PostgreSQL refuse silencieusement en touchant zéro ligne. Assertion corrigée pour exiger zéro ligne touchée ET valeur inchangée.
+Relance du seul contrôle concerné : RÉUSSI.
+Bilan cumulé : 48 règles validées, sans rejeu complet.
+
+Frontend : 9 tests ciblés réussis.
+- 5 lectures RPC et séparation propre/partagé ;
+- 2 vues Documents/Carnet en consultation seule ;
+- 2 enregistrements d'observation direct et après action liée, sans réécriture.
+Compilation : build OK après les derniers changements.
+
+Contrôles couverts : sept anciennes politiques retirées, permissions par profil/catégorie/opération, champs personnels/santé séparés, écriture positive et refusée, intégrité propriétaire/profil, observations append-only, Storage privé et chemins, révocation dans la même session, retour arrière sans réactivation des sept politiques et sans suppression de données, espaces privés journal/budget inaccessibles.
+
+Limites : Auth et transport simulés localement ; postgres local est superutilisateur, les contrôles RLS utilisent le rôle authenticated. Aucun parcours Cloud réel et aucune ancienne URL signée déjà émise testés.
