@@ -16,6 +16,8 @@ import {
   selectCopilotActions,
 } from "@/lib/copilotProfile";
 import { isHighPriority, nextDayKey } from "@/lib/dayPlan";
+import { isOverloadedReview, matchesReviewTomorrow, readPreviousDayReview } from "@/lib/dayReview";
+import { format, subDays } from "date-fns";
 
 /**
  * ⚡ Prochaine action — le cœur de PULSE.
@@ -76,8 +78,10 @@ export function useNextAction(brainState: BrainState | null) {
       const iso = new Date().toISOString().slice(0, 10);
       const dayEnd = new Date(iso + "T23:59:59").toISOString();
       const horizon = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+      const yesterday = format(subDays(new Date(), 1), "yyyy-MM-dd");
+      const skipWindow = format(subDays(new Date(), 7), "yyyy-MM-dd");
 
-      const [todos, appts, events, samples, profiles, vaccins, medEvents, skips, relances, habits, checks, planner] =
+      const [todos, appts, events, samples, profiles, vaccins, medEvents, skips, relances, habits, checks, planner, review] =
         await Promise.all([
           supabase
             .from("todo_items")
@@ -119,8 +123,8 @@ export function useNextAction(brainState: BrainState | null) {
           // « Plus tard » : ce qui a été reporté aujourd'hui ne revient pas en tête.
           supabase
             .from("pulse_action_skips")
-            .select("action_key")
-            .gte("created_at", iso + "T00:00:00")
+            .select("action_key, created_at")
+            .gte("created_at", skipWindow + "T00:00:00")
             .limit(200),
           // 💼 Business : les relances prévues jusqu'à aujourd'hui.
           supabase
@@ -133,6 +137,8 @@ export function useNextAction(brainState: BrainState | null) {
           supabase.from("habits").select("id, name").eq("archived", false).limit(20),
           supabase.from("habit_checks").select("habit_id").eq("day", iso).limit(50),
           supabase.from("daily_planner").select("priorities").eq("user_id", uid).eq("day", iso).maybeSingle(),
+          supabase.from("daily_planner").select("review_saved_at, mood, intensity, review_tomorrow, review_unfinished_count")
+            .eq("user_id", uid).eq("day", yesterday).not("review_saved_at", "is", null).maybeSingle(),
         ]);
 
       if (cancelled) return;
@@ -290,16 +296,28 @@ export function useNextAction(brainState: BrainState | null) {
       }
 
       // Reporté aujourd'hui → on le garde, mais en fin de file.
-      const skipped = new Set((skips.data ?? []).map((s) => s.action_key as string));
+      const skipped = new Set((skips.data ?? [])
+        .filter((s) => (s.created_at as string) >= iso + "T00:00:00")
+        .map((s) => s.action_key as string));
+      const skipCounts = (skips.data ?? []).reduce<Record<string, number>>((counts, skip) => {
+        counts[skip.action_key] = (counts[skip.action_key] ?? 0) + 1;
+        return counts;
+      }, {});
+      const previousReview = readPreviousDayReview(review.data);
+      const overloadedYesterday = isOverloadedReview(previousReview);
 
-      const pool = selectCopilotActions(items, { brainState, skipped, profile: copilotProfile });
+      const pool = selectCopilotActions(items, { brainState, skipped, profile: copilotProfile, previousReview, skipCounts });
       setQueue(pool.map(({ weight: _w, ...rest }) => ({
         ...rest,
-        reason: rest.source === "priorite"
-          ? "Dans tes priorités du jour"
-          : rest.source === "rdv"
-            ? "Déjà prévu aujourd'hui"
-            : null,
+        reason: matchesReviewTomorrow(rest, previousReview)
+          ? "En lien avec ton bilan d’hier"
+          : overloadedYesterday && rest.source === "tache"
+            ? "Suggestion allégée après ta journée d’hier"
+            : rest.source === "priorite"
+              ? "Dans tes priorités du jour"
+              : rest.source === "rdv"
+                ? "Déjà prévu aujourd'hui"
+                : null,
       })));
       setLoading(false);
     })();

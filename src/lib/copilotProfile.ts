@@ -1,5 +1,6 @@
 import type { BrainState } from "@/hooks/usePulseState";
 import type { PulseDomain } from "@/data/pulseMascots";
+import { matchesReviewTomorrow, reviewMaximumMinutes, type PreviousDayReview } from "@/lib/dayReview";
 
 export type CopilotPreferences = {
   availableMinutes: number | null;
@@ -61,6 +62,8 @@ type RankOptions = {
   brainState: BrainState | null;
   skipped: Set<string>;
   profile: CopilotProfile;
+  previousReview?: PreviousDayReview | null;
+  skipCounts?: Readonly<Record<string, number>>;
 };
 
 const maxMinutesFor = (state: BrainState | null) => {
@@ -100,16 +103,22 @@ function affinity(action: RankableAction, profile: CopilotProfile) {
 
 export function selectCopilotActions<T extends RankableAction>(
   items: T[],
-  { brainState, skipped, profile }: RankOptions,
+  { brainState, skipped, profile, previousReview = null, skipCounts = {} }: RankOptions,
 ): T[] {
   const available = profile.preferences.availableMinutes;
   const maximum = Math.min(maxMinutesFor(brainState), available ?? 999);
-  const fits = items.filter((item) => item.minutes <= maximum);
-  const strict = brainState === "ko" || brainState === "sature" || available !== null;
+  const reviewMaximum = reviewMaximumMinutes(previousReview);
+  const fits = items.filter((item) => {
+    const urgentOrFixed = item.weight <= 2;
+    return item.minutes <= maximum && (urgentOrFixed || item.minutes <= reviewMaximum);
+  });
+  const strict = brainState === "ko" || brainState === "sature" || available !== null || reviewMaximum < 999;
   const pool = fits.length || strict ? fits : items;
   return [...pool].sort((a, b) =>
     Number(skipped.has(a.id)) - Number(skipped.has(b.id)) ||
     a.weight - b.weight ||
+    (skipCounts[a.id] ?? 0) - (skipCounts[b.id] ?? 0) ||
+    Number(matchesReviewTomorrow(b, previousReview)) - Number(matchesReviewTomorrow(a, previousReview)) ||
     affinity(b, profile) - affinity(a, profile) ||
     a.minutes - b.minutes
   );

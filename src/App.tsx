@@ -119,6 +119,7 @@ import Organisation from "./pages/Organisation";
 import Statistiques from "./pages/Statistiques";
 import Famille from "./pages/Famille";
 import Aujourdhui from "./pages/Aujourdhui";
+import BilanJournee from "./pages/BilanJournee";
 import ViderMaTete from "./pages/pulse/ViderMaTete";
 import MonRythme from "./pages/pulse/MonRythme";
 import Onboarding from "./pages/Onboarding";
@@ -253,6 +254,7 @@ const AnimatedRoutes = () => {
         {/* Hubs — needs-based architecture */}
         <Route path="/bienvenue" element={<ProtectedRoute><PageTransition><Onboarding /></PageTransition></ProtectedRoute>} />
         <Route path="/aujourdhui" element={<PaidRoute><PageTransition><Aujourdhui /></PageTransition></PaidRoute>} />
+        <Route path="/bilan-journee" element={<PaidRoute><PageTransition><BilanJournee /></PageTransition></PaidRoute>} />
         <Route path="/pulse/vider-ma-tete" element={<PaidRoute><PageTransition><ViderMaTete /></PageTransition></PaidRoute>} />
         <Route path="/pulse/mon-rythme" element={<PaidRoute><PageTransition><MonRythme /></PageTransition></PaidRoute>} />
         <Route path="/moi" element={<PaidRoute><PageTransition><Moi /></PageTransition></PaidRoute>} />

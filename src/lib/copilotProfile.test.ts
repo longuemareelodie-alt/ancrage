@@ -76,4 +76,27 @@ describe("profil et suggestions du copilote", () => {
     expect(canSuggestHabits("moyen", 1, 0)).toBe(true);
     expect(canSuggestHabits("ko", 0, 0)).toBe(false);
   });
+
+  it("allège les tâches souples après un bilan épuisant sans masquer l’urgent", () => {
+    const result = selectCopilotActions([
+      action("longue", 30, 4), action("courte", 5, 4), action("urgente", 30, 1),
+    ], {
+      brainState: "go", skipped: new Set(), profile: EMPTY_COPILOT_PROFILE,
+      previousReview: { mood: "Épuisée", intensity: null, tomorrow: null, unfinishedCount: 1 },
+    });
+    expect(result.map((item) => item.id)).toEqual(["urgente", "courte"]);
+  });
+
+  it("fait remonter le souhait du bilan et laisse respirer une tâche souvent reportée", () => {
+    const result = selectCopilotActions([
+      action("ranger la cuisine", 10, 4),
+      action("préparer le dossier", 10, 4),
+      action("répondre au courrier", 10, 4),
+    ], {
+      brainState: "go", skipped: new Set(), profile: EMPTY_COPILOT_PROFILE,
+      previousReview: { mood: null, intensity: null, tomorrow: "Préparer le dossier", unfinishedCount: 0 },
+      skipCounts: { "ranger la cuisine": 3 },
+    });
+    expect(result.map((item) => item.id)).toEqual(["préparer le dossier", "répondre au courrier", "ranger la cuisine"]);
+  });
 });

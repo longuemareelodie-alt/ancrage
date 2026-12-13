@@ -43,6 +43,13 @@
       "when": 1797146566263,
       "tag": "0005_nana_brain_dump_drafts",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797174046475,
+      "tag": "0006_nana_bilan_journee",
+      "breakpoints": true
     }
   ]
 }

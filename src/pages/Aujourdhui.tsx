@@ -175,8 +175,15 @@ const Aujourdhui = () => {
         <PersonalizeBanner />
 
         {/* PULSE — état du jour + une seule prochaine action */}
-        <motion.div {...fade(1)} className="mb-6">
+        <motion.div {...fade(1)} className="mb-3">
           <PulseBlock onChange={feed.reload} />
+        </motion.div>
+
+        <motion.div {...fade(1)} className="mb-6">
+          <Link to="/bilan-journee" className="flex min-h-[48px] items-center justify-between rounded-2xl border border-border/60 bg-card/60 px-4 text-sm font-semibold text-foreground">
+            <span className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary-dark" />Faire le bilan de ma journée</span>
+            <ChevronRight className="h-4 w-4 text-muted-foreground" />
+          </Link>
         </motion.div>
 
         {/* 2 — Ta journée : émotion du jour + priorités, dans une seule carte */}

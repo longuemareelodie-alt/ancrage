@@ -1072,6 +1072,10 @@ export type Database = {
           mood: string | null
           note: string | null
           priorities: NonNullable<Json>
+          review_energy_drain: string | null
+          review_saved_at: string | null
+          review_tomorrow: string | null
+          review_unfinished_count: number | null
           updated_at: string
           user_id: string
         }
@@ -1087,6 +1091,10 @@ export type Database = {
           mood?: string | null
           note?: string | null
           priorities?: NonNullable<Json>
+          review_energy_drain?: string | null
+          review_saved_at?: string | null
+          review_tomorrow?: string | null
+          review_unfinished_count?: number | null
           updated_at?: string
           user_id: string
         }
@@ -1101,6 +1109,10 @@ export type Database = {
           mood?: string | null
           note?: string | null
           priorities?: NonNullable<Json>
+          review_energy_drain?: string | null
+          review_saved_at?: string | null
+          review_tomorrow?: string | null
+          review_unfinished_count?: number | null
           updated_at?: string
           user_id?: string
         }
