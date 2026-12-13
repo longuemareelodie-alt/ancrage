@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { addDays, format, isToday, isTomorrow, isYesterday } from "date-fns";
 import { fr } from "date-fns/locale";
 import { supabase } from "@/integrations/supabase/client";
@@ -40,6 +40,9 @@ export default function DayPlanner({ userId, onChange }: { userId: string; onCha
   const [day, setDay] = useState(new Date());
   const key = format(day, "yyyy-MM-dd");
   const [p, setP] = useState<Planner>(EMPTY);
+  const [searchParams] = useSearchParams();
+  const focusPriority = searchParams.get("priorite") === "1";
+  const priorityFocused = useRef(false);
   const [todos, setTodos] = useState<Todo[]>([]);
   const [events, setEvents] = useState<Ev[]>([]);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -317,7 +320,8 @@ export default function DayPlanner({ userId, onChange }: { userId: string; onCha
               {prios.map((pr, i) => (
                 <label key={i} className="flex min-h-[48px] items-center gap-3 py-2">
                   <Checkbox checked={pr.done} onCheckedChange={() => { const a = [...p.priorities]; a[i] = { ...pr, done: !pr.done }; persist({ ...p, priorities: a }, 0); }} aria-label={`Priorité ${i + 1} faite`} />
-                  <input value={pr.text} placeholder={`Priorité ${i + 1}`}
+                  <input value={pr.text} placeholder={`Priorité ${i + 1}`} aria-label={`Priorité ${i + 1}`}
+                    ref={(el) => { if (el && focusPriority && !priorityFocused.current && i === Math.max(0, prios.findIndex((x) => !x.text.trim()))) { priorityFocused.current = true; requestAnimationFrame(() => { el.scrollIntoView({ block: "center" }); el.focus(); }); } }}
                     onChange={(e) => { const a = [...p.priorities]; a[i] = { ...pr, text: e.target.value }; persist({ ...p, priorities: a }); }}
                     onBlur={() => { emitPulseChange(); }}
                     className={`w-full bg-transparent text-[15px] outline-none placeholder:text-muted-foreground ${pr.done ? "text-muted-foreground line-through" : "text-foreground"}`} />

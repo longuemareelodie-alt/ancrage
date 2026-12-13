@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowRight, Check, LineChart, RotateCcw, Sparkles } from "lucide-react";
@@ -18,6 +19,7 @@ import type { CopilotPreferences } from "@/lib/copilotProfile";
  * Deux gestes seulement : dire comment va ta tête, puis faire UNE chose.
  */
 const PulseBlock = ({ onChange }: { onChange?: () => void }) => {
+  const copilotFocused = useRef(false);
   const navigate = useNavigate();
   const { state, save } = usePulseState();
   const { next, others, remaining, complete, skip, rename } = useNextAction(state);
@@ -54,7 +56,7 @@ const PulseBlock = ({ onChange }: { onChange?: () => void }) => {
   };
 
   return (
-    <section className="rounded-[24px] border border-border/70 bg-card px-5 py-5">
+    <section id="copilote" tabIndex={-1} aria-label="Copilote" ref={(el) => { if (el && !copilotFocused.current && new URLSearchParams(window.location.search).get("copilote") === "1") { copilotFocused.current = true; requestAnimationFrame(() => { el.scrollIntoView({ block: "start" }); el.focus({ preventScroll: true }); }); } }} className="rounded-[24px] border border-border/70 bg-card px-5 py-5 outline-none">
       {/* 1 — État du cerveau du jour */}
       <p className="text-sm font-semibold text-foreground">
         Comment fonctionne ta tête aujourd'hui ?
