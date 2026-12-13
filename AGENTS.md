@@ -20,3 +20,4 @@
 - Copilot preferences stay in `profiles.personalization_prefs.copilot`, read through `useCopilotProfile`, and next-action ranking reuses existing goals and daily planner data: one profile and one suggestion engine, never parallel stores.
 - Daily organization composes the existing `daily_planner`, `todo_items`, `agenda_events`, and `appointments` data through `src/lib/dayPlan.ts`; task moves update `todo_items.due_date` and emit the shared pulse change, never a parallel schedule.
 - Day reviews extend the account-owned `daily_planner` row and existing task/emotion data; only rows with `review_saved_at` may influence next-day ranking, and missing feelings stay unknown.
+- Day review writes use `reviewSaveQueue` to serialize revisioned snapshots and upsert the same account/day row; show “saved” only after the latest revision is server-confirmed, keep failures pending for retry, and wait for confirmation before in-app leave.

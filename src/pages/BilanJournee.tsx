@@ -10,10 +10,12 @@ import { emitPulseChange } from "@/lib/pulseBus";
 import { bucketOf } from "@/lib/pulseDurations";
 import { nextDayKey } from "@/lib/dayPlan";
 import { isOverloadedReview, readPreviousDayReview } from "@/lib/dayReview";
+import { createReviewSaveQueue, type ReviewSaveStatus } from "@/lib/reviewSaveQueue";
 
 const MOODS = ["Épuisée", "Fatiguée", "Ça va", "Bien", "En forme"];
 type ReviewForm = { mood: string | null; intensity: number | null; note: string; energyDrain: string; tomorrow: string };
 type Task = { id: string; title: string; done: boolean; due_date: string | null };
+type ReviewSnapshot = { form: ReviewForm; unfinishedCount: number };
 const EMPTY: ReviewForm = { mood: null, intensity: null, note: "", energyDrain: "", tomorrow: "" };
 
 export default function BilanJournee() {
@@ -26,12 +28,42 @@ export default function BilanJournee() {
   const queryKey = ["day-review", uid, day] as const;
   const [form, setForm] = useState<ReviewForm>(EMPTY);
   const [ready, setReady] = useState(false);
-  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [status, setStatus] = useState<ReviewSaveStatus>("idle");
   const formRef = useRef(form);
-  const dirty = useRef(false);
   const timer = useRef<number>();
+  const retryTimer = useRef<number>();
+  const automaticRetries = useRef(0);
   const tasksRef = useRef<Task[]>([]);
+  const persistRef = useRef<(snapshot: ReviewSnapshot) => Promise<void>>(async () => undefined);
   formRef.current = form;
+
+  persistRef.current = async ({ form: current, unfinishedCount }) => {
+    if (!uid) throw new Error("Compte indisponible");
+    const base = queryClient.getQueryData<NonNullable<typeof query.data>>(queryKey)?.planner;
+    const now = new Date().toISOString();
+    const { error } = await supabase.from("daily_planner").upsert({
+      user_id: uid,
+      day,
+      priorities: base?.priorities ?? [],
+      light_day: base?.light_day ?? false,
+      meal_lunch: base?.meal_lunch ?? null,
+      meal_dinner: base?.meal_dinner ?? null,
+      mood: current.mood,
+      intensity: current.intensity,
+      note: current.note || null,
+      review_energy_drain: current.energyDrain || null,
+      review_tomorrow: current.tomorrow || null,
+      review_saved_at: now,
+      review_unfinished_count: unfinishedCount,
+      updated_at: now,
+    }, { onConflict: "user_id,day" });
+    if (error) throw error;
+  };
+
+  const [saveQueue] = useState(() => createReviewSaveQueue<ReviewSnapshot>(
+    (snapshot) => persistRef.current(snapshot),
+    setStatus,
+  ));
 
   const query = useQuery({
     queryKey,
@@ -52,7 +84,7 @@ export default function BilanJournee() {
   });
 
   useEffect(() => {
-    if (!query.data || dirty.current) return;
+    if (!query.data || saveQueue.pending) return;
     const p = query.data.planner;
     setForm({
       mood: p?.mood ?? null,
@@ -63,51 +95,62 @@ export default function BilanJournee() {
     });
     tasksRef.current = query.data.tasks;
     setReady(true);
-  }, [query.data]);
+  }, [query.data, saveQueue]);
 
   const saveNow = useCallback(async (unfinishedOverride?: number) => {
-    if (!uid) return;
     window.clearTimeout(timer.current);
-    const current = formRef.current;
-    const base = queryClient.getQueryData<NonNullable<typeof query.data>>(queryKey)?.planner;
-    setStatus("saving");
-    const { error } = await supabase.from("daily_planner").upsert({
-      user_id: uid,
-      day,
-      priorities: base?.priorities ?? [],
-      light_day: base?.light_day ?? false,
-      meal_lunch: base?.meal_lunch ?? null,
-      meal_dinner: base?.meal_dinner ?? null,
-      mood: current.mood,
-      intensity: current.intensity,
-      note: current.note || null,
-      review_energy_drain: current.energyDrain || null,
-      review_tomorrow: current.tomorrow || null,
-      review_saved_at: new Date().toISOString(),
-      review_unfinished_count: unfinishedOverride ?? tasksRef.current.filter((task) => !task.done).length,
-      updated_at: new Date().toISOString(),
-    }, { onConflict: "user_id,day" });
-    if (error) {
-      dirty.current = true;
-      setStatus("error");
-      throw error;
+    window.clearTimeout(retryTimer.current);
+    retryTimer.current = undefined;
+    if (unfinishedOverride !== undefined) {
+      saveQueue.stage({ form: formRef.current, unfinishedCount: Math.max(0, unfinishedOverride) });
     }
-    dirty.current = false;
-    setStatus("saved");
-  }, [day, queryClient, queryKey, uid]);
+    await saveQueue.flush();
+  }, [saveQueue]);
+
+  const handleSaveFailure = useCallback(() => {
+    if (automaticRetries.current >= 1 || retryTimer.current !== undefined) return;
+    automaticRetries.current += 1;
+    retryTimer.current = window.setTimeout(() => {
+      retryTimer.current = undefined;
+      if (saveQueue.pending) void saveNow().catch(() => undefined);
+    }, 1200);
+  }, [saveNow, saveQueue]);
 
   const update = (patch: Partial<ReviewForm>) => {
-    dirty.current = true;
-    setStatus("saving");
-    setForm((previous) => ({ ...previous, ...patch }));
+    const next = { ...formRef.current, ...patch };
+    formRef.current = next;
+    automaticRetries.current = 0;
+    saveQueue.stage({
+      form: next,
+      unfinishedCount: tasksRef.current.filter((task) => !task.done).length,
+    });
+    setForm(next);
   };
 
   useEffect(() => {
-    if (!ready || !dirty.current) return;
+    if (!ready || !saveQueue.pending) return;
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => { void saveNow().catch(() => undefined); }, 500);
+    timer.current = window.setTimeout(() => { void saveNow().catch(handleSaveFailure); }, 500);
     return () => window.clearTimeout(timer.current);
-  }, [form, ready, saveNow]);
+  }, [form, ready, saveNow, saveQueue, handleSaveFailure]);
+
+  useEffect(() => {
+    const onOnline = () => {
+      if (saveQueue.pending) void saveNow().catch(handleSaveFailure);
+    };
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (!saveQueue.pending) return;
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("online", onOnline);
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => {
+      window.clearTimeout(retryTimer.current);
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("beforeunload", onBeforeUnload);
+    };
+  }, [handleSaveFailure, saveNow, saveQueue]);
 
   const taskMutation = useMutation({
     mutationFn: async ({ task, action }: { task: Task; action: "done" | "postpone" }) => {
@@ -125,15 +168,22 @@ export default function BilanJournee() {
     },
     onSuccess: async ({ task, action }) => {
       const nextCount = tasksRef.current.filter((item) => !item.done).length + (action === "postpone" ? -1 : task.done ? 1 : -1);
-      dirty.current = true;
-      await saveNow(Math.max(0, nextCount)).catch(() => undefined);
+      automaticRetries.current = 0;
+      await saveNow(nextCount).catch(handleSaveFailure);
       emitPulseChange();
       await queryClient.invalidateQueries({ queryKey });
     },
   });
 
   const leave = async () => {
-    if (dirty.current) await saveNow().catch(() => undefined);
+    if (saveQueue.pending) {
+      try {
+        await saveNow();
+      } catch {
+        handleSaveFailure();
+        return;
+      }
+    }
     navigate("/aujourdhui");
   };
 
@@ -156,9 +206,9 @@ export default function BilanJournee() {
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Quelques mots suffisent. Chaque réponse est facultative et se sauvegarde automatiquement.</p>
         </header>
         <p role="status" className="mt-4 min-h-5 text-xs text-muted-foreground">
-          {status === "saving" ? "Enregistrement…" : status === "saved" ? "Bilan enregistré 💛" : status === "error" ? "Modification non enregistrée. Réessaie avant de quitter." : ""}
+          {status === "pending" ? "Modification à enregistrer…" : status === "saving" ? "Enregistrement…" : status === "saved" ? "Bilan enregistré 💛" : status === "error" ? "Modification non enregistrée. Vérifie ta connexion puis réessaie." : ""}
         </p>
-        {status === "error" && <button type="button" onClick={() => void saveNow().catch(() => undefined)} className="min-h-[40px] text-xs font-semibold text-primary-dark underline">Réessayer</button>}
+        {status === "error" && <button type="button" onClick={() => void saveNow().catch(handleSaveFailure)} className="min-h-[40px] text-xs font-semibold text-primary-dark underline">Réessayer</button>}
 
         {query.isPending && <Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-primary" aria-label="Chargement du bilan" />}
         {query.isError && <p className="mt-8 rounded-2xl bg-secondary p-4 text-sm text-foreground">Le bilan n’a pas pu être chargé. Recharge la page pour réessayer.</p>}
