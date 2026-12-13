@@ -40,6 +40,19 @@ const PulseBlock = ({ onChange }: { onChange?: () => void }) => {
     onChange?.();
   };
 
+  const handleSkip = async () => {
+    if (!next) return;
+    const saved = await skip(next);
+    toast({
+      description: saved
+        ? next.source === "tache"
+          ? "C'est reporté à demain. Rien n'est perdu."
+          : "C'est noté pour plus tard."
+        : "Je n'ai pas pu reporter cette tâche. Réessaie dans un instant.",
+    });
+    if (saved) onChange?.();
+  };
+
   return (
     <section className="rounded-[24px] border border-border/70 bg-card px-5 py-5">
       {/* 1 — État du cerveau du jour */}
@@ -166,7 +179,7 @@ const PulseBlock = ({ onChange }: { onChange?: () => void }) => {
                 </button>
               )}
               <button
-                onClick={() => skip(next)}
+                onClick={() => void handleSkip()}
                 aria-label="Reporter"
                 className="flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-border/70 px-3.5 text-xs font-semibold text-muted-foreground transition-transform active:scale-95"
               >

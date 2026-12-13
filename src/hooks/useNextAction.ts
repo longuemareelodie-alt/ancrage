@@ -15,6 +15,7 @@ import {
   readDayPriorities,
   selectCopilotActions,
 } from "@/lib/copilotProfile";
+import { isHighPriority, nextDayKey } from "@/lib/dayPlan";
 
 /**
  * ⚡ Prochaine action — le cœur de PULSE.
@@ -257,7 +258,7 @@ export function useNextAction(brainState: BrainState | null) {
           (t.profile_id as string | null) ?? null,
           "/plus/organisation",
           true,
-          late ? 1 : dueToday ? 2 : t.priority === "high" ? 3 : 4,
+          late ? 1 : dueToday ? 2 : isHighPriority(t.priority) ? 3 : 4,
         );
       });
 
@@ -361,9 +362,17 @@ export function useNextAction(brainState: BrainState | null) {
     emitPulseChange();
   }, []);
 
-  /** « Plus tard » : rien n'est supprimé, mais on s'en souvient pour la journée. */
+  /** Une tâche reportée change de date ; les autres actions passent simplement plus tard dans la file. */
   const skip = useCallback(
     async (action: NextAction) => {
+      const today = new Date().toISOString().slice(0, 10);
+      if (action.source === "tache") {
+        const { error } = await supabase
+          .from("todo_items")
+          .update({ due_date: nextDayKey(today) })
+          .eq("id", action.rowId);
+        if (error) return false;
+      }
       setQueue((q) => [...q.filter((a) => a.id !== action.id), action]);
       navigator.vibrate?.(8);
       const { data: auth } = await supabase.auth.getUser();
@@ -378,6 +387,7 @@ export function useNextAction(brainState: BrainState | null) {
         });
       }
       emitPulseChange();
+      return true;
     },
     [brainState],
   );
