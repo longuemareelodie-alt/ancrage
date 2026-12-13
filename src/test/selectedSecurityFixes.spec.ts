@@ -23,9 +23,9 @@ describe("Mollie payment callback destination", () => {
 describe("health reminder caller authentication", () => {
   it("rejects an unsigned token claiming the service role", () => {
     const forgedPayload = btoa(JSON.stringify({ role: "service_role" }))
-      .replaceAll("+", "-")
-      .replaceAll("/", "_")
-      .replaceAll("=", "");
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=/g, "");
     const forgedToken = `header.${forgedPayload}.signature`;
 
     expect(isServiceRoleCredential(forgedToken, "the-real-server-secret")).toBe(false);
