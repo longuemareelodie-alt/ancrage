@@ -241,6 +241,9 @@
     background: transparent;
     color: hsl(150 30% 40%);
   }
+  .nanah-sage { color: hsl(150 30% 40%); }
+  .nanah-today-panel { background: linear-gradient(180deg, hsl(268 45% 92% / .55), hsl(var(--card) / .35)); }
+  .dark .nanah-today-panel { background: hsl(var(--card) / .5); }
   .nanah-today section {
     box-shadow: 0 5px 14px -7px hsl(var(--primary-dark) / 0.16);
   }

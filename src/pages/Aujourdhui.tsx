@@ -1,37 +1,38 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
+  BatteryMedium,
+  CalendarCheck,
   ChevronRight,
-  Settings,
   Clock,
+  Heart,
+  ListChecks,
   Pill,
+  Plus,
   CheckCircle2,
   Receipt,
-  ArrowUpRight,
-  ArrowDownRight,
+  Sparkles,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useTodayFeed } from "@/hooks/useTodayFeed";
 import { useWidgetSync } from "@/hooks/useWidgetSync";
+import { BRAIN_STATES, usePulseState } from "@/hooks/usePulseState";
+import { emitPulseChange } from "@/lib/pulseBus";
 
 import SoftWhisper from "@/components/SoftWhisper";
 import PulseBlock from "@/components/pulse/PulseBlock";
 import PersonalizeBanner from "@/components/PersonalizeBanner";
-import demoVideo from "@/assets/video/eclosia-demo-son.mp4.asset.json";
+import rabbit from "@/assets/nanah/reference-rabbit.asset.json";
 import { celebrate } from "@/lib/gentleBadges";
 
-import { useProgressStats } from "@/hooks/useProgressStats";
 import { toast } from "@/hooks/use-toast";
 import { getCachedAddressLabel, hasCompletedOnboarding, markOnboardingDone } from "@/lib/onboarding";
-import { DayNightButton } from "@/components/DayNightToggle";
-import NanahWelcome from "@/components/hub/NanahWelcome";
 
 /**
- * « Aujourd'hui » — le cockpit d'Éclosia.
- *
- * Il répond à une seule question : que dois-je faire aujourd'hui ?
- * Jamais plus, jamais moins. Aucun bloc vide n'est affiché.
+ * « Aujourd'hui » — un écran léger, calqué sur la maquette Nanãh :
+ * bonjour, plan du jour, trois repères, trois priorités, une tâche à ajouter.
+ * Le copilote et le bilan restent accessibles, repliés sous l'essentiel.
  */
 
 const MOODS = [
@@ -63,13 +64,6 @@ const DAILY_PHRASES = [
   "Un jour à la fois. C'est déjà beaucoup.",
 ];
 
-const QUOTES = [
-  "Tu fais déjà beaucoup.",
-  "Tu n'as pas à tout tenir.",
-  "Avancer doucement, c'est avancer.",
-  "Ta douceur compte, aussi pour toi.",
-];
-
 const dayIndex = () => Math.floor(Date.now() / 86_400_000);
 
 const greeting = () => {
@@ -80,20 +74,18 @@ const greeting = () => {
   return "Bonsoir";
 };
 
-const calmLabel = (calm: number) => {
-  if (calm < 35) return "Tempête";
-  if (calm < 55) return "Fatiguée";
-  if (calm < 75) return "Stable";
-  return "Calme";
-};
-
 const Aujourdhui = () => {
   const feed = useTodayFeed();
   useWidgetSync(feed);
-  const progress = useProgressStats();
+  const pulse = usePulseState();
 
   const navigate = useNavigate();
   const [savedMood, setSavedMood] = useState<string | null>(null);
+  const [panel, setPanel] = useState<"energie" | "humeur" | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [newTask, setNewTask] = useState("");
+  const [busy, setBusy] = useState(false);
+  const copilotOpen = new URLSearchParams(window.location.search).get("copilote") === "1";
 
   // Premier passage : on propose l'accueil personnalisé, jamais imposé deux fois.
   useEffect(() => {
@@ -114,14 +106,7 @@ const Aujourdhui = () => {
   /** Formule d'appel choisie pendant l'accueil, sinon le prénom. */
   const addressLabel = getCachedAddressLabel() || feed.firstName;
 
-  const dateLabel = new Date().toLocaleDateString("fr-FR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
-
   const phrase = DAILY_PHRASES[dayIndex() % DAILY_PHRASES.length];
-  const quote = QUOTES[dayIndex() % QUOTES.length];
 
   const saveMood = async (mood: (typeof MOODS)[number]) => {
     setSavedMood(mood.id);
@@ -146,235 +131,224 @@ const Aujourdhui = () => {
   };
 
   const done = feed.checkedInToday || savedMood;
-  const calm = feed.calmScore;
+  const energy = BRAIN_STATES.find((s) => s.id === pulse.state);
 
-  const fade = (i: number) => ({
-    initial: { opacity: 0, y: 10 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.4, delay: 0.05 * i, ease: [0.22, 1, 0.36, 1] as const },
-  });
+  const addTask = async (e: FormEvent) => {
+    e.preventDefault();
+    const title = newTask.trim();
+    if (!title || busy) return;
+    setBusy(true);
+    const { data: auth } = await supabase.auth.getUser();
+    const uid = auth.user?.id;
+    const { error } = uid
+      ? await supabase.from("todo_items").insert({ user_id: uid, title, due_date: new Date().toISOString().slice(0, 10), priority: "normal" })
+      : { error: new Error("signed out") };
+    setBusy(false);
+    if (error) return void toast({ description: "Je n'ai pas pu ajouter la tâche. Réessaie dans un instant." });
+    setNewTask("");
+    setAdding(false);
+    emitPulseChange();
+    feed.reload();
+  };
+
+  const completeTask = async (feedId: string) => {
+    if (busy) return;
+    setBusy(true);
+    const { error } = await supabase.from("todo_items").update({ done: true }).eq("id", feedId.slice(1));
+    setBusy(false);
+    if (error) return void toast({ description: "Je n'ai pas pu cocher cette tâche. Réessaie dans un instant." });
+    toast({ description: "C'est fait. Tu peux respirer." });
+    emitPulseChange();
+    feed.reload();
+  };
+
+  const tile = "flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-[18px] border border-border/60 bg-card px-2 py-3 text-center nanah-card";
 
   return (
     <div className="nanah-space nanah-today min-h-screen bg-background">
-      <div className="mx-auto w-full max-w-lg px-5 pt-5 pb-10">
-        {/* 1 — Salutation + phrase du jour */}
-        <motion.header {...fade(0)} className="nanah-heading mb-6 flex items-start justify-between gap-4">
+      <div className="mx-auto w-full max-w-lg px-5 pt-4 pb-10">
+        {/* 1 — Bonjour + lapin */}
+        <header className="nanah-heading flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-2xl font-semibold text-foreground">
               {greeting()}
-              {addressLabel ? ` ${addressLabel}` : ""} 🌸
+              {addressLabel ? ` ${addressLabel}` : ""} ♡
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{phrase}</p>
-            <p className="mt-1 text-xs capitalize text-muted-foreground/70">{dateLabel}</p>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{phrase}</p>
           </div>
-          <div className="mt-1 flex shrink-0 items-center gap-2">
-            <DayNightButton />
-            <Link
-              to="/parametres"
-              aria-label="Réglages"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition hover:text-foreground"
-            >
-              <Settings className="h-4 w-4" strokeWidth={1.75} />
-            </Link>
-          </div>
-        </motion.header>
-        <NanahWelcome />
+          <img src={rabbit.url} alt="" className="nanah-rabbit !h-24 !w-24" />
+        </header>
 
-        {/* Un petit mot inattendu, jamais plus d'une fois par jour */}
-        <div className="mb-5">
-          <SoftWhisper />
-        </div>
-
-        <PersonalizeBanner />
-
-        {/* PULSE — état du jour + une seule prochaine action */}
-        <motion.div {...fade(1)} className="mb-3">
-          <PulseBlock onChange={feed.reload} />
-        </motion.div>
-
-        <motion.div {...fade(1)} className="mb-6">
-          <Link to="/bilan-journee" className="flex min-h-[48px] items-center justify-between rounded-2xl border border-border/60 bg-card/60 px-4 text-sm font-semibold text-foreground">
-            <span className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary-dark" />Faire le bilan de ma journée</span>
+        {/* 2 — Aujourd'hui : plan du jour + trois repères */}
+        <section aria-label="Aujourd'hui" className="nanah-today-panel mt-3 rounded-[24px] p-4">
+          <h2 className="px-1 text-lg font-semibold text-foreground">Aujourd'hui</h2>
+          <Link to="/organisation" className="nanah-card mt-3 flex min-h-[52px] items-center gap-3 rounded-[18px] border border-border/60 bg-card px-4 text-sm font-semibold text-foreground">
+            <CalendarCheck className="h-5 w-5 text-primary-dark" strokeWidth={1.75} />
+            <span className="flex-1">Mon plan du jour</span>
             <ChevronRight className="h-4 w-4 text-muted-foreground" />
           </Link>
-        </motion.div>
 
-        {/* 2 — Ta journée : émotion du jour + priorités, dans une seule carte */}
-        <motion.section
-          {...fade(1)}
-          aria-label="Ta journée"
-          className="rounded-[24px] border border-border/70 bg-card px-5 py-5"
-        >
-          {done && calm !== null ? (
-            <Link to="/moi/emotions" className="block">
-              <div className="flex items-end justify-between gap-4">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                    {calmLabel(calm)}
-                  </p>
-                  <p className="mt-1 font-serif text-4xl leading-none text-foreground tabular-nums">
-                    {calm}
-                    <span className="ml-1 align-top text-lg text-muted-foreground">%</span>
-                  </p>
-                </div>
-                {feed.calmDelta !== null && feed.calmDelta !== 0 && (
-                  <span
-                    className={`flex items-center gap-1 rounded-full bg-secondary/50 px-2.5 py-1 text-xs font-medium ${
-                      feed.calmDelta > 0 ? "text-primary-dark" : "text-muted-foreground"
-                    }`}
-                  >
-                    {feed.calmDelta > 0 ? (
-                      <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} />
-                    ) : (
-                      <ArrowDownRight className="h-3.5 w-3.5" strokeWidth={2} />
-                    )}
-                    {Math.abs(feed.calmDelta)} pts depuis hier
-                  </span>
-                )}
-              </div>
-              <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-secondary">
-                <motion.span
-                  className="block h-full rounded-full bg-primary"
-                  initial={{ width: 0 }}
-                  animate={{ width: `${calm}%` }}
-                  transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-                />
-              </div>
+          <div className="mt-3 grid grid-cols-3 gap-2.5">
+            <Link to="/organisation" className={tile}>
+              <ListChecks className="h-5 w-5 text-primary-dark" strokeWidth={1.75} />
+              <span className="text-xs font-semibold text-foreground">Mes tâches</span>
+              <span className="text-[11px] text-muted-foreground">{feed.todoCount === null ? "\u00a0" : `(${feed.todoCount})`}</span>
             </Link>
-          ) : done ? (
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-sm text-muted-foreground">
-                Tu t'es écoutée aujourd'hui. C'est déjà beaucoup.
-              </p>
-              <Link to="/moi/emotions" className="text-xs font-medium text-primary-dark">
-                Voir
-              </Link>
-            </div>
-          ) : (
-            <>
-              <p className="text-sm font-semibold text-foreground">
-                Comment te sens-tu aujourd'hui ?
-              </p>
-              <div className="mt-4 grid grid-cols-6 gap-2">
-                {MOODS.map((m) => (
-                  <motion.button
-                    key={m.id}
-                    onClick={() => saveMood(m)}
-                    whileTap={{ scale: 0.88 }}
-                    aria-label={m.label}
-                    className="flex flex-col items-center gap-1 rounded-2xl border border-border/60 bg-secondary/30 py-3 transition-colors hover:border-primary/40"
+            <button type="button" aria-expanded={panel === "energie"} onClick={() => setPanel(panel === "energie" ? null : "energie")} className={tile}>
+              <BatteryMedium className="nanah-sage h-5 w-5" strokeWidth={1.75} />
+              <span className="text-xs font-semibold text-foreground">Mon énergie</span>
+              <span className="text-[11px] text-muted-foreground">{energy ? `${energy.dot} ${energy.label}` : "À choisir"}</span>
+            </button>
+            <button type="button" aria-expanded={panel === "humeur"} onClick={() => setPanel(panel === "humeur" ? null : "humeur")} className={tile}>
+              <Heart className="h-5 w-5 text-primary-dark" strokeWidth={1.75} />
+              <span className="text-xs font-semibold text-foreground">Mon humeur</span>
+              <span className="text-[11px] text-muted-foreground">{done ? "Notée ♡" : "À choisir"}</span>
+            </button>
+          </div>
+
+          {panel === "energie" && (
+            <div className="nanah-card mt-2.5 rounded-[18px] border border-border/60 bg-card p-3">
+              <p className="text-xs font-semibold text-foreground">Comment fonctionne ta tête aujourd'hui ?</p>
+              <div className="mt-2.5 grid grid-cols-4 gap-2">
+                {BRAIN_STATES.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    aria-pressed={pulse.state === s.id}
+                    onClick={() => void pulse.save(s.id)}
+                    className={`flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-2xl border ${pulse.state === s.id ? "border-primary bg-primary/10" : "border-border/60"}`}
                   >
-                    <span className="text-xl leading-none">{m.emoji}</span>
-                  </motion.button>
+                    <span className="text-sm leading-none">{s.dot}</span>
+                    <span className="text-[11px] font-medium text-foreground">{s.label}</span>
+                  </button>
                 ))}
               </div>
-            </>
+              {energy && <p className="mt-2.5 text-xs text-muted-foreground">{energy.hint}</p>}
+            </div>
           )}
 
-          {/* Priorités du jour : trois maximum */}
-          <div className="mt-5 border-t border-border/60 pt-4">
-            <p className="pb-2.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-              Priorités du jour
-            </p>
-            {feed.now.length > 0 ? (
-            <ul className="space-y-2">
-              {feed.now.map((item, i) => {
+          {panel === "humeur" && (
+            <div className="nanah-card mt-2.5 rounded-[18px] border border-border/60 bg-card p-3">
+              {done ? (
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-xs text-muted-foreground">Tu t'es écoutée aujourd'hui. C'est déjà beaucoup.</p>
+                  <Link to="/moi/emotions" className="text-xs font-semibold text-primary-dark">Voir</Link>
+                </div>
+              ) : (
+                <>
+                  <p className="text-xs font-semibold text-foreground">Comment te sens-tu aujourd'hui ?</p>
+                  <div className="mt-2.5 grid grid-cols-3 gap-2">
+                    {MOODS.map((m) => (
+                      <button key={m.id} type="button" onClick={() => void saveMood(m)} className="flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-2xl border border-border/60 px-1 text-[11px] font-medium text-foreground">
+                        <span className="text-base leading-none">{m.emoji}</span>
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+        </section>
+
+        {/* 3 — Mes priorités du jour : trois maximum */}
+        <section aria-label="Mes priorités du jour" className="nanah-card mt-4 rounded-[22px] border border-border/60 bg-card px-4 py-4">
+          <h2 className="text-sm font-semibold text-foreground">Mes priorités du jour</h2>
+          {feed.loading ? (
+            <p className="mt-3 text-sm text-muted-foreground">Un instant…</p>
+          ) : feed.now.length > 0 ? (
+            <ul className="mt-2 divide-y divide-border/50">
+              {feed.now.map((item) => {
                 const Icon = KIND_ICON[item.kind];
                 return (
-                  <motion.li key={item.id} {...fade(2 + i * 0.4)}>
-                    <Link
-                      to={item.to}
-                      className="flex items-center gap-3 rounded-2xl border border-border/60 bg-secondary/20 px-3.5 py-3 transition-all active:scale-[0.99]"
-                    >
-                      <Icon
-                        className={`h-4 w-4 shrink-0 ${item.urgent ? "text-destructive" : "text-muted-foreground"}`}
-                        strokeWidth={1.75}
-                      />
-                      {item.time && (
-                        <span className="w-11 shrink-0 text-xs font-semibold tabular-nums text-foreground">
-                          {item.time}
-                        </span>
-                      )}
-                      <span className="min-w-0 flex-1 truncate text-sm text-foreground">{item.label}</span>
-                      {item.detail && (
-                        <span className="shrink-0 text-xs text-muted-foreground">{item.detail}</span>
-                      )}
+                  <li key={item.id} className="flex min-h-[44px] items-center gap-3">
+                    {item.kind === "tache" ? (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void completeTask(item.id)}
+                        aria-label={`Cocher « ${item.label} »`}
+                        className="flex h-11 w-6 shrink-0 items-center justify-center"
+                      >
+                        <span className="h-[18px] w-[18px] rounded-[5px] border-[1.5px] border-primary-dark/50" />
+                      </button>
+                    ) : (
+                      <span className="flex w-6 shrink-0 justify-center">
+                        <Icon className="h-4 w-4 text-primary-dark" strokeWidth={1.75} />
+                      </span>
+                    )}
+                    <Link to={item.to} className="flex min-w-0 flex-1 items-center gap-2 py-2 text-sm text-foreground">
+                      <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                      {item.time && <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{item.time}</span>}
                     </Link>
-                  </motion.li>
+                  </li>
                 );
               })}
             </ul>
           ) : (
-            <p className="rounded-2xl border border-dashed border-border bg-secondary/10 px-4 py-4 text-center text-sm text-muted-foreground">
-              Aujourd'hui est une journée légère 🌸
-            </p>
+            <p className="mt-3 text-sm text-muted-foreground">Aujourd'hui est une journée légère 🌸</p>
           )}
-          </div>
-        </motion.section>
+        </section>
 
-        {/* 5 — Enfants concernés aujourd'hui uniquement */}
-        {feed.kids.length > 0 && (
-          <motion.section {...fade(4)} className="mt-6">
-            <p className="pb-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-              Mes enfants aujourd'hui
-            </p>
-            <ul className="space-y-2">
-              {feed.kids.map((k) => (
-                <li key={k.id}>
-                  <Link
-                    to={k.to}
-                    className="flex items-center gap-4 rounded-[20px] border border-border/70 bg-card px-5 py-4"
-                  >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-secondary/60 text-sm font-semibold text-foreground">
-                      {k.name.slice(0, 1).toUpperCase()}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block break-words text-sm font-semibold text-foreground">{k.name}</span>
-                      <span className="mt-0.5 line-clamp-2 break-words text-xs leading-snug text-muted-foreground">{k.action}</span>
-                    </span>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </motion.section>
+        {adding ? (
+          <form onSubmit={addTask} className="mt-4 flex items-center gap-2">
+            <input
+              autoFocus
+              value={newTask}
+              onChange={(e) => setNewTask(e.target.value)}
+              maxLength={200}
+              aria-label="Nouvelle tâche"
+              placeholder="Une petite chose à faire…"
+              className="min-h-[48px] min-w-0 flex-1 rounded-full border border-border bg-card px-4 text-base text-foreground outline-none focus:border-primary"
+            />
+            <button type="submit" disabled={busy || !newTask.trim()} className="min-h-[48px] shrink-0 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-60">
+              Ajouter
+            </button>
+          </form>
+        ) : (
+          <button type="button" onClick={() => setAdding(true)} className="mx-auto mt-4 flex min-h-[48px] w-full max-w-[260px] items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-transform active:scale-[0.98]">
+            <Plus className="h-4 w-4" strokeWidth={2} />
+            Ajouter une tâche
+          </button>
         )}
 
-        {/* Démo : parcours d'une famille, repliée par défaut */}
-        <motion.details {...fade(5)} className="group mt-6 rounded-2xl border border-border/60 bg-card/50 px-4 py-2.5">
-          <summary className="flex cursor-pointer list-none items-center justify-between text-[13px] font-medium text-foreground">
-            <span>▶ Voir le parcours d'une famille</span>
-            <span className="text-muted-foreground transition-transform group-open:rotate-45">+</span>
-          </summary>
-          <div className="mx-auto mt-3 max-w-[230px] overflow-hidden rounded-[1.2rem] border border-border/60">
-            <video src={demoVideo.url} controls playsInline preload="none" className="block w-full" />
-          </div>
-          <p className="mt-2 text-center text-[11px] text-muted-foreground">Avec le son · environ une minute et demie</p>
-        </motion.details>
+        {/* 4 — Le reste, replié : rien ne disparaît, rien n'encombre */}
+        <div className="mt-6 space-y-2.5">
+          <details open={copilotOpen || undefined} className="group rounded-[18px] border border-border/60 bg-card/70">
+            <summary className="flex min-h-[52px] cursor-pointer list-none items-center gap-3 px-4 text-sm font-semibold text-foreground">
+              <Sparkles className="h-5 w-5 text-primary-dark" strokeWidth={1.75} />
+              <span className="flex-1">Mon copilote Nanãh</span>
+              <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-90" />
+            </summary>
+            <div className="px-1 pb-1">
+              <PulseBlock onChange={feed.reload} />
+            </div>
+          </details>
 
-        {/* 6 — Progression : trois repères doux, jamais de statistique anxiogène */}
-        <motion.section {...fade(5)} className="mt-6 flex items-center justify-between gap-2 rounded-2xl border border-border/60 bg-card/50 px-4 py-2.5">
-          {[
-            { value: progress.days, label: progress.days > 1 ? "jours ici" : "jour ici" },
-            { value: progress.supports, label: "supports" },
-            { value: progress.goals, label: progress.goals > 1 ? "objectifs atteints" : "objectif atteint" },
-          ].map((s) => (
-            <span key={s.label} className="flex-1 text-center">
-              <span className="block text-base font-semibold leading-tight tabular-nums text-foreground">
-                {s.value}
+          <Link to="/bilan-journee" className="flex min-h-[52px] items-center gap-3 rounded-[18px] border border-border/60 bg-card/70 px-4 text-sm font-semibold text-foreground">
+            <CheckCircle2 className="nanah-sage h-5 w-5" strokeWidth={1.75} />
+            <span className="flex-1">Faire le bilan de ma journée</span>
+            <ChevronRight className="h-4 w-4 text-muted-foreground" />
+          </Link>
+
+          {feed.kids.map((k) => (
+            <Link key={k.id} to={k.to} className="flex min-h-[52px] items-center gap-3 rounded-[18px] border border-border/60 bg-card/70 px-4 py-2.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary/60 text-xs font-semibold text-foreground">
+                {k.name.slice(0, 1).toUpperCase()}
               </span>
-              <span className="block text-[10.5px] leading-tight text-muted-foreground">{s.label}</span>
-            </span>
+              <span className="min-w-0 flex-1">
+                <span className="block break-words text-sm font-semibold text-foreground">{k.name}</span>
+                <span className="line-clamp-1 break-words text-xs text-muted-foreground">{k.action}</span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+            </Link>
           ))}
-        </motion.section>
+        </div>
 
-        {/* 7 — Signature douce */}
-        <motion.p
-          {...fade(6)}
-          className="mt-3 text-center font-serif text-[13px] italic text-muted-foreground/80"
-        >
-          « {quote} »
-        </motion.p>
+        <div className="mt-5">
+          <SoftWhisper />
+          <PersonalizeBanner />
+        </div>
       </div>
     </div>
   );

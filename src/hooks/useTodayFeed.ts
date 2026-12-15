@@ -31,6 +31,8 @@ export type TodaySnapshot = {
   calmDelta: number | null;
   /** Échéances du jour, triées par heure puis par urgence. Max 3. */
   now: FeedItem[];
+  /** Tâches non faites dues aujourd'hui ou avant ; null tant que la lecture n'a pas réussi. */
+  todoCount: number | null;
   /** Enfants ayant une action aujourd'hui — jamais toute la famille. */
   kids: KidItem[];
   weekDays: number;
@@ -74,6 +76,7 @@ export function useTodayFeed(): TodaySnapshot {
     calmScore: null,
     calmDelta: null,
     now: [],
+    todoCount: null,
     kids: [],
     weekDays: 0,
     budgetLeftCents: null,
@@ -241,6 +244,7 @@ export function useTodayFeed(): TodaySnapshot {
         calmScore,
         calmDelta,
         now: now.slice(0, 3),
+        todoCount: todos.error ? null : (todos.data ?? []).length,
         kids: kids.slice(0, 2),
         weekDays,
         budgetLeftCents,
