@@ -537,10 +537,10 @@ const ITEMS: Item[] = [
   { q: "C'est une application médicale ?", text: "Non. Nanãh ne remplace ni un médecin ni un professionnel de santé. Elle t'aide à organiser et à retrouver les informations." },
   {
     q: "Et le droit de rétractation ?",
-    text: "Éclosia est accessible immédiatement après le paiement. En validant ta commande, tu renonces expressément à ton droit de rétractation : aucun remboursement commercial n'est prévu. Les garanties légales restent dues.",
+    text: "Nanãh est accessible immédiatement après le paiement. En validant ta commande, tu renonces expressément à ton droit de rétractation : aucun remboursement commercial n'est prévu. Les garanties légales restent dues.",
     a: (
       <>
-        Éclosia est accessible immédiatement après le paiement. En validant ta
+        Nanãh est accessible immédiatement après le paiement. En validant ta
         commande, tu renonces expressément à ton droit de rétractation : aucun
         remboursement commercial n'est prévu. Les garanties légales restent dues —{" "}
         <Link to="/cgv" className="underline">voir les conditions de vente</Link>.
