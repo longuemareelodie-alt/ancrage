@@ -12,8 +12,8 @@ import { FOUNDING_TIERS, getFoundingTier } from "@/lib/foundingFamilies";
 import { formatEurAmount } from "@/lib/premiumOffer";
 import { track, useSectionView } from "@/lib/landingAnalytics";
 import lapin from "@/assets/nanah/lapin-vente.webp.asset.json";
-import famille from "@/assets/famille/IMG_2117.jpg.asset.json";
-import fondatriceVideo from "@/assets/video/eclosia-fondatrice-son5.mp4.asset.json";
+import fondatriceVideo from "@/assets/video/nanah-fondatrice.mp4.asset.json";
+import fondatricePoster from "@/assets/video/nanah-fondatrice-poster.jpg.asset.json";
 import { priceLabel, useFoundingOffer } from "../v4/kit";
 import { Phone, ScreenBusiness, ScreenChild, ScreenDump, ScreenToday, ScreenTodayKO } from "./Phone";
 
@@ -398,7 +398,7 @@ export const Histoire = () => {
           <div className="overflow-hidden rounded-[1.6rem] bg-night-foreground/10 p-1.5 ring-1 ring-night-foreground/15">
             <video
               src={fondatriceVideo.url}
-              poster={famille.url}
+              poster={fondatricePoster.url}
               controls
               playsInline
               preload="none"
@@ -406,7 +406,7 @@ export const Histoire = () => {
             />
           </div>
           <p className="mt-2 text-center text-[12.5px] text-night-foreground/55">
-            Une minute et demie, avec le son.
+            Une minute, avec le son.
           </p>
         </div>
       </div>
