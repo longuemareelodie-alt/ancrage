@@ -42,10 +42,12 @@
 - [x] Retirer déclenchement de commissions et entrées commerciales ; fonctions de rémunération désactivées localement, historiques préservés.
 - [x] Préparer propriétaire de confirmation, états par opération et clôture vérifiée ; SQL non appliqué.
 - [x] Tests ciblés et livraison locale ; aucun déploiement ni paiement réel.
-- [ ] Paiement : application SQL et déploiement interdits sans autorisation ; concurrence réelle, récupération des arrêts brutaux et réception des emails non validées.
+- [x] Paiement : reprise automatique d’une confirmation interrompue (garde de 5 minutes renouvelée à chaque étape, relance par Mollie), vérifiée en base par simulation annulée et 44 tests.
+- [ ] Paiement : activation et réception des emails après un vrai paiement non vérifiées (nécessitent une transaction de test autorisée).
 - [ ] Retrait complet de l’affiliation Cloud : droits des anciens RPC et éventuelles tâches planifiées à traiter après autorisation de modification Cloud.
 - [x] Parcours d’évolution : trame « Mon chemin vers moi » (8 semaines, intention, résultat) affichée dans Avancer, sans progression enregistrée.
 - [ ] Parcours d’évolution : 48 séquences, exercices et lien avec C.L.A.R.T.É. à rédiger et valider par la propriétaire avant intégration ; progression enregistrée ensuite.
 - [x] Cohérence de marque : « Nanãh » dans les écrans, messages, menus, exports et traductions ; adresses et textes juridiques inchangés, quatre écrans téléphone et 17 tests vérifiés.
 - [x] Partage social : aperçu animé de cinq secondes créé, publié en asset et rattaché aux métadonnées avec image fixe de repli ; affichage Messages/WhatsApp à vérifier après publication.
 - [ ] Adresse web : adresses autour de Nanãh proposées ; choix et achat en attente, digitalmamanlibre.com reste en service.
+- [ ] Page de vente : la refaire au style Nanãh de l’appli (lapin, ivoire, rose, lavande, sauge), contenus à jour, parcours d’achat inchangé.
