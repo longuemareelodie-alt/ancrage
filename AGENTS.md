@@ -26,7 +26,8 @@
 - Payment return screens must distinguish a paid Mollie payment from account access: authorized is not paid, and success content requires a server-read premium profile, to avoid premature confirmations.
 
 - Payment confirmations checkpoint account, premium and emails in the existing quote row; only the execution-owner RPC may advance or close it, with no timed takeover, to prevent stale executions and skipped recovery steps.
-- Keep payment SQL prepared under `.lovable/prepared/nana-achat` until explicit approval; never deploy payment changes or switch the linked test Mollie connection into the existing payment flow without authorization.
+- Payment claim/advance SQL is applied (user-approved); draft any further payment SQL under `.lovable/prepared/nana-achat` and apply it before the functions that call it ship, and never switch the linked test Mollie connection into the existing payment flow without authorization — a deployed webhook calling a missing RPC blocks every activation.
+- Buy buttons on pages reachable signed-out use `useGuestCheckout` (email dialog before checkout), because the server refuses guest payments without an activation email.
 - Nanãh's mockup styling uses scoped `nanah-*` classes and the presentation-only `NanahWelcome` in existing screens; preserve the fixed navigation and account-selected PULSE companion to avoid behavioral changes.
 - Internal PageTransition screens share NanahChrome and scoped theme tokens under the existing bottom-navigation visibility rule, so the reference styling stays consistent without changing public/legal pages or app logic.
 - The eight-week programme outline lives in `src/data/parcoursSemaines.ts` and is display-only in Avancer until its sequences are written and validated, so no placeholder exercise or fake progress ships.

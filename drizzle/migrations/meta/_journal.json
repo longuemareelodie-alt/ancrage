@@ -50,6 +50,13 @@
       "when": 1797174046475,
       "tag": "0006_nana_bilan_journee",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797350017430,
+      "tag": "0007_payment_quotes_and_claims",
+      "breakpoints": true
     }
   ]
 }

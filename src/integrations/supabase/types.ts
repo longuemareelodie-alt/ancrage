@@ -3370,6 +3370,15 @@ export type Database = {
         Args: { _membership_id: string }
         Returns: Json
       }
+      advance_premium_payment: {
+        Args: {
+          _claim_id: string
+          _operation: string
+          _owner: string
+          _user_id?: string
+        }
+        Returns: Json
+      }
       award_badges: { Args: { _badge_keys: string[] }; Returns: undefined }
       can_family_access: {
         Args: {
@@ -3386,6 +3395,17 @@ export type Database = {
       }
       claim_founding_slot: {
         Args: { _paid_cents: number; _payment_id: string; _user_id: string }
+        Returns: Json
+      }
+      claim_premium_payment: {
+        Args: {
+          _currency: string
+          _legacy_expected_cents: number
+          _legacy_raw?: Json
+          _paid_cents: number
+          _payment_id: string
+          _user_id: string
+        }
         Returns: Json
       }
       cleanup_pending_account_emails: {
