@@ -150,6 +150,39 @@
 }
 
 @layer utilities {
+  /* Nanãh reference: warm paper, lavender/sage accents, quiet raised cards. */
+  .nanah-space {
+    background-image:
+      radial-gradient(ellipse at 95% 8%, hsl(var(--secondary) / 0.6), transparent 36%),
+      radial-gradient(ellipse at 0% 45%, hsl(var(--sage) / 0.13), transparent 40%);
+  }
+  .nanah-welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 96px;
+    margin-bottom: 20px;
+    padding: 8px 16px;
+    border-radius: 26px;
+    border: 1px solid hsl(var(--border) / 0.45);
+    background: linear-gradient(115deg, hsl(var(--card) / 0.95), hsl(var(--secondary) / 0.45));
+  }
+  .nanah-heading {
+    padding: 0 4px;
+  }
+  .nanah-card {
+    background: linear-gradient(120deg, hsl(var(--card)), hsl(var(--card) / 0.8));
+    box-shadow: 0 5px 14px -7px hsl(var(--primary-dark) / 0.18);
+  }
+  .nanah-card:nth-of-type(3n + 2) .nanah-card-icon {
+    background: hsl(var(--note-bleu));
+  }
+  .nanah-card:nth-of-type(3n) .nanah-card-icon {
+    background: hsl(var(--note-vert));
+  }
+  .nanah-today section {
+    box-shadow: 0 5px 14px -7px hsl(var(--primary-dark) / 0.16);
+  }
   /* Page de vente : titres larges en capitales (ambiance éditoriale forte). */
   .font-wide {
     font-family: "Archivo", "Inter", system-ui, sans-serif;

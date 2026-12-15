@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { motion } from "framer-motion";
+import NanahWelcome from "./NanahWelcome";
 
 type Props = {
   title: string;
@@ -16,16 +17,17 @@ type Props = {
  * Guarantees identical rhythm, spacing and typography across the app.
  */
 const HubShell = ({ title, subtitle, children, action }: Props) => (
-  <div className="min-h-screen bg-background">
+  <div className="nanah-space min-h-screen bg-background">
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      className="mx-auto w-full max-w-lg px-6 pb-10 pt-10"
+      className="mx-auto w-full max-w-lg px-5 pb-10 pt-5"
     >
-      <header className="mb-7 flex items-start justify-between gap-4">
+      <NanahWelcome />
+      <header className="nanah-heading mb-6 flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-serif text-3xl text-foreground">{title}</h1>
+          <h1 className="text-2xl font-semibold text-foreground">{title}</h1>
           {subtitle && (
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{subtitle}</p>
           )}

@@ -25,6 +25,7 @@ import { useProgressStats } from "@/hooks/useProgressStats";
 import { toast } from "@/hooks/use-toast";
 import { getCachedAddressLabel, hasCompletedOnboarding, markOnboardingDone } from "@/lib/onboarding";
 import { DayNightButton } from "@/components/DayNightToggle";
+import NanahWelcome from "@/components/hub/NanahWelcome";
 
 /**
  * « Aujourd'hui » — le cockpit d'Éclosia.
@@ -154,12 +155,13 @@ const Aujourdhui = () => {
   });
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="mx-auto w-full max-w-lg px-6 pt-10 pb-10">
+    <div className="nanah-space nanah-today min-h-screen bg-background">
+      <div className="mx-auto w-full max-w-lg px-5 pt-5 pb-10">
+        <NanahWelcome />
         {/* 1 — Salutation + phrase du jour */}
-        <motion.header {...fade(0)} className="mb-6 flex items-start justify-between gap-4">
+        <motion.header {...fade(0)} className="nanah-heading mb-6 flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="font-serif text-3xl text-foreground">
+            <h1 className="text-2xl font-semibold text-foreground">
               {greeting()}
               {addressLabel ? ` ${addressLabel}` : ""} 🌸
             </h1>

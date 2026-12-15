@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Plus, X, Sparkles, Leaf } from "lucide-react";
 import SectionBlock from "@/components/SectionBlock";
-import logo from "@/assets/logo-ancrage.png";
+import NanahWelcome from "@/components/hub/NanahWelcome";
 
 const Avancer = () => {
   const [step, setStep] = useState<"input" | "plan">("input");
@@ -31,13 +31,14 @@ const Avancer = () => {
   const adaptedTasks = softMode ? tasks.slice(0, 2) : tasks.slice(0, 3);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="nanah-space min-h-screen bg-background">
+      <div className="mx-auto max-w-lg px-5 pt-5"><NanahWelcome /></div>
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3">
         <Link to="/dashboard" className="rounded-full p-2 hover:bg-secondary">
           <ArrowLeft className="h-5 w-5" />
         </Link>
-        <img src={logo} alt="Eclosia" className="h-8 w-auto" />
+        <span className="text-base font-semibold text-foreground">Avancer</span>
         <div className="w-9" />
       </div>
 
