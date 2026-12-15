@@ -1,15 +1,15 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Check, Lock } from "lucide-react";
-import { useMolliePayment } from "@/hooks/useMolliePayment";
+import { useGuestCheckout } from "@/hooks/useGuestCheckout";
 import Breadcrumb from "@/components/Breadcrumb";
 import { PREMIUM_PRICE_SHORT } from "@/lib/premiumOffer";
 
 const Comparison = () => {
-  const { startPayment, loading: paymentLoading } = useMolliePayment();
+  const { startCheckout, loading: paymentLoading, guestDialog } = useGuestCheckout();
 
   const handlePayment = () => {
-    startPayment();
+    startCheckout();
   };
 
   const features = [
@@ -84,6 +84,7 @@ const Comparison = () => {
         </div>
       </motion.div>
       </div>
+      {guestDialog}
     </div>
   );
 };

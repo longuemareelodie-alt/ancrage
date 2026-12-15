@@ -15,7 +15,7 @@ import {
   Home as HomeIcon,
   Download,
 } from "lucide-react";
-import { useMolliePayment } from "@/hooks/useMolliePayment";
+import { useGuestCheckout } from "@/hooks/useGuestCheckout";
 import { PREMIUM_PRICE_LONG } from "@/lib/premiumOffer";
 import { exportQuizResultPdf } from "@/lib/exportQuizResultPdf";
 import { trackQuizEvent } from "@/lib/quizTracking";
@@ -116,7 +116,7 @@ const HandUnderline = () => (
 
 const QuizResultat = () => {
   const [params] = useSearchParams();
-  const { startPayment, loading } = useMolliePayment();
+  const { startCheckout, loading, guestDialog } = useGuestCheckout();
 
   const score = Number(params.get("score") ?? 0);
   const max = Number(params.get("max") ?? 100);
@@ -260,7 +260,7 @@ const QuizResultat = () => {
                   firstName: firstName || undefined,
                   metadata: { location: "quiz_result_primary_cta" },
                 });
-                startPayment();
+                startCheckout();
               }}
               disabled={loading}
               className="mt-8 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-4 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/25 transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60"
@@ -314,6 +314,7 @@ const QuizResultat = () => {
         </motion.div>
       </div>
       <Footer />
+      {guestDialog}
     </div>
   );
 };

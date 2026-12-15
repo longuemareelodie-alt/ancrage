@@ -17,7 +17,7 @@ import MobileStickyCTA from "@/components/landing/v3/MobileStickyCTA";
 import { Final, PillCTA, Prix } from "@/components/landing/v5/Sections";
 import { Phone, ScreenDump, ScreenToday } from "@/components/landing/v5/Phone";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { useMolliePayment } from "@/hooks/useMolliePayment";
+import { useGuestCheckout } from "@/hooks/useGuestCheckout";
 import { track } from "@/lib/landingAnalytics";
 import { usePageMeta } from "@/lib/usePageMeta";
 
@@ -110,9 +110,7 @@ const H2 = ({ children }: { children: React.ReactNode }) => (
 );
 
 const AppliOrganisationFamiliale = () => {
-  const { startPayment, loading } = useMolliePayment();
-  const onCTA = (promoCode?: unknown) =>
-    startPayment({ promoCode: typeof promoCode === "string" ? promoCode : null });
+  const { startCheckout: onCTA, loading, guestDialog } = useGuestCheckout();
 
   usePageMeta({ title: TITLE, description: DESCRIPTION, path: PATH, jsonLd: JSON_LD });
 
@@ -251,6 +249,7 @@ const AppliOrganisationFamiliale = () => {
         <Footer />
       </div>
       <MobileStickyCTA onCTA={onCTA} loading={loading} />
+      {guestDialog}
     </div>
   );
 };

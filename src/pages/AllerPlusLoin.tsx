@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { useMolliePayment } from "@/hooks/useMolliePayment";
+import { useGuestCheckout } from "@/hooks/useGuestCheckout";
 import { PREMIUM_PRICE_SHORT } from "@/lib/premiumOffer";
 import {
   ArrowRight,
@@ -32,10 +32,10 @@ const fadeUp = {
 };
 
 const AllerPlusLoin = () => {
-  const { startPayment, loading: paymentLoading } = useMolliePayment();
+  const { startCheckout, loading: paymentLoading, guestDialog } = useGuestCheckout();
 
   const handlePayment = () => {
-    startPayment();
+    startCheckout();
   };
 
   return (
@@ -264,6 +264,7 @@ const AllerPlusLoin = () => {
           </p>
         </motion.div>
       </section>
+      {guestDialog}
     </div>
   );
 };

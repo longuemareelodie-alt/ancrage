@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, Sparkles, RotateCcw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { useMolliePayment } from "@/hooks/useMolliePayment";
+import { useGuestCheckout } from "@/hooks/useGuestCheckout";
 import { PREMIUM_PRICE_LONG } from "@/lib/premiumOffer";
 
 type Option = { label: string; score: number };
@@ -83,7 +83,7 @@ const getVerdict = (score: number) => {
 };
 
 const OuJenSuisQuiz = () => {
-  const { startPayment, loading } = useMolliePayment();
+  const { startCheckout, loading, guestDialog } = useGuestCheckout();
   const navigate = useNavigate();
   const [step, setStep] = useState(-1);
   const [firstName, setFirstName] = useState("");
@@ -234,7 +234,7 @@ const OuJenSuisQuiz = () => {
 
             <button
               type="button"
-              onClick={() => startPayment()}
+              onClick={() => startCheckout()}
               disabled={loading}
               className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-4 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/25 transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60"
             >
@@ -256,6 +256,7 @@ const OuJenSuisQuiz = () => {
           </motion.div>
         )}
       </div>
+      {guestDialog}
     </div>
   );
 };
