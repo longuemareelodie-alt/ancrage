@@ -166,8 +166,8 @@ const RechercheGlobale = () => {
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Rechercher dans Éclosia"
-            aria-label="Rechercher dans Éclosia"
+            placeholder="Rechercher dans Nanãh"
+            aria-label="Rechercher dans Nanãh"
             className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
           />
         </div>

@@ -5,7 +5,7 @@
 - [x] 3. Aujourd'hui allégé (émotion + priorités regroupées, raccourcis en double retirés, équipe réduite)
 - [x] 4. Moi en 3 catégories (Mon équilibre, Mon évolution, Mes souvenirs et mon histoire)
 - [x] 5. Famille : cartes compactes + entrée Santé de la famille ; Santé rattachée à Famille
-- [x] 6. Menu « Explorer Éclosia » avec recherche et catégories
+- [x] 6. Menu « Explorer Nanãh » avec recherche et catégories
 - [x] 7. Bouton jour/nuit sans chevauchement (en-tête Aujourd'hui + Menu)
 - [x] 8. Vérification téléphone de tous les écrans
 - [x] Nana lot 01 : modèle additif appliqué ; clôture du contrôle d’historique des migrations.
@@ -46,4 +46,6 @@
 - [ ] Retrait complet de l’affiliation Cloud : droits des anciens RPC et éventuelles tâches planifiées à traiter après autorisation de modification Cloud.
 - [x] Parcours d’évolution : trame « Mon chemin vers moi » (8 semaines, intention, résultat) affichée dans Avancer, sans progression enregistrée.
 - [ ] Parcours d’évolution : 48 séquences, exercices et lien avec C.L.A.R.T.É. à rédiger et valider par la propriétaire avant intégration ; progression enregistrée ensuite.
-- [ ] Adresse web : proposer des adresses disponibles autour de Nanãh avant tout achat ; digitalmamanlibre.com reste en service tant qu’aucune n’est choisie.
+- [x] Cohérence de marque : « Nanãh » dans les écrans, messages, menus, exports et traductions ; adresses et textes juridiques inchangés, quatre écrans téléphone et 17 tests vérifiés.
+- [x] Partage social : aperçu animé de cinq secondes créé, publié en asset et rattaché aux métadonnées avec image fixe de repli ; affichage Messages/WhatsApp à vérifier après publication.
+- [ ] Adresse web : adresses autour de Nanãh proposées ; choix et achat en attente, digitalmamanlibre.com reste en service.

@@ -41,7 +41,7 @@ const TarifFondateurSection = ({
         <span className="italic text-primary-dark">Familles Fondatrices.</span>
       </SectionTitle>
       <p className="mt-6 text-[15px] leading-relaxed text-muted-foreground">
-        Les premières familles qui rejoignent Éclosia participent à son
+        Les premières familles qui rejoignent Nanãh participent à son
         lancement. Pour les remercier de leur confiance, un tarif fondateur
         évolutif leur est proposé.
       </p>

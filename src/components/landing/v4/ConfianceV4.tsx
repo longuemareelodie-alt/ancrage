@@ -26,7 +26,7 @@ const ConfianceV4 = () => (
         ))}
       </ul>
       <p className="mt-3 text-[12.5px] leading-relaxed text-muted-foreground">
-        Éclosia est un outil d'organisation et de soutien. Il ne remplace pas un
+        Nanãh est un outil d'organisation et de soutien. Il ne remplace pas un
         médecin, un professionnel de santé ou un suivi médical. Aucun système
         n'est infaillible :{" "}
         <Link to="/confidentialite" className="underline hover:text-foreground">

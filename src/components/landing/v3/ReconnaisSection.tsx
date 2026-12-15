@@ -20,7 +20,7 @@ const ReconnaisSection = () => (
       <SectionTitle>
         Si tu as l'impression de tout porter,
         <br />
-        <span className="italic text-primary-dark">Éclosia a été pensée pour toi.</span>
+        <span className="italic text-primary-dark">Nanãh a été pensée pour toi.</span>
       </SectionTitle>
     </motion.div>
 
@@ -46,7 +46,7 @@ const ReconnaisSection = () => (
         retenir trop de choses, trop souvent.
       </p>
       <p className="mt-5 text-[15px] leading-relaxed text-muted-foreground">
-        Éclosia te permet de déposer une partie de cette charge dans un espace
+        Nanãh te permet de déposer une partie de cette charge dans un espace
         pensé pour ton quotidien.
       </p>
     </motion.div>

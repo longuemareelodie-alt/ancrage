@@ -4,7 +4,7 @@ const STEPS = [
   "Tu crées ton compte.",
   "Tu ajoutes ta famille.",
   "Tu réponds à quelques questions.",
-  "Éclosia te propose ta première action.",
+  "Nanãh te propose ta première action.",
 ];
 
 const DemarrageV4 = () => (

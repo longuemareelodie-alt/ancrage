@@ -11,7 +11,7 @@ const POINTS = [
   {
     emoji: "🔒",
     titre: "Connexions sécurisées",
-    desc: "Les échanges entre ton téléphone et Éclosia passent par une connexion chiffrée (HTTPS).",
+    desc: "Les échanges entre ton téléphone et Nanãh passent par une connexion chiffrée (HTTPS).",
   },
   {
     emoji: "🗂️",
@@ -31,7 +31,7 @@ const POINTS = [
   {
     emoji: "💳",
     titre: "Paiement traité par Mollie",
-    desc: "Éclosia ne stocke aucune donnée bancaire : le paiement est traité par notre prestataire Mollie.",
+    desc: "Nanãh ne stocke aucune donnée bancaire : le paiement est traité par notre prestataire Mollie.",
   },
 ];
 
@@ -40,12 +40,12 @@ const ConfianceSection = () => (
     <motion.div {...fadeUp} className="mx-auto max-w-2xl text-center">
       <Eyebrow>Confiance et données</Eyebrow>
       <SectionTitle>
-        Ce que tu confies à Éclosia
+        Ce que tu confies à Nanãh
         <br />
         <span className="italic text-primary-dark">reste à toi.</span>
       </SectionTitle>
       <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
-        Éclosia peut contenir des informations sensibles sur ta famille. Voici,
+        Nanãh peut contenir des informations sensibles sur ta famille. Voici,
         concrètement, ce qui est mis en place.
       </p>
     </motion.div>

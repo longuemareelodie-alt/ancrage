@@ -19,7 +19,7 @@ const FondatriceV3 = ({
         <SectionTitle>
           Pourquoi j'ai créé
           <br />
-          <span className="italic text-primary-dark">Éclosia.</span>
+          <span className="italic text-primary-dark">Nanãh.</span>
         </SectionTitle>
         <div className="mt-6 space-y-4 text-[15px] leading-relaxed text-foreground/85">
           <p>
@@ -51,7 +51,7 @@ const FondatriceV3 = ({
           disabled={loading}
           className="mt-7 inline-flex min-h-[52px] items-center justify-center rounded-full bg-night px-7 text-[15px] font-medium text-night-foreground transition-all duration-300 hover:-translate-y-[1px] disabled:opacity-60"
         >
-          Découvrir Éclosia
+          Découvrir Nanãh
         </button>
       </motion.div>
 

@@ -35,7 +35,7 @@ const PourQuiSection = () => (
     <motion.div {...fadeUp} className="mx-auto max-w-2xl text-center">
       <Eyebrow>Pour qui ?</Eyebrow>
       <SectionTitle>
-        Éclosia est faite
+        Nanãh est faite
         <br />
         <span className="italic text-primary-dark">pour toutes les familles.</span>
       </SectionTitle>

@@ -13,7 +13,7 @@ const DEMO_POSTER_URL = dashboardShot.url;
 
 
 const STEPS = [
-  "Ouverture d'Éclosia",
+  "Ouverture d'Nanãh",
   "⚡ Le bloc PULSE",
   "Comment va ta tête aujourd'hui ?",
   "Ta prochaine action",
@@ -31,14 +31,14 @@ const TOUR = [
     step: "1",
     space: "⚡ PULSE",
     title: "Tu dis comment va ta tête",
-    text: "GO, Moyen, Saturé ou KO : un seul geste. Éclosia adapte la journée à ta réserve du jour, sans jamais te noter.",
+    text: "GO, Moyen, Saturé ou KO : un seul geste. Nanãh adapte la journée à ta réserve du jour, sans jamais te noter.",
     example: "« Tête saturée aujourd'hui — on garde une seule chose, courte. »",
   },
   {
     step: "2",
     space: "🎯 Ta prochaine action",
     title: "Une seule chose à la fois",
-    text: "Tes tâches, rendez-vous et papiers sont déjà là. Éclosia en sort une, à ta mesure, avec le compagnon qui la porte. Terminée, la suivante arrive seule.",
+    text: "Tes tâches, rendez-vous et papiers sont déjà là. Nanãh en sort une, à ta mesure, avec le compagnon qui la porte. Terminée, la suivante arrive seule.",
     example: "« Renard · administratif — Envoyer le dossier MDPH, ~10 minutes. »",
   },
   {
@@ -80,12 +80,12 @@ const DemoSection = () => (
     <motion.div {...fadeUp} className="mx-auto max-w-2xl text-center">
       <Eyebrow>La démonstration</Eyebrow>
       <SectionTitle>
-        Voir Éclosia
+        Voir Nanãh
         <br />
         <span className="italic text-primary-dark">avant de lire la page.</span>
       </SectionTitle>
       <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
-        Quarante secondes, avec le son : tu dis comment va ta tête, Éclosia sort
+        Quarante secondes, avec le son : tu dis comment va ta tête, Nanãh sort
         une seule action.
       </p>
     </motion.div>

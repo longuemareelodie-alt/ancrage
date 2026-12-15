@@ -9,7 +9,7 @@ const CompagnonsV4 = () => (
         <Eyebrow>Les six compagnons</Eyebrow>
         <H2>Six compagnons. Un seul espace.</H2>
         <p className="mt-2 text-[14px] leading-relaxed text-foreground/75">
-          Choisis qui t'accompagne dans chaque domaine, ou laisse Éclosia
+          Choisis qui t'accompagne dans chaque domaine, ou laisse Nanãh
           décider.
         </p>
       </div>

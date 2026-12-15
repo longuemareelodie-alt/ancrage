@@ -12,7 +12,7 @@ const Autonomie = () => (
     <HubCard
       to="/autonomie/assistant"
       icon={Sparkles}
-      title="Assistant Éclosia"
+      title="Assistant Nanãh"
       desc="Décris une situation, les supports se créent pour toi."
     />
     <HubCard

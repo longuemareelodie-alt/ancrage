@@ -168,7 +168,7 @@ const Assistant = () => {
 
   return (
     <HubShell
-      title={crisisMode ? "Besoin d'aide maintenant" : "Assistant Éclosia"}
+      title={crisisMode ? "Besoin d'aide maintenant" : "Assistant Nanãh"}
       subtitle={
         crisisMode
           ? "Choisis ce qui se passe. Trois gestes d'abord, les supports ensuite."

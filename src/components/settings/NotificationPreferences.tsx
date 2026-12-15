@@ -278,7 +278,7 @@ const NotificationPreferences = () => {
         </div>
         {prefs.max_per_day === 0 && (
           <p className="mt-2 text-xs text-muted-foreground">
-            Éclosia restera silencieuse. Tout reste accessible quand tu ouvres l'app.
+            Nanãh restera silencieuse. Tout reste accessible quand tu ouvres l'app.
           </p>
         )}
       </div>

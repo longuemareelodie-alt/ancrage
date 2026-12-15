@@ -42,7 +42,7 @@ const SplashScreen = () => {
   return (
     <motion.div
       role="status"
-      aria-label="Bienvenue sur Éclosia"
+      aria-label="Bienvenue sur Nanãh"
       initial={{ opacity: 1 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -68,7 +68,7 @@ const SplashScreen = () => {
         className="mt-8 font-sans text-3xl font-semibold tracking-tight text-foreground"
         style={{ fontFamily: '-apple-system, "SF Pro Display", Inter, system-ui, sans-serif' }}
       >
-        Éclosia
+        Nanãh
       </motion.p>
       <motion.p
         initial={{ opacity: 0 }}

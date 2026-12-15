@@ -20,7 +20,7 @@ const DemoV3 = ({ onCTA, loading }: { onCTA: () => void; loading: boolean }) => 
     <motion.div {...fadeUp} className="mx-auto max-w-2xl text-center">
       <Eyebrow>La démonstration</Eyebrow>
       <SectionTitle>
-        Regarde Éclosia
+        Regarde Nanãh
         <br />
         <span className="italic text-primary-dark">en action.</span>
       </SectionTitle>
@@ -76,7 +76,7 @@ const DemoV3 = ({ onCTA, loading }: { onCTA: () => void; loading: boolean }) => 
         disabled={loading}
         className="mt-6 inline-flex min-h-[52px] items-center justify-center rounded-full bg-night px-7 text-[15px] font-medium text-night-foreground transition-all duration-300 hover:-translate-y-[1px] disabled:opacity-60"
       >
-        Je veux découvrir Éclosia
+        Je veux découvrir Nanãh
       </button>
     </motion.div>
   </Section>

@@ -25,7 +25,7 @@ const FinalCTA = ({
           <span className="italic">partager un peu de cette charge ?</span>
         </h2>
         <p className="mx-auto mt-7 max-w-xl text-[15px] leading-relaxed text-night-foreground/75 md:text-base">
-          Éclosia a été créée pour accompagner les familles au quotidien. Pas
+          Nanãh a été créée pour accompagner les familles au quotidien. Pas
           pour leur ajouter une application de plus.
         </p>
 

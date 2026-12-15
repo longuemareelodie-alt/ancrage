@@ -93,7 +93,7 @@ const FonctionnalitesSection = () => (
       {...fadeUp}
       className="mx-auto mt-8 max-w-xl text-center text-[13px] leading-relaxed text-muted-foreground"
     >
-      Éclosia n'est pas un dispositif médical et ne remplace pas un médecin, un
+      Nanãh n'est pas un dispositif médical et ne remplace pas un médecin, un
       professionnel de santé, un accompagnement psychologique ou juridique.
     </motion.p>
   </Section>

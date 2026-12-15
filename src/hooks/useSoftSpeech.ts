@@ -37,7 +37,7 @@ export const useSoftSpeech = () => {
       setStatus("loading");
       try {
         const { data: { session } } = await supabase.auth.getSession();
-        if (!session) throw new Error("Connecte-toi pour entendre Éclosia.");
+        if (!session) throw new Error("Connecte-toi pour entendre Nanãh.");
 
         const res = await fetch(
           `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/speak-soft`,

@@ -69,7 +69,7 @@ const MENUS: { match: string[]; title: string; actions: Action[] }[] = [
     match: ["/autonomie"],
     title: "Créer un support",
     actions: [
-      { to: "/autonomie/assistant", label: "Créer avec l'Assistant Éclosia", icon: Sparkles },
+      { to: "/autonomie/assistant", label: "Créer avec l'Assistant Nanãh", icon: Sparkles },
       { to: "/autonomie/studio", label: "Nouvelle routine", icon: Repeat },
       { to: "/autonomie/studio", label: "Nouvelle histoire sociale", icon: BookHeart },
       { to: "/autonomie/studio", label: "Nouvelle check-list", icon: ListChecks },

@@ -6,7 +6,7 @@ export type ToolEntry = { label: string; desc: string; to: string; keywords: str
 
 export const TOOLS: ToolEntry[] = [
   { label: "Aujourd'hui", desc: "Ton état du jour et ta prochaine action", to: "/aujourdhui", keywords: "accueil pulse go moyen sature ko prochaine action priorites" },
-  { label: "Vider ma tête", desc: "Tout déposer, Éclosia trie", to: "/pulse/vider-ma-tete", keywords: "charge mentale liste tri dicter" },
+  { label: "Vider ma tête", desc: "Tout déposer, Nanãh trie", to: "/pulse/vider-ma-tete", keywords: "charge mentale liste tri dicter" },
   { label: "Mon rythme", desc: "Tes états des derniers jours", to: "/pulse/mon-rythme", keywords: "energie historique etat" },
   { label: "Ma famille", desc: "Les profils de ton foyer", to: "/famille", keywords: "enfants membres profils foyer" },
   { label: "Santé de la famille", desc: "Rendez-vous, traitements, urgences", to: "/sante", keywords: "medical medecin sante" },
@@ -34,7 +34,7 @@ export const TOOLS: ToolEntry[] = [
   { label: "Liés autrement", desc: "Les familles qui avancent autrement", to: "/lies-autrement", keywords: "communaute familles" },
   { label: "Échanges", desc: "Parler avec d'autres parents", to: "/lies-autrement/communaute", keywords: "communaute parents forum echanges" },
   { label: "Mon profil", desc: "Tes informations", to: "/profil", keywords: "compte profil" },
-  { label: "Personnalisation", desc: "Ce qu'Éclosia te propose", to: "/mon-eclosia", keywords: "personnaliser espaces besoins" },
+  { label: "Personnalisation", desc: "Ce qu'Nanãh te propose", to: "/mon-eclosia", keywords: "personnaliser espaces besoins" },
   { label: "Réglages", desc: "Notifications, mode jour et nuit", to: "/parametres", keywords: "parametres reglages notifications theme nuit jour" },
   { label: "Support", desc: "Une question ? On te répond", to: "/parametres#support", keywords: "aide contact support question" },
 ];

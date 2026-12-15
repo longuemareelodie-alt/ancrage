@@ -7,31 +7,31 @@ const EXEMPLES = [
     situation:
       "« Le matin, l'habillage se termine toujours en crise. »",
     reponse:
-      "Éclosia propose une routine du matin en 5 étapes visuelles, adaptée à son âge.",
+      "Nanãh propose une routine du matin en 5 étapes visuelles, adaptée à son âge.",
   },
   {
     situation: "« On doit aller chez le dentiste vendredi. »",
     reponse:
-      "Éclosia prépare une histoire sociale pour lui raconter la visite avant d'y aller.",
+      "Nanãh prépare une histoire sociale pour lui raconter la visite avant d'y aller.",
   },
   {
     situation: "« Il n'arrive pas à attendre son tour. »",
     reponse:
-      "Éclosia crée des cartes visuelles et une petite règle simple à afficher.",
+      "Nanãh crée des cartes visuelles et une petite règle simple à afficher.",
   },
 ];
 
 const AssistantSection = () => (
   <Section id="assistant" className="bg-card">
     <motion.div {...fadeUp} className="mx-auto max-w-2xl text-center">
-      <Eyebrow>Assistant Éclosia</Eyebrow>
+      <Eyebrow>Assistant Nanãh</Eyebrow>
       <SectionTitle>
         Décris simplement
         <br />
         <span className="italic text-primary-dark">la situation.</span>
       </SectionTitle>
       <p className="mt-6 text-[15px] leading-relaxed text-muted-foreground">
-        Explique ce que tu vis, avec tes mots. Éclosia t'aide à créer le
+        Explique ce que tu vis, avec tes mots. Nanãh t'aide à créer le
         support le plus adapté à ton enfant. Pas de formulaire, pas de jargon.
       </p>
     </motion.div>

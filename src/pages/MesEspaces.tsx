@@ -40,7 +40,7 @@ const MesEspaces = () => {
         );
       })}
       <Link to="/mon-eclosia" className="block pt-4 text-center text-sm text-muted-foreground underline-offset-4 hover:underline">
-        Personnaliser mon Éclosia
+        Personnaliser mon Nanãh
       </Link>
     </HubShell>
   );

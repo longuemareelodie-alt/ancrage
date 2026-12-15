@@ -102,7 +102,7 @@ const HelpNowBlock = ({ next }: { next: { title: string; to: string } | null }) 
         <div>
           <p className="text-sm font-semibold text-foreground">Besoin d'aide maintenant ?</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Dis-moi ce qui se passe. Éclosia t'aide à trouver quoi faire maintenant.
+            Dis-moi ce qui se passe. Nanãh t'aide à trouver quoi faire maintenant.
           </p>
         </div>
         {(open || result) && (

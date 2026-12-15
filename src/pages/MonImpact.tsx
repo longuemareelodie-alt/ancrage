@@ -43,7 +43,7 @@ const TIER_META: Record<Tier, { emoji: string; label: string; subtitle: string; 
   fondatrice: {
     emoji: "💛",
     label: "Cercle Fondatrice",
-    subtitle: "Tu fais grandir Eclosia avec nous.",
+    subtitle: "Tu fais grandir Nanãh avec nous.",
     gradient: "from-amber-200/70 via-secondary/40 to-sage/30",
   },
 };
@@ -100,9 +100,9 @@ export default function MonImpact() {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: "Eclosia",
+          title: "Nanãh",
           text:
-            "Je t'ouvre la porte d'Eclosia, l'app qui m'accompagne chaque jour. Tu veux découvrir ?",
+            "Je t'ouvre la porte d'Nanãh, l'app qui m'accompagne chaque jour. Tu veux découvrir ?",
           url: referralUrl,
         });
       } catch {
@@ -142,7 +142,7 @@ export default function MonImpact() {
               Rejoins le cercle des Ambassadrices
             </h1>
             <p className="text-foreground/80 max-w-md mx-auto mb-8">
-              Quand tu partages Eclosia avec une autre maman, tu lui ouvres une porte. Tu reçois
+              Quand tu partages Nanãh avec une autre maman, tu lui ouvres une porte. Tu reçois
               aussi une part en reconnaissance de ce que tu transmets.
             </p>
             <Button onClick={goToContract} size="lg" className="rounded-full">
@@ -298,7 +298,7 @@ export default function MonImpact() {
             </Button>
           </div>
           <p className="text-xs text-muted-foreground">
-            Quand une maman rejoint Eclosia via ton lien dans les 90 jours, ta contribution est
+            Quand une maman rejoint Nanãh via ton lien dans les 90 jours, ta contribution est
             comptabilisée automatiquement.
           </p>
         </section>

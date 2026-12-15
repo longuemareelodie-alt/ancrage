@@ -52,7 +52,7 @@ const Invitation = () => {
         className="w-full max-w-md rounded-[2rem] border border-border/60 bg-card p-8 text-center shadow-sm"
       >
         <p className="text-xs uppercase tracking-[0.28em] text-muted-foreground">
-          Éclosia
+          Nanãh
         </p>
 
         {invalid ? (
@@ -90,7 +90,7 @@ const Invitation = () => {
               {preview.inviter_first_name
                 ? `${preview.inviter_first_name} t'invite`
                 : "Tu es invité·e"}{" "}
-              à rejoindre Éclosia
+              à rejoindre Nanãh
             </h1>
             {preview.role && <p className="mt-3 text-sm text-muted-foreground">
               En tant que{" "}
@@ -107,7 +107,7 @@ const Invitation = () => {
             )}
 
             <p className="mt-6 text-sm leading-relaxed text-muted-foreground">
-              Éclosia est un espace doux pour alléger le quotidien : organisation,
+              Nanãh est un espace doux pour alléger le quotidien : organisation,
               santé, documents, supports pour les enfants — tout au même endroit.
             </p>
 
@@ -117,7 +117,7 @@ const Invitation = () => {
               className="mt-8 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
             >
               <Sparkles className="h-4 w-4" />
-              Découvrir Éclosia
+              Découvrir Nanãh
             </Link>
             <p className="mt-4 text-[11px] leading-relaxed text-muted-foreground">
               Ce lien est personnel et reste valable 30 jours. Ton invitation
@@ -128,7 +128,7 @@ const Invitation = () => {
               onClick={() => rememberPendingInvitation(token)}
               className="mt-5 inline-block text-xs font-medium text-primary hover:underline"
             >
-              J'ai déjà un compte Éclosia
+              J'ai déjà un compte Nanãh
             </Link>
           </>
         )}
@@ -138,7 +138,7 @@ const Invitation = () => {
             to="/"
             className="mt-8 inline-flex items-center justify-center rounded-full border border-border px-7 py-3 text-sm font-medium text-foreground"
           >
-            Découvrir Éclosia
+            Découvrir Nanãh
           </Link>
         )}
       </motion.div>

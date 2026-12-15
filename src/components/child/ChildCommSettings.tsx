@@ -64,7 +64,7 @@ const ChildCommSettings = ({ child, onSaved }: { child: ChildComm; onSaved: () =
   return (
     <div className="space-y-5 pt-2">
       <p className="text-xs leading-relaxed text-muted-foreground">
-        Ces réglages servent seulement à adapter Éclosia à {child.first_name}. Ce n'est pas une évaluation.
+        Ces réglages servent seulement à adapter Nanãh à {child.first_name}. Ce n'est pas une évaluation.
         {age && ` Âge calculé automatiquement : ${age}.`}
       </p>
 

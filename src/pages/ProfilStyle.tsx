@@ -27,7 +27,7 @@ const OPTIONS: {
   },
   {
     value: "sensory",
-    title: "Eclosia sensoriel",
+    title: "Nanãh sensoriel",
     description:
       "Tes exercices privilégient les sensations : toucher, voir, écouter pour revenir dans ton corps et l'instant présent.",
     Icon: Hand,

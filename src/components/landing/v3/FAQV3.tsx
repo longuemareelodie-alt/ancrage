@@ -13,14 +13,14 @@ type Item = { q: string; a: React.ReactNode; text: string };
 
 const ITEMS: Item[] = [
   {
-    q: "À qui s'adresse Éclosia ?",
+    q: "À qui s'adresse Nanãh ?",
     text: "Aux familles dont le quotidien demande beaucoup d'organisation : rendez-vous, suivis, documents, routines. Elle est utile à tous les parents, et particulièrement quand un enfant a des besoins spécifiques.",
     a: "Aux familles dont le quotidien demande beaucoup d'organisation : rendez-vous, suivis, documents, routines. Elle est utile à tous les parents, et particulièrement quand un enfant a des besoins spécifiques.",
   },
   {
     q: "Est-ce une application médicale ?",
-    text: "Non. Éclosia n'est pas un dispositif médical et ne remplace ni un médecin, ni un professionnel de santé, ni un accompagnement psychologique ou juridique. Elle aide à organiser et à retrouver des informations.",
-    a: "Non. Éclosia n'est pas un dispositif médical et ne remplace ni un médecin, ni un professionnel de santé, ni un accompagnement psychologique ou juridique. Elle aide à organiser et à retrouver des informations.",
+    text: "Non. Nanãh n'est pas un dispositif médical et ne remplace ni un médecin, ni un professionnel de santé, ni un accompagnement psychologique ou juridique. Elle aide à organiser et à retrouver des informations.",
+    a: "Non. Nanãh n'est pas un dispositif médical et ne remplace ni un médecin, ni un professionnel de santé, ni un accompagnement psychologique ou juridique. Elle aide à organiser et à retrouver des informations.",
   },
   {
     q: "Mes données sont-elles protégées ?",
@@ -43,19 +43,19 @@ const ITEMS: Item[] = [
     a: "Rendez-vous, tâches, courses, notes, traitements et informations de santé déclaratives, documents, journal personnel, supports créés pour ton enfant. Tu choisis ce que tu saisis.",
   },
   {
-    q: "Puis-je utiliser Éclosia sur plusieurs appareils ?",
-    text: "Oui. Éclosia fonctionne dans le navigateur, sur téléphone, tablette et ordinateur, et peut être installée comme une application depuis ton téléphone. Tu retrouves tes données en te connectant.",
-    a: "Oui. Éclosia fonctionne dans le navigateur, sur téléphone, tablette et ordinateur, et peut être installée comme une application depuis ton téléphone. Tu retrouves tes données en te connectant.",
+    q: "Puis-je utiliser Nanãh sur plusieurs appareils ?",
+    text: "Oui. Nanãh fonctionne dans le navigateur, sur téléphone, tablette et ordinateur, et peut être installée comme une application depuis ton téléphone. Tu retrouves tes données en te connectant.",
+    a: "Oui. Nanãh fonctionne dans le navigateur, sur téléphone, tablette et ordinateur, et peut être installée comme une application depuis ton téléphone. Tu retrouves tes données en te connectant.",
   },
   {
-    q: "Combien coûte Éclosia ?",
+    q: "Combien coûte Nanãh ?",
     text: "Le prix public est de 97 €, en paiement unique, sans abonnement. Les premières familles bénéficient d'un tarif fondateur évolutif, affiché en direct sur cette page.",
     a: "Le prix public est de 97 €, en paiement unique, sans abonnement. Les premières familles bénéficient d'un tarif fondateur évolutif, affiché en direct sur cette page.",
   },
   {
     q: "Pourquoi le prix évolue-t-il ?",
-    text: "Parce que les premières familles rejoignent Éclosia au début de son histoire et acceptent d'accompagner son lancement. Le tarif monte ensuite par paliers annoncés à l'avance, jusqu'au prix public.",
-    a: "Parce que les premières familles rejoignent Éclosia au début de son histoire et acceptent d'accompagner son lancement. Le tarif monte ensuite par paliers annoncés à l'avance, jusqu'au prix public.",
+    text: "Parce que les premières familles rejoignent Nanãh au début de son histoire et acceptent d'accompagner son lancement. Le tarif monte ensuite par paliers annoncés à l'avance, jusqu'au prix public.",
+    a: "Parce que les premières familles rejoignent Nanãh au début de son histoire et acceptent d'accompagner son lancement. Le tarif monte ensuite par paliers annoncés à l'avance, jusqu'au prix public.",
   },
   {
     q: "Comment fonctionne le tarif fondateur ?",
@@ -105,7 +105,7 @@ const ITEMS: Item[] = [
     a: "Oui. Tu peux inviter un proche et choisir ce que tu partages, pour que plusieurs adultes puissent suivre le quotidien. Ton journal personnel reste privé.",
   },
   {
-    q: "Éclosia fonctionne-t-elle pour une famille sans enfant neuroatypique ?",
+    q: "Nanãh fonctionne-t-elle pour une famille sans enfant neuroatypique ?",
     text: "Oui. L'agenda, les documents, la santé, les courses et l'organisation familiale servent à toutes les familles. Les outils d'accompagnement sont là si tu en as besoin, sans être imposés.",
     a: "Oui. L'agenda, les documents, la santé, les courses et l'organisation familiale servent à toutes les familles. Les outils d'accompagnement sont là si tu en as besoin, sans être imposés.",
   },

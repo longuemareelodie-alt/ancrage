@@ -35,7 +35,7 @@ const HeroV3 = ({ onCTA, loading }: { onCTA: () => void; loading: boolean }) => 
         </h1>
 
         <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-foreground/80 md:mx-0 md:text-base">
-          Éclosia rassemble au même endroit l'organisation familiale, les
+          Nanãh rassemble au même endroit l'organisation familiale, les
           informations importantes et des outils adaptés aux besoins de ton
           enfant.
         </p>
@@ -80,7 +80,7 @@ const HeroV3 = ({ onCTA, loading }: { onCTA: () => void; loading: boolean }) => 
             className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-border/70 bg-card/70 px-6 text-[15px] font-medium text-foreground transition-colors hover:bg-card"
           >
             <Play className="h-4 w-4" aria-hidden="true" />
-            Voir Éclosia en 60 secondes
+            Voir Nanãh en 60 secondes
           </a>
         </div>
 
@@ -110,7 +110,7 @@ const HeroMockup = ({ desktop = false }: { desktop?: boolean }) => (
     <div className="rounded-[2.2rem] border border-border/60 bg-card p-1.5 shadow-[0_40px_100px_-40px_hsl(var(--night)/0.35)]">
       <img
         src={dashboardShot.url}
-        alt="L'écran Aujourd'hui d'Éclosia sur un téléphone"
+        alt="L'écran Aujourd'hui d'Nanãh sur un téléphone"
         width={840}
         height={1400}
         loading={desktop ? "lazy" : "eager"}

@@ -39,7 +39,7 @@ const CasUsageSection = () => (
     <motion.div {...fadeUp} className="mx-auto max-w-2xl text-center">
       <Eyebrow>Cas d'usage</Eyebrow>
       <SectionTitle>
-        Éclosia
+        Nanãh
         <br />
         <span className="italic text-primary-dark">dans la vraie vie.</span>
       </SectionTitle>

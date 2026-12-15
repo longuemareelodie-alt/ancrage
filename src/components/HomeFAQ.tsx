@@ -13,7 +13,7 @@ const ITEM_KEYS = ["who", "medical", "privacy", "refund"] as const;
 const EXTRAS = [
   {
     q: "Un accès à vie ?",
-    a: "Oui. Tu paies une seule fois, Éclosia reste à toi.",
+    a: "Oui. Tu paies une seule fois, Nanãh reste à toi.",
   },
   {
     q: "Le tarif fondateur ?",

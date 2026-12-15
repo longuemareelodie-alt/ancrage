@@ -34,7 +34,7 @@ const StudioHeroSection = ({
             <span className="italic text-primary-dark">en support concret.</span>
           </SectionTitle>
           <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
-            Décris simplement ce qui pose problème. Éclosia t'aide à créer un
+            Décris simplement ce qui pose problème. Nanãh t'aide à créer un
             support que tu peux ensuite ajuster et imprimer.
           </p>
         </motion.div>
@@ -109,7 +109,7 @@ const StudioHeroSection = ({
             disabled={loading}
             className="mt-6 inline-flex min-h-[52px] items-center justify-center rounded-full bg-night px-7 text-[15px] font-medium text-night-foreground transition-all duration-300 hover:-translate-y-[1px] disabled:opacity-60"
           >
-            Découvrir Éclosia
+            Découvrir Nanãh
           </button>
         </motion.div>
       </div>

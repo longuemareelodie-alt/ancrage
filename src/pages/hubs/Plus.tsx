@@ -37,7 +37,7 @@ const Plus = () => {
 
   return (
     <HubShell
-      title="Explorer Éclosia"
+      title="Explorer Nanãh"
       subtitle="Tous tes outils, classés par univers."
       action={<DayNightButton className="mt-1" />}
     >
@@ -49,7 +49,7 @@ const Plus = () => {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Rechercher un outil, un enfant, un document…"
-            aria-label="Rechercher dans Éclosia"
+            aria-label="Rechercher dans Nanãh"
             className="min-w-0 flex-1 bg-transparent py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
           />
         </label>
@@ -75,7 +75,7 @@ const Plus = () => {
 
       <HubSection title="Mon compte" />
       <HubCard to="/profil" icon={Heart} title="Mon profil" />
-      <HubCard to="/mon-eclosia" icon={SlidersHorizontal} title="Personnalisation" desc="Ce qu'Éclosia te propose au quotidien." />
+      <HubCard to="/mon-eclosia" icon={SlidersHorizontal} title="Personnalisation" desc="Ce qu'Nanãh te propose au quotidien." />
       <HubCard to="/mes-espaces" icon={LayoutGrid} title="Tous mes espaces" desc="Tout reste là, même masqué." />
       <HubCard to="/parametres" icon={Settings} title="Réglages" desc="Notifications, mode jour et nuit, confidentialité." />
       <HubCard to="/parametres#support" icon={LifeBuoy} title="Support" desc="Une question ? On te répond." />

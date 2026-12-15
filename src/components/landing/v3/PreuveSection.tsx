@@ -24,7 +24,7 @@ const PreuveSection = () => (
       <SectionTitle>
         Les premières familles
         <br />
-        <span className="italic text-primary-dark">découvrent actuellement Éclosia.</span>
+        <span className="italic text-primary-dark">découvrent actuellement Nanãh.</span>
       </SectionTitle>
 
       {TEMOIGNAGES.length === 0 ? (

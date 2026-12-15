@@ -70,7 +70,7 @@ const MascotPicker = ({
           className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-border/60 px-3 py-2 text-xs text-muted-foreground"
         >
           {!value && <Check className="h-3.5 w-3.5" strokeWidth={2} />}
-          Laisser Éclosia choisir
+          Laisser Nanãh choisir
         </button>
       </PopoverContent>
     </Popover>

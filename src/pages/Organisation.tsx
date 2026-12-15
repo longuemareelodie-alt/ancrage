@@ -342,7 +342,7 @@ function AgendaTab({ userId, onChange }: { userId: string; onChange: () => void 
       </Panel>
 
       {Object.keys(grouped).length === 0 && (
-        <Empty icon={Calendar} title="Ton agenda est tout léger" text="Ajoute un rendez-vous : Éclosia te le rappellera au bon moment." />
+        <Empty icon={Calendar} title="Ton agenda est tout léger" text="Ajoute un rendez-vous : Nanãh te le rappellera au bon moment." />
       )}
       {Object.entries(grouped).map(([d, evs]) => (
         <section key={d}>

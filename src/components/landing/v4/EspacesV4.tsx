@@ -32,7 +32,7 @@ const EspacesV4 = () => (
       ))}
     </ul>
     <p className="mt-3 text-[12px] text-muted-foreground">
-      Éclosia est un outil d'organisation et de soutien : les supports créés ne
+      Nanãh est un outil d'organisation et de soutien : les supports créés ne
       constituent pas une recommandation médicale.
     </p>
   </Band>

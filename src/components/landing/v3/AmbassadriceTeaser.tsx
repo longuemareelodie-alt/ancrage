@@ -11,7 +11,7 @@ const AmbassadriceTeaser = () => (
       className="mx-auto flex max-w-3xl flex-col items-center gap-3 rounded-2xl border border-border/60 bg-card px-5 py-4 text-center md:flex-row md:justify-between md:text-left"
     >
       <p className="text-[15px] leading-relaxed text-foreground/85">
-        Tu utilises Éclosia et tu veux la faire découvrir ?
+        Tu utilises Nanãh et tu veux la faire découvrir ?
       </p>
       <Link
         to="/devenir-ambassadrice"

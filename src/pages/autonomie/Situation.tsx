@@ -308,9 +308,9 @@ const Situation = () => {
                 </p>
               ))}
               <p className="pt-1 text-xs leading-relaxed text-muted-foreground">
-                Services publics en France, extérieurs à Éclosia : <a href="tel:119" className="font-semibold text-foreground">119</a> Allô Enfance en Danger (gratuit, 24h/24) ·{" "}
+                Services publics en France, extérieurs à Nanãh : <a href="tel:119" className="font-semibold text-foreground">119</a> Allô Enfance en Danger (gratuit, 24h/24) ·{" "}
                 <a href="tel:17" className="font-semibold text-foreground">17</a> Police · <a href="tel:15" className="font-semibold text-foreground">15</a> Samu ·{" "}
-                <a href="tel:112" className="font-semibold text-foreground">112</a> Urgences. Éclosia n'est pas un service d'urgence.
+                <a href="tel:112" className="font-semibold text-foreground">112</a> Urgences. Nanãh n'est pas un service d'urgence.
               </p>
             </div>
           )}

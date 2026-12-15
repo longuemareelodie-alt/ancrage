@@ -48,7 +48,7 @@ const FicheUrgencePublique = () => {
       <div className="flex min-h-screen items-center justify-center bg-white p-6 text-center text-black">
         <div className="max-w-sm">
           <Lock className="mx-auto h-10 w-10 text-red-600" />
-          <h1 className="mt-4 text-xl font-bold">🆘 Fiche d'urgence Éclosia</h1>
+          <h1 className="mt-4 text-xl font-bold">🆘 Fiche d'urgence Nanãh</h1>
           <p className="mt-2 text-sm text-gray-600">{msg}</p>
         </div>
       </div>
@@ -68,7 +68,7 @@ export const EmergencySheetView = ({ sheet }: { sheet: EmergencySheet }) => {
         <div className="mx-auto max-w-2xl flex items-center gap-3">
           <HeartPulse className="h-8 w-8 shrink-0" />
           <div>
-            <p className="text-xs uppercase tracking-wide opacity-90">🆘 Fiche d'urgence Éclosia</p>
+            <p className="text-xs uppercase tracking-wide opacity-90">🆘 Fiche d'urgence Nanãh</p>
             {name && <h1 className="text-2xl font-bold">{name}</h1>}
             {age !== null && <p className="text-sm opacity-90">{age} ans · née le {new Date(sheet.birth_date!).toLocaleDateString("fr-FR")}</p>}
           </div>

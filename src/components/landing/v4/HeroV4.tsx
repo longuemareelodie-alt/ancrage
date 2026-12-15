@@ -14,11 +14,11 @@ const HeroV4 = ({ onCTA, loading }: { onCTA: () => void; loading: boolean }) => 
       <div className="mx-auto grid w-full max-w-[1100px] items-center gap-5 md:grid-cols-[1.05fr_0.95fr] md:gap-10">
         <div className="text-center md:text-left">
           <p className="text-[10.5px] font-semibold uppercase tracking-[0.3em] text-primary-dark">
-            Éclosia
+            Nanãh
           </p>
           <h1 className="mt-2 font-serif text-[clamp(1.75rem,5vw,3rem)] leading-[1.08] tracking-[-0.02em] text-night">
             Quand ta tête est pleine,{" "}
-            <span className="italic text-primary-dark">Éclosia fait le tri.</span>
+            <span className="italic text-primary-dark">Nanãh fait le tri.</span>
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-foreground/80 md:mx-0">
             Ta famille, tes rendez-vous, tes documents, ton organisation et ton
@@ -42,7 +42,7 @@ const HeroV4 = ({ onCTA, loading }: { onCTA: () => void; loading: boolean }) => 
               disabled={loading}
               className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full bg-night px-6 text-[15px] font-medium text-night-foreground shadow-[0_10px_34px_-16px_hsl(var(--night)/0.55)] transition-transform hover:-translate-y-[1px] disabled:opacity-60"
             >
-              Je découvre Éclosia
+              Je découvre Nanãh
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
             <Link
@@ -68,7 +68,7 @@ const HeroV4 = ({ onCTA, loading }: { onCTA: () => void; loading: boolean }) => 
             />
           </div>
           <p className="mt-2 text-center text-[12px] text-muted-foreground">
-            Éclosia en vrai : tu dis comment va ta tête, elle sort une seule action.
+            Nanãh en vrai : tu dis comment va ta tête, elle sort une seule action.
           </p>
         </div>
       </div>

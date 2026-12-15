@@ -157,7 +157,7 @@ const StudioHome = () => {
           <Sparkles className="h-[18px] w-[18px] text-primary-dark" strokeWidth={1.75} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold text-foreground">Assistant Éclosia</span>
+          <span className="block text-sm font-semibold text-foreground">Assistant Nanãh</span>
           <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
             Décris la situation, il choisit et crée les supports pour toi.
           </span>

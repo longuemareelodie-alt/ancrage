@@ -11,14 +11,14 @@ const HistoireV4 = () => {
       <div className="grid gap-4 md:grid-cols-[1fr_0.8fr] md:items-center md:gap-8">
         <div>
           <Eyebrow>Mon histoire</Eyebrow>
-          <H2>Pourquoi j'ai créé Éclosia.</H2>
+          <H2>Pourquoi j'ai créé Nanãh.</H2>
           <p className="mt-1.5 text-[14.5px] leading-relaxed text-foreground/80">
             Je ne voulais pas créer une application de plus. Je voulais créer
             l'endroit que j'aurais aimé avoir quand tout devenait trop lourd à
             gérer.
           </p>
           <p className="mt-1 text-[13.5px] text-muted-foreground">
-            Élodie — fondatrice d'Éclosia
+            Élodie — fondatrice d'Nanãh
           </p>
 
           {open && (
@@ -33,7 +33,7 @@ const HistoireV4 = () => {
               <p>
                 Vous ne verrez pas les visages de mes enfants, et c'est voulu :
                 ce sont mes enfants avant d'être une histoire à raconter.
-                Éclosia est née de ce réflexe-là — protéger ce qui compte, et
+                Nanãh est née de ce réflexe-là — protéger ce qui compte, et
                 tout garder au même endroit.
               </p>
             </div>
@@ -59,7 +59,7 @@ const HistoireV4 = () => {
             />
           </div>
           <p className="mt-1.5 text-center text-[12px] text-muted-foreground">
-            Une minute et demie, avec le son : pourquoi Éclosia existe.
+            Une minute et demie, avec le son : pourquoi Nanãh existe.
           </p>
         </div>
       </div>

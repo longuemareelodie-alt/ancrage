@@ -126,7 +126,7 @@ const TopNav = () => {
           className="text-base font-semibold tracking-tight"
           aria-label={t("nav.back_home")}
         >
-          Éclosia
+          Nanãh
         </Link>
 
         <nav aria-label={t("nav.main")}>

@@ -49,7 +49,7 @@ const AllerPlusLoin = () => {
           className="mx-auto max-w-2xl text-center"
         >
           <h1 className="font-serif text-[clamp(1.75rem,5vw,3rem)] leading-[1.15] tracking-tight text-night">
-            La vie t'a transformée. Eclosia t'aide à découvrir qui tu es
+            La vie t'a transformée. Nanãh t'aide à découvrir qui tu es
             devenue.
           </h1>
           <p className="mt-6 text-base leading-relaxed text-muted-foreground md:text-lg">
@@ -154,7 +154,7 @@ const AllerPlusLoin = () => {
             L'IA qui se souvient de ton parcours
           </h2>
           <p className="mt-6 text-base leading-relaxed text-muted-foreground">
-            Eclosia retient ton histoire, tes peurs, tes progrès, tes victoires.
+            Nanãh retient ton histoire, tes peurs, tes progrès, tes victoires.
             Et te montre ce que toi-même tu ne vois plus.
           </p>
           <div className="mt-8 rounded-2xl border border-border bg-card p-6 text-left shadow-soft">
@@ -170,7 +170,7 @@ const AllerPlusLoin = () => {
       <section className="bg-secondary/40 px-6 py-16 md:py-20">
         <motion.div {...fadeUp} className="mx-auto max-w-xl">
           <h2 className="text-center font-serif text-2xl leading-tight text-night md:text-3xl">
-            Tout ce qu'Eclosia fait pour toi
+            Tout ce qu'Nanãh fait pour toi
           </h2>
           <ul className="mt-10 space-y-4">
             {[
@@ -202,7 +202,7 @@ const AllerPlusLoin = () => {
         <motion.div {...fadeUp} className="mx-auto max-w-5xl">
           <div className="text-center">
             <h2 className="font-serif text-2xl leading-tight text-night md:text-3xl">
-              Découvre l'intérieur d'Eclosia <span aria-hidden>🌱</span>
+              Découvre l'intérieur d'Nanãh <span aria-hidden>🌱</span>
             </h2>
             <p className="mt-3 text-base text-muted-foreground md:text-lg">
               Voici concrètement ce qui t'attend à l'intérieur.
@@ -238,7 +238,7 @@ const AllerPlusLoin = () => {
           className="mx-auto max-w-xl rounded-3xl bg-card p-8 text-center shadow-soft-lg ring-2 ring-primary/20 md:p-12"
         >
           <h2 className="font-serif text-2xl leading-tight text-night md:text-3xl">
-            Rejoins Eclosia
+            Rejoins Nanãh
           </h2>
           <p className="mt-2 text-4xl font-bold text-night md:text-5xl">
             {PREMIUM_PRICE_SHORT}

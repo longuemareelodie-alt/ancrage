@@ -55,13 +55,13 @@ const DevenirAmbassadrice = () => {
         <motion.div {...fadeUp} className="mx-auto max-w-3xl text-center">
           <Eyebrow>Ambassadrices</Eyebrow>
           <h1 className="mt-6 font-serif text-[clamp(2rem,5.5vw,4rem)] leading-[1.05] tracking-[-0.02em] text-night">
-            Partager Eclosia peut aussi
+            Partager Nanãh peut aussi
             <br />
             <span className="italic text-primary-dark">te remercier.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-[15px] leading-relaxed text-muted-foreground md:text-base">
-            Si Eclosia t'aide réellement au quotidien, tu peux choisir d'en
-            parler autour de toi. Lorsqu'une autre famille découvre Eclosia
+            Si Nanãh t'aide réellement au quotidien, tu peux choisir d'en
+            parler autour de toi. Lorsqu'une autre famille découvre Nanãh
             grâce à toi, tu reçois une commission. Aucune obligation. Aucun
             objectif. Juste le plaisir de partager un outil auquel tu crois.
           </p>
@@ -92,7 +92,7 @@ const DevenirAmbassadrice = () => {
         <div className="mt-14 grid gap-5 md:grid-cols-3">
           {[
             {
-              title: "Tu utilises Eclosia",
+              title: "Tu utilises Nanãh",
               desc: "Tu souhaites simplement partager un outil qui t'aide.",
             },
             {
@@ -137,7 +137,7 @@ const DevenirAmbassadrice = () => {
           {[
             "Tu rejoins gratuitement le programme.",
             "Tu reçois ton lien personnel.",
-            "Tu partages Eclosia librement.",
+            "Tu partages Nanãh librement.",
             "Tu reçois automatiquement tes commissions selon les conditions du programme lorsqu'une personne achète via ton lien.",
           ].map((step, i) => (
             <motion.li
@@ -174,7 +174,7 @@ const DevenirAmbassadrice = () => {
             { icon: Heart, title: "Tu aides d'autres familles." },
             { icon: Sparkles, title: "Tu es récompensée pour ton partage." },
             { icon: Users, title: "Tu recommandes un outil que tu utilises réellement." },
-            { icon: HeartHandshake, title: "Tu participes au développement d'Eclosia." },
+            { icon: HeartHandshake, title: "Tu participes au développement d'Nanãh." },
           ].map(({ icon: Icon, title }, i) => (
             <motion.div
               key={title}
@@ -214,7 +214,7 @@ const DevenirAmbassadrice = () => {
               commercial.
             </p>
             <p className="font-medium text-night">
-              Si Eclosia ne t'aide pas, ne le recommande pas. Si Eclosia
+              Si Nanãh ne t'aide pas, ne le recommande pas. Si Nanãh
               t'aide, parle-en naturellement autour de toi.
             </p>
           </div>
@@ -262,7 +262,7 @@ const DevenirAmbassadrice = () => {
           <h2 className="font-serif text-[clamp(1.75rem,4vw,3rem)] leading-[1.1] tracking-tight">
             Aide d'autres familles
             <br />
-            <span className="italic text-primary/90">à découvrir Eclosia.</span>
+            <span className="italic text-primary/90">à découvrir Nanãh.</span>
           </h2>
           <p className="mx-auto mt-6 max-w-xl text-[15px] leading-relaxed text-night-foreground/75">
             Parce que les meilleures recommandations sont celles qui viennent

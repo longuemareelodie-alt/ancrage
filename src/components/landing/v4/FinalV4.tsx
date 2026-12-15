@@ -12,7 +12,7 @@ const FinalV4 = ({ onCTA, loading }: { onCTA: () => void; loading: boolean }) =>
           Tu n'as pas besoin de tout gérer aujourd'hui.
         </h2>
         <p className="mt-2 text-[14.5px] leading-relaxed text-foreground/75">
-          Éclosia est là pour t'aider à savoir quoi faire maintenant.
+          Nanãh est là pour t'aider à savoir quoi faire maintenant.
         </p>
         <p className="mt-2 text-[15px] font-medium text-night">
           🌸 {price ?? "Tarif fondateur"} · accès à vie
@@ -26,7 +26,7 @@ const FinalV4 = ({ onCTA, loading }: { onCTA: () => void; loading: boolean }) =>
           disabled={loading}
           className="mt-3 inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full bg-night px-7 text-[15px] font-medium text-night-foreground transition-transform hover:-translate-y-[1px] disabled:opacity-60"
         >
-          Je rejoins Éclosia
+          Je rejoins Nanãh
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>

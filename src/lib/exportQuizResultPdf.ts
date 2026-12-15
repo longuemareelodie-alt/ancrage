@@ -121,7 +121,7 @@ export function exportQuizResultPdf(data: QuizResultPdfData) {
   doc.setFont("helvetica", "italic");
   doc.setFontSize(11);
   doc.setTextColor(...MUTED);
-  doc.text("Ta prochaine étape — Eclosia, accès à vie", M, footerY);
+  doc.text("Ta prochaine étape — Nanãh, accès à vie", M, footerY);
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(16);

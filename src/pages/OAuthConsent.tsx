@@ -35,7 +35,7 @@ const oauthApi = () =>
 const humaniseScope = (s: string): string => {
   switch (s) {
     case "openid":
-      return "Vérifier ton identité Eclosia";
+      return "Vérifier ton identité Nanãh";
     case "email":
       return "Connaître ton adresse email";
     case "profile":
@@ -146,10 +146,10 @@ const OAuthConsent = () => {
       >
         <div className="text-center space-y-2">
           <h1 className="text-xl font-semibold text-foreground">
-            Connecter {clientName} à Eclosia
+            Connecter {clientName} à Nanãh
           </h1>
           <p className="text-sm text-muted-foreground">
-            {clientName} pourra utiliser Eclosia en ton nom, avec tes propres
+            {clientName} pourra utiliser Nanãh en ton nom, avec tes propres
             données.
           </p>
         </div>
@@ -178,7 +178,7 @@ const OAuthConsent = () => {
         </div>
 
         <p className="text-[11px] leading-relaxed text-muted-foreground text-center">
-          Eclosia continue d'appliquer ses règles d'accès : {clientName} ne peut
+          Nanãh continue d'appliquer ses règles d'accès : {clientName} ne peut
           voir que tes propres données, jamais celles d'autres utilisatrices.
         </p>
 

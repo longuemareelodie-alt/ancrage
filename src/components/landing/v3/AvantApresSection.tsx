@@ -25,12 +25,12 @@ const AvantApresSection = () => (
     <motion.div {...fadeUp} className="mx-auto max-w-2xl text-center">
       <Eyebrow>Ce que ça change</Eyebrow>
       <SectionTitle>
-        Avant Éclosia,
+        Avant Nanãh,
         <br />
-        <span className="italic text-primary-dark">et avec Éclosia.</span>
+        <span className="italic text-primary-dark">et avec Nanãh.</span>
       </SectionTitle>
       <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
-        Éclosia ne fait pas disparaître la charge mentale. Elle aide à la
+        Nanãh ne fait pas disparaître la charge mentale. Elle aide à la
         réduire, à centraliser et à retrouver plus vite ce qui compte.
       </p>
     </motion.div>
@@ -63,7 +63,7 @@ const AvantApresSection = () => (
         className="rounded-[1.75rem] border border-primary/30 bg-card p-6 shadow-[0_24px_70px_-40px_hsl(var(--night)/0.3)]"
       >
         <h3 className="text-[11px] font-semibold uppercase tracking-wide text-primary-dark">
-          Avec Éclosia
+          Avec Nanãh
         </h3>
         <ul className="mt-4 space-y-2.5">
           {APRES.map((a) => (

@@ -126,7 +126,7 @@ const InviterProche = ({ firstName }: { firstName?: string | null }) => {
           </p>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             Papa, maman, grand-parent, professionnel… Invite quelqu'un à
-            t'accompagner dans Eclosia.
+            t'accompagner dans Nanãh.
           </p>
         </div>
         <button

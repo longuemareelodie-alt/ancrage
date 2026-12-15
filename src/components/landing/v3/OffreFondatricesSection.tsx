@@ -42,7 +42,7 @@ const OffreFondatricesSection = ({
             <span className="italic text-primary-dark">Familles Fondatrices.</span>
           </SectionTitle>
           <p className="mt-5 text-[15px] leading-relaxed text-muted-foreground">
-            Les premières familles qui rejoignent Éclosia participent directement
+            Les premières familles qui rejoignent Nanãh participent directement
             à son lancement. En échange de leur confiance, elles bénéficient d'un
             tarif fondateur évolutif et d'avantages réservés aux premières
             générations.
@@ -87,7 +87,7 @@ const OffreFondatricesSection = ({
               </div>
               <p className="mt-3 text-[12.5px] leading-relaxed text-muted-foreground">
                 Le niveau de badge dépend de la période à laquelle tu rejoins
-                Éclosia. Il est attribué automatiquement après l'achat et reste à
+                Nanãh. Il est attribué automatiquement après l'achat et reste à
                 vie.
               </p>
             </div>

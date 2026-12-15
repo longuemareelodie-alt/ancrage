@@ -166,7 +166,7 @@ const Onboarding = () => {
       setSaving(false);
       if (needsOnly) {
         set({ step: 0 });
-        toast({ description: "Ton Éclosia est à jour. 🌸" });
+        toast({ description: "Ton Nanãh est à jour. 🌸" });
         navigate("/mon-eclosia");
         return;
       }

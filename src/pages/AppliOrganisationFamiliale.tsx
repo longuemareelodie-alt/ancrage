@@ -26,27 +26,27 @@ import { usePageMeta } from "@/lib/usePageMeta";
  * Ne décrit que des fonctions réellement présentes dans Éclosia.
  */
 
-const TITLE = "Appli organisation familiale pour mamans — Éclosia";
+const TITLE = "Appli organisation familiale pour mamans — Nanãh";
 const DESCRIPTION =
-  "Éclosia, l'appli d'organisation familiale : agenda, tâches, courses, budget mois par mois, santé des enfants. Une seule prochaine action à la fois. Paiement unique.";
+  "Nanãh, l'appli d'organisation familiale : agenda, tâches, courses, budget mois par mois, santé des enfants. Une seule prochaine action à la fois. Paiement unique.";
 const PATH = "/appli-organisation-familiale";
 
 const FAQ = [
   {
     q: "Qu'est-ce qu'une appli d'organisation familiale ?",
-    a: "C'est une appli qui rassemble tout ce qui fait tourner la maison : agenda, choses à faire, courses, budget, rendez-vous des enfants. Avec Éclosia, tout est au même endroit et tu n'as qu'une seule chose à regarder : ta prochaine action.",
+    a: "C'est une appli qui rassemble tout ce qui fait tourner la maison : agenda, choses à faire, courses, budget, rendez-vous des enfants. Avec Nanãh, tout est au même endroit et tu n'as qu'une seule chose à regarder : ta prochaine action.",
   },
   {
-    q: "Éclosia est-elle un abonnement ?",
+    q: "Nanãh est-elle un abonnement ?",
     a: "Non. Tu paies une seule fois et l'appli est à toi à vie. Pas de prélèvement chaque mois.",
   },
   {
     q: "Ça marche sur mon téléphone ?",
-    a: "Oui. Éclosia s'ouvre dans ton navigateur et s'installe sur l'écran d'accueil de ton téléphone, comme une appli.",
+    a: "Oui. Nanãh s'ouvre dans ton navigateur et s'installe sur l'écran d'accueil de ton téléphone, comme une appli.",
   },
   {
     q: "Est-ce qu'il y a de l'intelligence artificielle ?",
-    a: "Non. Éclosia trie avec des règles simples et prévisibles. C'est toi qui décides, toujours.",
+    a: "Non. Nanãh trie avec des règles simples et prévisibles. C'est toi qui décides, toujours.",
   },
   {
     q: "Qui peut voir les informations de ma famille ?",
@@ -60,7 +60,7 @@ const JSON_LD = {
     {
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Éclosia", item: "https://digitalmamanlibre.com/" },
+        { "@type": "ListItem", position: 1, name: "Nanãh", item: "https://digitalmamanlibre.com/" },
         {
           "@type": "ListItem",
           position: 2,
@@ -71,7 +71,7 @@ const JSON_LD = {
     },
     {
       "@type": "SoftwareApplication",
-      name: "Éclosia",
+      name: "Nanãh",
       applicationCategory: "LifestyleApplication",
       operatingSystem: "Web, iOS, Android",
       inLanguage: "fr",
@@ -89,11 +89,11 @@ const OUTILS = [
   { icon: HeartPulse, title: "Santé de la famille", text: "Rendez-vous médicaux, traitements, fiche d'urgence par QR code." },
   { icon: Smile, title: "Une fiche par enfant", text: "Ses besoins, ses routines en pictogrammes, ses situations, son évolution." },
   { icon: NotebookPen, title: "Notes", text: "Les codes, les idées, les infos qu'on cherche toujours au mauvais moment." },
-  { icon: ClipboardList, title: "Vider ma tête", text: "Tu écris ou tu dictes tout en vrac. Éclosia range dans le bon espace." },
+  { icon: ClipboardList, title: "Vider ma tête", text: "Tu écris ou tu dictes tout en vrac. Nanãh range dans le bon espace." },
 ];
 
 const DIFF = [
-  { title: "Une seule action à la fois", text: "Pas un tableau de 40 tâches. Tu dis comment va ta tête, Éclosia te montre une seule chose à faire, à ta mesure." },
+  { title: "Une seule action à la fois", text: "Pas un tableau de 40 tâches. Tu dis comment va ta tête, Nanãh te montre une seule chose à faire, à ta mesure." },
   { title: "Paiement unique", text: "Pas d'abonnement qui s'ajoute aux autres. Tu paies une fois, c'est à toi." },
   { title: "Rien n'est décidé à ta place", text: "La prochaine action et le tri suivent des règles simples et claires. Tu gardes la main." },
   { title: "Tes données restent chez toi", text: "Chaque compte est séparé. Ta famille reste ta famille." },
@@ -135,7 +135,7 @@ const AppliOrganisationFamiliale = () => {
               <span className="block text-primary">Une seule chose à faire.</span>
             </h1>
             <p className="mx-auto mt-6 max-w-xl text-[16px] leading-relaxed text-night-foreground/75 md:text-[18px]">
-              Agenda, courses, budget, rendez-vous des enfants : Éclosia range tout au même endroit et te montre{" "}
+              Agenda, courses, budget, rendez-vous des enfants : Nanãh range tout au même endroit et te montre{" "}
               <strong className="font-semibold text-night-foreground">seulement ta prochaine action</strong>.
             </p>
             <div className="mt-8 flex flex-col items-center gap-2.5">
@@ -167,7 +167,7 @@ const AppliOrganisationFamiliale = () => {
         <section className="px-5 pt-20 md:pt-28">
           <div className="mx-auto max-w-[1050px]">
             <div className="text-center">
-              <Kicker>Dans Éclosia</Kicker>
+              <Kicker>Dans Nanãh</Kicker>
               <H2>Toute l'organisation de la famille, au même endroit</H2>
             </div>
             <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -189,7 +189,7 @@ const AppliOrganisationFamiliale = () => {
               <Kicker>La différence</Kicker>
               <H2>Pas une liste de plus. Une seule prochaine action.</H2>
               <p className="mx-auto mt-4 max-w-md text-[16px] leading-relaxed text-night-foreground/75 md:mx-0">
-                La plupart des applis d'organisation te montrent tout, tout le temps. Éclosia te demande comment va ta tête
+                La plupart des applis d'organisation te montrent tout, tout le temps. Nanãh te demande comment va ta tête
                 (GO, Moyen, Saturé, KO) et ne sort qu'une chose, à ta mesure. Le reste attend sans te peser.
               </p>
             </div>
@@ -238,7 +238,7 @@ const AppliOrganisationFamiliale = () => {
             <p className="mt-8 text-center text-[14px] text-night-foreground/60">
               Découvre aussi{" "}
               <Link to="/" className="font-medium text-night-foreground underline underline-offset-4">
-                Éclosia, l'appli pour mamans
+                Nanãh, l'appli pour mamans
               </Link>
               .
             </p>

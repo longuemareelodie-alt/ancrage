@@ -6,7 +6,7 @@ const ITEMS = [
     q: "Une fiche pour chaque enfant",
     a: "Informations, suivis, professionnels, allergies, documents.",
   },
-  { emoji: "📅", q: "Un rendez-vous ?", a: "Éclosia te le rappelle." },
+  { emoji: "📅", q: "Un rendez-vous ?", a: "Nanãh te le rappelle." },
   { emoji: "📄", q: "Un document important ?", a: "Tu le ranges et tu le retrouves." },
   { emoji: "🎙️", q: "Pas envie d'écrire ?", a: "Tu dictes." },
   {

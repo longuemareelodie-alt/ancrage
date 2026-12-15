@@ -154,7 +154,7 @@ export function helpNow(input: string, ctx: HelpContext): HelpResult {
       primary: { kind: "go", label: "Comprendre la situation", to: `/autonomie/situation?${q}` },
       others: person ? [{ kind: "go", label: `Situations de ${person.first_name}`, to: `/famille/${person.id}?onglet=situations` }] : [],
       hiddenSpace: hiddenIf("autonomie"),
-      caution: sit.sensitive ? "Si l'enfant n'est pas en sécurité : 119 (Allô Enfance en Danger) ou 17. Éclosia n'est pas un service d'urgence." : undefined,
+      caution: sit.sensitive ? "Si l'enfant n'est pas en sécurité : 119 (Allô Enfance en Danger) ou 17. Nanãh n'est pas un service d'urgence." : undefined,
     };
   }
 
@@ -202,7 +202,7 @@ export function helpNow(input: string, ctx: HelpContext): HelpResult {
         { kind: "task", label: "En faire une tâche" },
       ],
       hiddenSpace: hiddenIf("sante"),
-      caution: "Éclosia ne remplace pas un avis médical. En cas d'urgence, appelle le 15.",
+      caution: "Nanãh ne remplace pas un avis médical. En cas d'urgence, appelle le 15.",
     };
   }
 

@@ -23,7 +23,7 @@ const PourQuiV3 = () => (
     <motion.div {...fadeUp} className="mx-auto max-w-2xl text-center">
       <Eyebrow>Pour qui ?</Eyebrow>
       <SectionTitle>
-        Éclosia s'adapte
+        Nanãh s'adapte
         <br />
         <span className="italic text-primary-dark">à des familles différentes.</span>
       </SectionTitle>
@@ -54,7 +54,7 @@ const PourQuiV3 = () => (
       {...fadeUp}
       className="mx-auto mt-8 max-w-2xl text-center text-[14px] leading-relaxed text-muted-foreground"
     >
-      Éclosia n'est pas réservée aux familles concernées par l'autisme ou un
+      Nanãh n'est pas réservée aux familles concernées par l'autisme ou un
       trouble du neurodéveloppement. Elle est simplement particulièrement utile
       quand le quotidien implique davantage de suivis, de routines, de documents
       ou d'adaptations.

@@ -71,7 +71,7 @@ export default function Parametres() {
       <section className="mb-6 rounded-2xl border border-border bg-card p-5 shadow-sm">
         <h2 className="font-serif text-lg text-foreground">Ambiance</h2>
         <p className="mb-4 mt-1 text-sm text-muted-foreground">
-          Le mode sombre garde les couleurs douces d'Éclosia, pour les soirées
+          Le mode sombre garde les couleurs douces d'Nanãh, pour les soirées
           où la lumière fatigue.
         </p>
         <ThemeToggle />

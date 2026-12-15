@@ -59,11 +59,11 @@ const PulseSection = () => (
         <SectionTitle>
           Tu dis comment va ta tête.
           <br />
-          <span className="italic text-primary-dark">Éclosia fait le tri.</span>
+          <span className="italic text-primary-dark">Nanãh fait le tri.</span>
         </SectionTitle>
         <p className="mt-6 max-w-lg text-[15px] leading-relaxed text-muted-foreground">
           Chaque matin, une seule question : GO, Moyen, Saturé ou KO. Selon ta réponse,
-          Éclosia te propose <strong className="font-medium text-night">une seule prochaine action</strong> —
+          Nanãh te propose <strong className="font-medium text-night">une seule prochaine action</strong> —
           jamais une liste. Les jours KO, rien n'est attendu de toi.
         </p>
         <ul className="mt-7 space-y-3 text-[15px] leading-relaxed text-night/90">

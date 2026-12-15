@@ -72,7 +72,7 @@ const OffreV4 = ({ onCTA, loading }: { onCTA: (promoCode?: string) => void; load
           disabled={loading}
           className="mt-4 inline-flex min-h-[52px] w-full items-center justify-center rounded-full bg-night px-6 text-[15px] font-medium text-night-foreground transition-transform hover:-translate-y-[1px] disabled:opacity-60"
         >
-          🌸 Je rejoins Éclosia{promoOk ? " — 4,50\u00A0€" : price ? ` — ${price}` : ""}
+          🌸 Je rejoins Nanãh{promoOk ? " — 4,50\u00A0€" : price ? ` — ${price}` : ""}
         </button>
 
         <p className="mt-3 text-[12px] text-muted-foreground">

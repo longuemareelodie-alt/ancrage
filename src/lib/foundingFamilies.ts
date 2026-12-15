@@ -28,7 +28,7 @@ export const FOUNDING_TIERS: FoundingTier[] = [
   { key: "pionniere", emoji: "🌱", label: "Familles Pionnières", badgeLabel: "Famille Pionnière", priceCents: 4900, seats: 10 },
   { key: "premiere", emoji: "✨", label: "Premières Familles", badgeLabel: "Première Génération", priceCents: 6900, seats: 20 },
   { key: "suivante", emoji: "💛", label: "Familles suivantes", badgeLabel: "Première Génération", priceCents: 7900, seats: 20 },
-  { key: "standard", emoji: "🚀", label: "Tarif Éclosia", badgeLabel: null, priceCents: 9700, seats: null },
+  { key: "standard", emoji: "🚀", label: "Tarif Nanãh", badgeLabel: null, priceCents: 9700, seats: null },
 ];
 
 export const getFoundingTier = (key?: string | null): FoundingTier =>

@@ -66,18 +66,18 @@ const getVerdict = (score: number) => {
   if (pct >= 0.75)
     return {
       level: "Tu es en mode survie.",
-      body: "Ton système est en alerte constante. Eclosia a été créé exactement pour ce moment. Pas dans 6 mois — maintenant.",
+      body: "Ton système est en alerte constante. Nanãh a été créé exactement pour ce moment. Pas dans 6 mois — maintenant.",
       badge: "Priorité haute",
     };
   if (pct >= 0.55)
     return {
       level: "Tu portes trop, seule.",
-      body: "Tu tiens, mais à bout de bras. Eclosia va déposer ce que tu portes dans un seul endroit calme. Tu vas respirer.",
+      body: "Tu tiens, mais à bout de bras. Nanãh va déposer ce que tu portes dans un seul endroit calme. Tu vas respirer.",
       badge: "Ancrage recommandé",
     };
   return {
     level: "Tu veux ancrer ce que tu as reconstruit.",
-    body: "Tu vas mieux — et tu veux que ça tienne. Eclosia est fait pour ancrer ton chemin, mois après mois, à vie.",
+    body: "Tu vas mieux — et tu veux que ça tienne. Nanãh est fait pour ancrer ton chemin, mois après mois, à vie.",
     badge: "Étape idéale",
   };
 };
@@ -228,7 +228,7 @@ const OuJenSuisQuiz = () => {
                 ANCRAGE — accès à vie, {PREMIUM_PRICE_LONG}.
               </p>
               <p className="mt-1 text-sm text-foreground/70">
-                Paiement unique. Zéro abonnement. Tout Eclosia, pour la vie.
+                Paiement unique. Zéro abonnement. Tout Nanãh, pour la vie.
               </p>
             </div>
 

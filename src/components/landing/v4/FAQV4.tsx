@@ -12,20 +12,20 @@ type Item = { q: string; text: string; a?: React.ReactNode };
 
 const ITEMS: Item[] = [
   {
-    q: "Éclosia est pour qui ?",
+    q: "Nanãh est pour qui ?",
     text: "Pour les familles dont le quotidien demande beaucoup d'organisation : rendez-vous, suivis, documents, routines. Elle est utile à tous les parents, et particulièrement quand un enfant a des besoins spécifiques.",
   },
   {
     q: "Que se passe-t-il après mon achat ?",
-    text: "Tu reçois un e-mail pour créer ton mot de passe, puis tu accèdes immédiatement à Éclosia. Tu ajoutes ta famille, tu réponds à quelques questions, et Éclosia te propose ta première action.",
+    text: "Tu reçois un e-mail pour créer ton mot de passe, puis tu accèdes immédiatement à Nanãh. Tu ajoutes ta famille, tu réponds à quelques questions, et Nanãh te propose ta première action.",
   },
   {
     q: "Que signifie « accès à vie » ?",
-    text: "Tu paies une seule fois, sans abonnement, et tu gardes l'accès à Éclosia ainsi qu'aux mises à jour incluses tant que le service existe.",
+    text: "Tu paies une seule fois, sans abonnement, et tu gardes l'accès à Nanãh ainsi qu'aux mises à jour incluses tant que le service existe.",
   },
   {
-    q: "Puis-je utiliser Éclosia sur plusieurs appareils ?",
-    text: "Oui. Éclosia fonctionne dans le navigateur sur téléphone, tablette et ordinateur, et peut être installée comme une application. Tu retrouves tes données en te connectant.",
+    q: "Puis-je utiliser Nanãh sur plusieurs appareils ?",
+    text: "Oui. Nanãh fonctionne dans le navigateur sur téléphone, tablette et ordinateur, et peut être installée comme une application. Tu retrouves tes données en te connectant.",
   },
   {
     q: "Mes données sont-elles protégées ?",
@@ -51,7 +51,7 @@ const ITEMS: Item[] = [
   },
   {
     q: "Est-ce une application médicale ?",
-    text: "Non. Éclosia n'est pas un dispositif médical et ne remplace ni un médecin, ni un professionnel de santé, ni un suivi médical. Elle aide à organiser et à retrouver des informations.",
+    text: "Non. Nanãh n'est pas un dispositif médical et ne remplace ni un médecin, ni un professionnel de santé, ni un suivi médical. Elle aide à organiser et à retrouver des informations.",
   },
   {
     q: "Et le droit de rétractation ?",
