@@ -525,7 +525,7 @@ const Profil = () => {
                         <p className="text-sm font-semibold">Accès à vie actif</p>
                       </div>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        Tu as accès à tout le contenu d'Nanãh. Aucun abonnement, rien à renouveler.
+                        Tu as accès à tout le contenu de Nanãh. Aucun abonnement, rien à renouveler.
                       </p>
                     </div>
 

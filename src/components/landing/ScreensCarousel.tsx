@@ -99,7 +99,7 @@ const ScreensCarousel = () => {
         <div
           ref={trackRef}
           role="group"
-          aria-label="Captures d'écran d'Nanãh"
+          aria-label="Captures d'écran de Nanãh"
           className="flex snap-x snap-mandatory gap-6 overflow-x-auto pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {SCREENS.map((s) => (

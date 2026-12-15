@@ -119,7 +119,7 @@ const AppliOrganisationFamiliale = () => {
   }, []);
 
   return (
-    <div className="bg-landing min-h-screen overflow-x-clip text-night-foreground">
+    <div className="nanah-landing bg-landing min-h-screen overflow-x-clip text-night-foreground">
       <Nav onCTA={onCTA} loading={loading} />
       <main className="pb-14 md:pb-0">
         {/* En-tête */}

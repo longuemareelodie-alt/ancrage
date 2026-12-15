@@ -4,6 +4,7 @@
 
 - Child situations live in `child_situations` (one per event) + `child_situation_observations` (append-only, "Refaire" always inserts) — history is never overwritten.
 - Child adaptation (`src/lib/childAdapt.ts`) and situation rules (`src/data/situationTemplates.ts`) are deterministic, no AI; pictograms (`src/data/pictograms.ts`) carry source/licence so only commercially licensed sets get added.
+- Sales pages wrap in `.nanah-landing`, which inverts the `night` tokens for the light Nanãh look and restores them inside `.landing-phone`; buy buttons use `.landing-cta` — one scoped theme instead of restyling every section.
 - The sales page (src/pages/Index.tsx) uses the components in src/components/landing/v5; its phone visuals are coded mock screens of the real UI with sample first names (no real user data, no screenshots to keep up to date).
 - Keep `text-night` dark on opaque `bg-night-foreground` surfaces through the shared light-surface foreground token, because those surfaces stay light in both themes.
 - Keep unapproved Nana SQL under `.lovable/prepared/nana-lot02`; family RPC activation is code-only in `src/lib/familyAuthorization.ts` after SQL/signature validation, so browser storage cannot enable an unapplied contract.

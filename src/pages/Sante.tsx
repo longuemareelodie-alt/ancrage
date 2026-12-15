@@ -45,7 +45,7 @@ const Sante = () => {
         <div className="mt-4 rounded-[20px] border border-primary/20 bg-primary/5 px-5 py-4">
           <p className="text-sm font-semibold text-foreground">Débloque tout ton suivi santé</p>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            L'accès à vie te donne tout : agenda médical, suivi des traitements, fiche d'urgence et tout le contenu d'Nanãh.
+            L'accès à vie te donne tout : agenda médical, suivi des traitements, fiche d'urgence et tout le contenu de Nanãh.
           </p>
           <Link
             to="/paywall"

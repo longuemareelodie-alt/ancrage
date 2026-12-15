@@ -110,7 +110,7 @@ const HeroMockup = ({ desktop = false }: { desktop?: boolean }) => (
     <div className="rounded-[2.2rem] border border-border/60 bg-card p-1.5 shadow-[0_40px_100px_-40px_hsl(var(--night)/0.35)]">
       <img
         src={dashboardShot.url}
-        alt="L'écran Aujourd'hui d'Nanãh sur un téléphone"
+        alt="L'écran Aujourd'hui de Nanãh sur un téléphone"
         width={840}
         height={1400}
         loading={desktop ? "lazy" : "eager"}

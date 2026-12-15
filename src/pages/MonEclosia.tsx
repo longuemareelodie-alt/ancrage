@@ -39,7 +39,7 @@ const MonEclosia = () => {
   return (
     <HubShell
       title="Personnaliser mon Nanãh"
-      subtitle="Choisis les espaces qu'Nanãh te propose au quotidien. Rien ne disparaît : tout reste dans le Menu."
+      subtitle="Choisis les espaces que Nanãh te propose au quotidien. Rien ne disparaît : tout reste dans le Menu."
     >
       <p className="pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
         Mes espaces actifs

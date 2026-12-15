@@ -170,7 +170,7 @@ const AllerPlusLoin = () => {
       <section className="bg-secondary/40 px-6 py-16 md:py-20">
         <motion.div {...fadeUp} className="mx-auto max-w-xl">
           <h2 className="text-center font-serif text-2xl leading-tight text-night md:text-3xl">
-            Tout ce qu'Nanãh fait pour toi
+            Tout ce que Nanãh fait pour toi
           </h2>
           <ul className="mt-10 space-y-4">
             {[
@@ -202,7 +202,7 @@ const AllerPlusLoin = () => {
         <motion.div {...fadeUp} className="mx-auto max-w-5xl">
           <div className="text-center">
             <h2 className="font-serif text-2xl leading-tight text-night md:text-3xl">
-              Découvre l'intérieur d'Nanãh <span aria-hidden>🌱</span>
+              Découvre l'intérieur de Nanãh <span aria-hidden>🌱</span>
             </h2>
             <p className="mt-3 text-base text-muted-foreground md:text-lg">
               Voici concrètement ce qui t'attend à l'intérieur.

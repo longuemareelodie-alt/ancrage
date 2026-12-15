@@ -50,4 +50,4 @@
 - [x] Cohérence de marque : « Nanãh » dans les écrans, messages, menus, exports et traductions ; adresses et textes juridiques inchangés, quatre écrans téléphone et 17 tests vérifiés.
 - [x] Partage social : aperçu animé de cinq secondes créé, publié en asset et rattaché aux métadonnées avec image fixe de repli ; affichage Messages/WhatsApp à vérifier après publication.
 - [ ] Adresse web : adresses autour de Nanãh proposées ; choix et achat en attente, digitalmamanlibre.com reste en service.
-- [ ] Page de vente : la refaire au style Nanãh de l’appli (lapin, ivoire, rose, lavande, sauge), contenus à jour, parcours d’achat inchangé.
+- [x] Page de vente : refaite au style Nanãh (lapin, ivoire, pastels, boutons roses), écran Aujourd’hui à jour, sections « soin de toi » et « après l’achat » ; vérifiée sur téléphone et ordinateur, achat inchangé. Non publiée.

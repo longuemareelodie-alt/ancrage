@@ -96,7 +96,7 @@ const StudioSection = () => (
           >
             <img
               src={src}
-              alt="Support créé dans le Studio d'Autonomie d'Nanãh"
+              alt="Support créé dans le Studio d'Autonomie de Nanãh"
               loading="lazy"
               decoding="async"
               className="w-full rounded-[1.4rem]"

@@ -50,7 +50,7 @@ const FoundingBadge = ({ variant = "card" }: { variant?: "card" | "chip" }) => {
         {tier.emoji} {tier.badgeLabel}
       </p>
       <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-        Tu fais partie des toutes premières familles d'Nanãh. Ce badge te reste à vie.
+        Tu fais partie des toutes premières familles de Nanãh. Ce badge te reste à vie.
       </p>
       <div className="mt-4 grid grid-cols-2 gap-3">
         {joined && (

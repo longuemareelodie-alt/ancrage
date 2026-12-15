@@ -18,7 +18,7 @@ const HistoireV4 = () => {
             gérer.
           </p>
           <p className="mt-1 text-[13.5px] text-muted-foreground">
-            Élodie — fondatrice d'Nanãh
+            Élodie — fondatrice de Nanãh
           </p>
 
           {open && (

@@ -20,8 +20,8 @@ const Nav = ({ onCTA, loading }: { onCTA: () => void; loading: boolean }) => {
       }`}
     >
       <div className="mx-auto flex h-16 max-w-[1180px] items-center justify-between px-5">
-        <Link to="/" className="font-wide text-[14px] font-bold tracking-[0.22em] text-night-foreground">
-          NANÃH
+        <Link to="/" aria-label="Nanãh, accueil" className="landing-mark text-[30px]">
+          Nanãh <span aria-hidden="true" className="text-[20px]">♡</span>
         </Link>
         <div className="flex items-center gap-2 sm:gap-4">
           <Link
@@ -37,7 +37,7 @@ const Nav = ({ onCTA, loading }: { onCTA: () => void; loading: boolean }) => {
               onCTA();
             }}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-full bg-night-foreground px-4 py-2.5 text-[13px] font-semibold text-night transition-transform hover:-translate-y-[1px] disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 landing-cta rounded-full px-4 py-2.5 text-[13px] font-semibold transition-transform hover:-translate-y-[1px] disabled:opacity-60"
           >
             Je commence <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>

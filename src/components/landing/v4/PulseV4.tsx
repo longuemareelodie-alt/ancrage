@@ -11,7 +11,7 @@ const PulseV4 = () => (
   <Band id="pulse" className="bg-card">
     <div className="grid gap-4 md:grid-cols-[0.9fr_1.1fr] md:items-center md:gap-10">
       <div>
-        <Eyebrow>Le cœur d'Nanãh</Eyebrow>
+        <Eyebrow>Le cœur de Nanãh</Eyebrow>
         <H2>
           Tu dis comment tu vas.
           <br />

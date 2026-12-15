@@ -50,7 +50,7 @@ const MobileStickyCTA = ({
             onCTA();
           }}
           disabled={loading}
-          className="min-h-[40px] shrink-0 rounded-full bg-night px-4 text-[13.5px] font-medium text-night-foreground disabled:opacity-60"
+          className="landing-cta min-h-[40px] shrink-0 rounded-full bg-night px-4 text-[13.5px] font-semibold text-night-foreground disabled:opacity-60"
         >
           Rejoindre →
         </button>

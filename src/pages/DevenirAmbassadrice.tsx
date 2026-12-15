@@ -174,7 +174,7 @@ const DevenirAmbassadrice = () => {
             { icon: Heart, title: "Tu aides d'autres familles." },
             { icon: Sparkles, title: "Tu es récompensée pour ton partage." },
             { icon: Users, title: "Tu recommandes un outil que tu utilises réellement." },
-            { icon: HeartHandshake, title: "Tu participes au développement d'Nanãh." },
+            { icon: HeartHandshake, title: "Tu participes au développement de Nanãh." },
           ].map(({ icon: Icon, title }, i) => (
             <motion.div
               key={title}

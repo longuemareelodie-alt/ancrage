@@ -260,6 +260,56 @@
       radial-gradient(50% 40% at 100% 60%, hsl(var(--primary-dark) / 0.12), transparent 70%),
       hsl(var(--night));
   }
+  /* Page de vente au style Nanãh (ivoire, rose, lavande, sauge). Dans ce périmètre les jetons
+     « night » sont inversés (texte foncé sur fond clair) ; les téléphones les rétablissent. */
+  html:not(.dark) .nanah-landing {
+    --night: 24 100% 99%;
+    --night-foreground: 224 47% 22%;
+    --primary: 350 60% 55%;
+    background:
+      radial-gradient(60% 34rem at 10% 0%, hsl(330 55% 92% / .95), transparent 70%),
+      radial-gradient(55% 30rem at 92% 4%, hsl(267 60% 93% / .95), transparent 70%),
+      radial-gradient(50% 40rem at 100% 48%, hsl(143 28% 93% / .85), transparent 70%),
+      radial-gradient(50% 40rem at 0% 72%, hsl(22 80% 94% / .85), transparent 70%),
+      hsl(var(--background));
+  }
+  .dark .nanah-landing {
+    background:
+      radial-gradient(70% 45% at 50% 0%, hsl(var(--primary) / 0.22), transparent 70%),
+      hsl(var(--night));
+  }
+  html:not(.dark) .nanah-landing .landing-phone {
+    --night: 224 47% 22%;
+    --night-foreground: 30 27% 96%;
+    --primary: 350 71% 79%;
+    box-shadow: 0 44px 70px -36px hsl(224 47% 22% / 0.5), 0 0 0 1px hsl(224 47% 22% / 0.08);
+  }
+  html:not(.dark) .nanah-landing .text-night { color: hsl(var(--light-surface-foreground)); }
+  .nanah-landing .font-wide { font-family: "Inter", system-ui, sans-serif; font-stretch: normal; font-variation-settings: normal; }
+  .nanah-landing :is(h1, h2) { text-transform: none; letter-spacing: -0.025em; line-height: 1.08; }
+  .nanah-landing :is(h1, h2) .text-primary { font-family: 'Caveat', cursive; font-weight: 600; font-size: 1.22em; letter-spacing: 0; line-height: 1; }
+  .nanah-landing .landing-cta {
+    background-image: linear-gradient(135deg, hsl(350 58% 48%), hsl(350 62% 60%));
+    color: hsl(0 0% 100%);
+    box-shadow: 0 18px 36px -18px hsl(350 60% 48% / 0.75);
+  }
+  .landing-mark { font-family: 'Caveat', cursive; font-weight: 600; line-height: 1; color: hsl(var(--primary-dark)); }
+  .landing-rabbit { object-fit: contain; mix-blend-mode: multiply; -webkit-mask-image: radial-gradient(closest-side, #000 68%, transparent 100%); mask-image: radial-gradient(closest-side, #000 68%, transparent 100%); }
+  .dark .landing-rabbit { mix-blend-mode: normal; border-radius: 9999px; }
+  .nanah-landing .landing-card {
+    border: 1px solid hsl(var(--night-foreground) / 0.1);
+    border-radius: 1.5rem;
+    background: hsl(var(--card) / 0.08);
+  }
+  html:not(.dark) .nanah-landing .landing-card {
+    border-color: hsl(350 60% 55% / 0.16);
+    background: hsl(var(--card) / 0.88);
+    box-shadow: 0 16px 36px -26px hsl(224 47% 22% / 0.4);
+  }
+  html:not(.dark) .nanah-landing .landing-tone-rose { background: hsl(338 62% 95%); }
+  html:not(.dark) .nanah-landing .landing-tone-lavender { background: hsl(267 60% 95%); }
+  html:not(.dark) .nanah-landing .landing-tone-sage { background: hsl(143 30% 93%); }
+  html:not(.dark) .nanah-landing .landing-tone-peach { background: hsl(24 82% 94%); }
   .shadow-phone {
     box-shadow: 0 40px 80px -30px hsl(var(--night) / 0.9), 0 0 0 1px hsl(var(--night-foreground) / 0.12);
   }

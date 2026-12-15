@@ -11,6 +11,7 @@ import KlarnaPayButton from "@/components/KlarnaPayButton";
 import { FOUNDING_TIERS, getFoundingTier } from "@/lib/foundingFamilies";
 import { formatEurAmount } from "@/lib/premiumOffer";
 import { track, useSectionView } from "@/lib/landingAnalytics";
+import lapin from "@/assets/nanah/lapin-vente.webp.asset.json";
 import famille from "@/assets/famille/IMG_2117.jpg.asset.json";
 import fondatriceVideo from "@/assets/video/eclosia-fondatrice-son5.mp4.asset.json";
 import { priceLabel, useFoundingOffer } from "../v4/kit";
@@ -34,7 +35,7 @@ export const PillCTA = ({
         onCTA();
       }}
       disabled={loading}
-      className="group inline-flex items-center gap-3 rounded-full bg-night-foreground p-1.5 pl-6 text-night shadow-[0_18px_50px_-18px_hsl(var(--primary)/0.6)] transition-transform hover:-translate-y-[1px] disabled:opacity-60"
+      className="landing-cta group inline-flex items-center gap-3 rounded-full p-1.5 pl-6 transition-transform hover:-translate-y-[1px] disabled:opacity-60"
     >
       <span className="inline-flex items-center gap-2 text-[15px] font-semibold">
         {label}
@@ -53,24 +54,45 @@ export const PillCTA = ({
   );
 };
 
+/* ---------- Réassurance (trois faits, toujours vrais) ---------- */
+export const Reassurance = ({ className = "" }: { className?: string }) => (
+  <ul className={`flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[13px] text-night-foreground/75 ${className}`}>
+    {["Paiement unique", "Accès à vie", "Sans abonnement"].map((t) => (
+      <li key={t} className="inline-flex items-center gap-1.5">
+        <Check className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+        {t}
+      </li>
+    ))}
+  </ul>
+);
+
 /* ---------- Hero ---------- */
 export const Hero = (p: CTA) => (
-  <section className="relative px-5 pt-28 md:pt-36">
+  <section className="relative px-5 pt-24 md:pt-28">
     <div className="mx-auto max-w-[1200px] text-center">
-      <h1 className="font-wide text-[clamp(1.9rem,7.6vw,4.1rem)] font-bold uppercase leading-[0.98] tracking-[-0.01em]">
-        <span className="mb-4 block font-sans text-[12px] leading-normal font-semibold tracking-[0.2em] text-night-foreground/70 md:text-[13px]">
+      <img
+        src={lapin.url}
+        alt="Le petit lapin en peluche de Nanãh"
+        width={520}
+        height={520}
+        className="landing-rabbit mx-auto h-28 w-28 md:h-36 md:w-36"
+      />
+      <h1 className="mt-2 font-wide text-[clamp(2.1rem,7.6vw,4.1rem)] font-bold">
+        <span className="mb-4 block font-sans text-[12px] font-semibold uppercase leading-normal tracking-[0.2em] text-night-foreground/70 md:text-[13px]">
           Nanãh, l'appli pour mamans
         </span>
         <span className="block text-night-foreground">Ta tête est pleine.</span>
         <span className="block text-primary">Nanãh fait le tri.</span>
       </h1>
-      <p className="mx-auto mt-6 max-w-xl text-[16px] leading-relaxed text-night-foreground/75 md:text-[18px]">
-        Ta famille, tes enfants, ta santé, ta maison, ton budget, ton business et toi.{" "}
-        <strong className="font-semibold text-night-foreground">Une seule prochaine action</strong>, au bon moment.
+      <p className="mx-auto mt-6 max-w-xl text-[16px] leading-relaxed text-night-foreground/80 md:text-[18px]">
+        Ton copilote du quotidien et de ton évolution personnelle. Ta famille, tes enfants, ta santé,
+        ta maison, ton budget et toi :{" "}
+        <strong className="font-semibold text-night-foreground">une seule prochaine action</strong>, au bon moment.
       </p>
-      <div className="mt-8 flex flex-col items-center gap-2.5">
+      <div className="mt-8 flex flex-col items-center gap-3.5">
         <PillCTA {...p} from="hero" />
-        <p className="text-[13px] text-night-foreground/60">Paiement unique · Accès à vie · Sans abonnement</p>
+        <Reassurance />
+        <p className="text-[13px] text-night-foreground/60">Prête en quelques minutes, sur téléphone, tablette ou ordinateur.</p>
       </div>
     </div>
 
@@ -107,7 +129,7 @@ export const Reconnais = () => (
         {SITUATIONS.map((t) => (
           <li
             key={t}
-            className="flex items-start gap-3 rounded-2xl border border-night-foreground/15 px-4 py-3 text-[15.5px] text-night-foreground/85"
+            className="landing-card flex items-start gap-3 px-4 py-3.5 text-[15.5px] text-night-foreground/85"
           >
             <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
             {t}
@@ -124,16 +146,16 @@ export const Reconnais = () => (
 
 /* ---------- Mécanisme : 4 états ---------- */
 const ETATS = [
-  { e: "🟢", n: "GO", t: "Tu as de l'énergie : ta prochaine action, et deux autres si tu veux." },
-  { e: "🟡", n: "Moyen", t: "Une action de 20 minutes maximum." },
-  { e: "🟠", n: "Saturé", t: "Une action de 10 minutes maximum. Le reste attend." },
-  { e: "🔴", n: "KO", t: "5 minutes maximum, « M'apaiser » et « Vider ma tête »." },
+  { tone: "sage", e: "🟢", n: "GO", t: "Tu as de l'énergie : ta prochaine action, et deux autres si tu veux." },
+  { tone: "peach", e: "🟡", n: "Moyen", t: "Une action de 20 minutes maximum." },
+  { tone: "rose", e: "🟠", n: "Saturé", t: "Une action de 10 minutes maximum. Le reste attend." },
+  { tone: "lavender", e: "🔴", n: "KO", t: "5 minutes maximum, « M'apaiser » et « Vider ma tête »." },
 ];
 
 export const Mecanisme = (p: CTA) => (
   <section id="mecanisme" className="px-5 pt-24 md:pt-32">
     <div className="mx-auto max-w-[900px] text-center">
-      <p className="font-wide text-[12px] font-bold uppercase tracking-[0.2em] text-primary">Le cœur d'Nanãh</p>
+      <p className="font-wide text-[12px] font-bold uppercase tracking-[0.2em] text-primary">Le cœur de Nanãh</p>
       <h2 className="mt-3 font-wide text-[clamp(1.7rem,4.6vw,3rem)] font-bold uppercase leading-[1.02]">
         Même quand tu n'as plus d'énergie, <span className="text-primary">Nanãh sait simplifier.</span>
       </h2>
@@ -142,8 +164,8 @@ export const Mecanisme = (p: CTA) => (
       </p>
       <ul className="mt-8 grid gap-3 text-left sm:grid-cols-2">
         {ETATS.map((x) => (
-          <li key={x.n} className="rounded-2xl border border-night-foreground/15 px-4 py-4">
-            <p className="font-wide text-[15px] font-bold uppercase">{x.e} {x.n}</p>
+          <li key={x.n} className={`landing-card landing-tone-${x.tone} px-4 py-4`}>
+            <p className="text-[16px] font-bold">{x.e} {x.n}</p>
             <p className="mt-1 text-[14.5px] text-night-foreground/75">{x.t}</p>
           </li>
         ))}
@@ -164,7 +186,7 @@ export const RappelOffre = (p: CTA) => (
     </p>
     <div className="mt-6 flex flex-col items-center gap-2.5">
       <PillCTA {...p} from="rappel" />
-      <p className="text-[13px] text-night-foreground/60">Paiement unique · Accès à vie · Sans abonnement</p>
+      <Reassurance />
     </div>
   </section>
 );
@@ -210,7 +232,7 @@ const FEATURES = [
 ];
 
 const Chip = ({ children }: { children: React.ReactNode }) => (
-  <li className="rounded-full border border-night-foreground/20 px-3 py-1 text-[12.5px] text-night-foreground/85">
+  <li className="rounded-full border border-night-foreground/15 bg-card/60 px-3 py-1 text-[12.5px] text-night-foreground/85 dark:bg-transparent">
     {children}
   </li>
 );
@@ -247,7 +269,7 @@ export const Features = () => (
         </article>
       ))}
 
-      <div className="rounded-[2rem] border border-night-foreground/15 px-6 py-8 text-center">
+      <div className="landing-card px-6 py-8 text-center">
         <p className="font-wide text-[12px] font-bold uppercase tracking-[0.2em] text-primary">Et aussi</p>
         <ul className="mt-4 flex flex-wrap justify-center gap-2">
           {[
@@ -268,6 +290,70 @@ export const Features = () => (
   </section>
 );
 
+/* ---------- Pour toi aussi ---------- */
+const POUR_TOI = [
+  {
+    tone: "rose",
+    t: "Un espace rien qu'à toi",
+    d: "Ton journal, tes moments d'apaisement et ton portrait du mois. Un coin à toi, loin des listes.",
+  },
+  {
+    tone: "lavender",
+    t: "Mon chemin vers moi",
+    d: "Huit semaines pour te retrouver, te comprendre et avancer, à ton rythme. La trame est déjà dans l'appli ; les exercices arrivent dans les prochaines mises à jour, incluses dans ton accès.",
+  },
+  {
+    tone: "sage",
+    t: "Zéro pression",
+    d: "Pas de série à tenir, pas de comparaison, pas de culpabilité. Tu fais une pause, tu reprends quand tu veux.",
+  },
+];
+
+export const PourToi = () => (
+  <section id="pour-toi" className="px-5 pt-24 md:pt-32">
+    <div className="mx-auto max-w-[1050px] text-center">
+      <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-primary">Et toi, dans tout ça ?</p>
+      <h2 className="mt-3 font-wide text-[clamp(1.7rem,4.6vw,3rem)] font-bold">
+        Nanãh prend aussi <span className="text-primary">soin de toi.</span>
+      </h2>
+      <ul className="mt-8 grid gap-3 text-left md:grid-cols-3">
+        {POUR_TOI.map((x) => (
+          <li key={x.t} className={`landing-card landing-tone-${x.tone} px-5 py-5`}>
+            <p className="text-[17px] font-bold text-night-foreground">{x.t}</p>
+            <p className="mt-1.5 text-[14.5px] leading-relaxed text-night-foreground/75">{x.d}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+);
+
+/* ---------- Après l'achat : quatre étapes ---------- */
+const ETAPES = [
+  "Tu paies une fois.",
+  "Tu reçois un e-mail pour créer ton mot de passe.",
+  "Tu réponds à quelques questions, une par écran.",
+  "Ta première prochaine action s'affiche.",
+];
+
+export const Etapes = () => (
+  <section id="comment-ca-marche" className="px-5 pt-24 md:pt-32">
+    <div className="mx-auto max-w-[900px] text-center">
+      <h2 className="font-wide text-[clamp(1.7rem,4.6vw,3rem)] font-bold">
+        Dans quelques minutes, <span className="text-primary">tu respires.</span>
+      </h2>
+      <ol className="mt-8 grid gap-3 text-left sm:grid-cols-2">
+        {ETAPES.map((t, i) => (
+          <li key={t} className="landing-card flex items-center gap-3.5 px-4 py-4">
+            <span className="landing-mark text-[34px]" aria-hidden="true">{i + 1}</span>
+            <span className="text-[15.5px] text-night-foreground/85">{t}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+);
+
 /* ---------- Mon histoire ---------- */
 export const Histoire = () => {
   const [open, setOpen] = useState(false);
@@ -283,7 +369,7 @@ export const Histoire = () => {
             Je ne voulais pas créer une application de plus. Je voulais créer
             l'endroit que j'aurais aimé avoir quand tout devenait trop lourd à gérer.
           </p>
-          <p className="mt-2 text-[14px] text-night-foreground/55">Élodie — fondatrice d'Nanãh</p>
+          <p className="mt-2 text-[14px] text-night-foreground/55">Élodie — fondatrice de Nanãh</p>
           {open && (
             <div className="mx-auto mt-4 max-w-md space-y-3 text-[15px] leading-relaxed text-night-foreground/75 md:mx-0">
               <p>
@@ -411,7 +497,7 @@ export const Prix = ({ onCTA, loading }: CTA) => {
               onCTA(promo.trim() || undefined);
             }}
             disabled={loading}
-            className="mt-4 inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-full bg-night px-6 text-[15px] font-semibold text-night-foreground transition-transform hover:-translate-y-[1px] disabled:opacity-60"
+            className="landing-cta mt-4 inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-full bg-night px-6 text-[15px] font-semibold text-night-foreground transition-transform hover:-translate-y-[1px] disabled:opacity-60"
           >
             Je rejoins Nanãh{promoOk ? " — 4,50\u00A0€" : price ? ` — ${price}` : ""}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -433,7 +519,7 @@ const ITEMS: Item[] = [
   { q: "Ça marche sur téléphone et ordinateur ?", text: "Oui. Nanãh s'ouvre dans le navigateur, sur téléphone, tablette ou ordinateur. Tu peux l'ajouter à ton écran d'accueil comme une appli." },
   { q: "Il y a de l'intelligence artificielle ?", text: "La prochaine action, le tri de « Vider ma tête » et les situations suivent des règles simples : rien n'est décidé à ta place. L'IA sert seulement à quelques outils précis : la dictée, la lecture à voix haute, la création de supports dans l'Assistant, et la relecture douce de ton journal et de ton portrait du mois." },
   { q: "C'est compliqué ?", text: "Non. Quelques questions au début, une par écran, et Nanãh ne te montre que les espaces dont tu as besoin." },
-  { q: "Que se passe-t-il après l'achat ?", text: "1. Tu paies une fois. 2. Tu reçois un e-mail pour créer ton mot de passe. 3. Quelques questions, une par écran, pour choisir ce qu'Nanãh te propose. 4. Ta première prochaine action s'affiche. Tout est prêt en quelques minutes, sur téléphone, tablette ou ordinateur." },
+  { q: "Que se passe-t-il après l'achat ?", text: "1. Tu paies une fois. 2. Tu reçois un e-mail pour créer ton mot de passe. 3. Quelques questions, une par écran, pour choisir ce que Nanãh te propose. 4. Ta première prochaine action s'affiche. Tout est prêt en quelques minutes, sur téléphone, tablette ou ordinateur." },
   { q: "« À vie », ça veut dire quoi ?", text: "Tu paies une seule fois. Aucun abonnement, aucun renouvellement automatique. Toutes les fonctionnalités actuelles et les futures mises à jour sont incluses sans supplément, tant que le service existe. Klarna permet de payer en plusieurs fois si c'est disponible pour toi." },
   {
     q: "Mes données sont protégées ?",
@@ -505,11 +591,13 @@ export const Questions = () => (
 /* ---------- Final ---------- */
 export const Final = (p: CTA) => (
   <section id="rejoindre" className="px-5 pb-24 pt-24 text-center md:pb-32 md:pt-36">
-    <h2 className="font-wide text-[clamp(2rem,7vw,4.6rem)] font-bold uppercase leading-[0.98]">
+    <img src={lapin.url} alt="" width={520} height={520} loading="lazy" className="landing-rabbit mx-auto h-28 w-28 md:h-32 md:w-32" />
+    <h2 className="mt-2 font-wide text-[clamp(2rem,7vw,4.2rem)] font-bold">
       Ton Nanãh <span className="block text-primary">t'attend.</span>
     </h2>
     <div className="mt-8 flex flex-col items-center gap-3">
       <PillCTA {...p} from="final" />
+      <Reassurance />
       <p className="text-[14px] text-night-foreground/60">
         Déjà membre ?{" "}
         <Link to="/connexion" className="font-medium text-night-foreground underline underline-offset-4">

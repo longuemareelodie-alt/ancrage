@@ -75,7 +75,7 @@ const Plus = () => {
 
       <HubSection title="Mon compte" />
       <HubCard to="/profil" icon={Heart} title="Mon profil" />
-      <HubCard to="/mon-eclosia" icon={SlidersHorizontal} title="Personnalisation" desc="Ce qu'Nanãh te propose au quotidien." />
+      <HubCard to="/mon-eclosia" icon={SlidersHorizontal} title="Personnalisation" desc="Ce que Nanãh te propose au quotidien." />
       <HubCard to="/mes-espaces" icon={LayoutGrid} title="Tous mes espaces" desc="Tout reste là, même masqué." />
       <HubCard to="/parametres" icon={Settings} title="Réglages" desc="Notifications, mode jour et nuit, confidentialité." />
       <HubCard to="/parametres#support" icon={LifeBuoy} title="Support" desc="Une question ? On te répond." />

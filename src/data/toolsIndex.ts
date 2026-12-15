@@ -34,7 +34,7 @@ export const TOOLS: ToolEntry[] = [
   { label: "Liés autrement", desc: "Les familles qui avancent autrement", to: "/lies-autrement", keywords: "communaute familles" },
   { label: "Échanges", desc: "Parler avec d'autres parents", to: "/lies-autrement/communaute", keywords: "communaute parents forum echanges" },
   { label: "Mon profil", desc: "Tes informations", to: "/profil", keywords: "compte profil" },
-  { label: "Personnalisation", desc: "Ce qu'Nanãh te propose", to: "/mon-eclosia", keywords: "personnaliser espaces besoins" },
+  { label: "Personnalisation", desc: "Ce que Nanãh te propose", to: "/mon-eclosia", keywords: "personnaliser espaces besoins" },
   { label: "Réglages", desc: "Notifications, mode jour et nuit", to: "/parametres", keywords: "parametres reglages notifications theme nuit jour" },
   { label: "Support", desc: "Une question ? On te répond", to: "/parametres#support", keywords: "aide contact support question" },
 ];

@@ -13,7 +13,7 @@ const DEMO_POSTER_URL = dashboardShot.url;
 
 
 const STEPS = [
-  "Ouverture d'Nanãh",
+  "Ouverture de Nanãh",
   "⚡ Le bloc PULSE",
   "Comment va ta tête aujourd'hui ?",
   "Ta prochaine action",

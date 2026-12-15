@@ -102,7 +102,7 @@ export default function MonImpact() {
         await navigator.share({
           title: "Nanãh",
           text:
-            "Je t'ouvre la porte d'Nanãh, l'app qui m'accompagne chaque jour. Tu veux découvrir ?",
+            "Je t'ouvre la porte de Nanãh, l'app qui m'accompagne chaque jour. Tu veux découvrir ?",
           url: referralUrl,
         });
       } catch {

@@ -209,7 +209,7 @@ const QuizResultat = () => {
               ))}
             </ul>
             <p className="mt-6 text-center text-sm italic text-foreground/60">
-              + les 5 autres espaces d'Nanãh inclus dans ton accès à vie.
+              + les 5 autres espaces de Nanãh inclus dans ton accès à vie.
             </p>
           </div>
 
@@ -237,7 +237,7 @@ const QuizResultat = () => {
 
             <ul className="mx-auto mt-7 max-w-md space-y-2.5">
               {[
-                "Les 9 espaces d'Nanãh, débloqués immédiatement",
+                "Les 9 espaces de Nanãh, débloqués immédiatement",
                 "Toutes les mises à jour futures incluses",
                 "14 jours pour changer d'avis",
                 "Paiement sécurisé via Mollie",
