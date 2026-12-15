@@ -46,7 +46,7 @@
 - [ ] Paiement : activation et réception des emails après un vrai paiement non vérifiées (nécessitent une transaction de test autorisée).
 - [ ] Retrait complet de l’affiliation Cloud : droits des anciens RPC et éventuelles tâches planifiées à traiter après autorisation de modification Cloud.
 - [x] Parcours d’évolution : trame « Mon chemin vers moi » (8 semaines, intention, résultat) affichée dans Avancer, sans progression enregistrée.
-- [ ] Parcours d’évolution : 48 séquences, exercices et lien avec C.L.A.R.T.É. à rédiger et valider par la propriétaire avant intégration ; progression enregistrée ensuite.
+- [ ] Parcours d’évolution : document des 56 fiches reçu (titres et exercices) ; intégration en attente du choix de la propriétaire. Restent à fournir : textes des 48 séquences et définition de C.L.A.R.T.É.
 - [x] Cohérence de marque : « Nanãh » dans les écrans, messages, menus, exports et traductions ; adresses et textes juridiques inchangés, quatre écrans téléphone et 17 tests vérifiés.
 - [x] Partage social : aperçu animé de cinq secondes créé, publié en asset et rattaché aux métadonnées avec image fixe de repli ; affichage Messages/WhatsApp à vérifier après publication.
 - [ ] Adresse web : adresses autour de Nanãh proposées ; choix et achat en attente, digitalmamanlibre.com reste en service.
