@@ -32,3 +32,6 @@
 - Nanãh's mockup styling uses scoped `nanah-*` classes and the presentation-only `NanahWelcome` in existing screens; preserve the fixed navigation and account-selected PULSE companion to avoid behavioral changes.
 - Internal PageTransition screens share NanahChrome and scoped theme tokens under the existing bottom-navigation visibility rule, so the reference styling stays consistent without changing public/legal pages or app logic.
 - The eight-week programme lives in `src/data/parcoursSemaines.ts` (outline) and `src/data/parcoursJours.ts` (56 owner-supplied day sheets); per-account answers and status are stored in `parcours_day_entries` / `parcours_week_reviews`, saved through `useAutosavedAnswers` (server-confirmed), and never shared with family; the 48 week sequences stay out until the owner writes them, so no invented content ships.
+
+- Paid activity guides live in `child_activities` (read through `src/lib/activities.ts`, gated by `public.has_paid_access()`), never in bundled source: a route guard only hides content, it does not protect it.
+- Push sends go only to browser push services: `_shared/pushEndpoint.ts` and the `push_subscriptions_endpoint_allowed` constraint share one allowlist, so a saved address can never make the server call another host.

@@ -4,7 +4,6 @@ import LiesShell from "@/components/lies/LiesShell";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  ACTIVITIES,
   AGE_LABELS,
   TROUBLE_LABELS,
   type Activity,
@@ -18,11 +17,10 @@ import {
   toggleFavorite,
 } from "@/lib/activitiesFavorites";
 import { toast } from "@/hooks/use-toast";
-import {
-  useAccessTier,
-  isFreemiumLimited,
-  FREEMIUM_FREE_ACTIVITY_IDS,
-} from "@/lib/freemium";
+import { useAccessTier, isFreemiumLimited } from "@/lib/freemium";
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/contexts/AuthContext";
+import { fetchActivities } from "@/lib/activities";
 import UnlockDialog from "@/components/UnlockDialog";
 
 const AGES: AgeRange[] = ["0-12m", "1-3a", "3-6a", "6-9a", "9-12a", "12a+"];
@@ -146,6 +144,13 @@ const ActivitesPage = () => {
   const [unlockOpen, setUnlockOpen] = useState(false);
   const tier = useAccessTier();
   const limited = isFreemiumLimited(tier);
+  const { user } = useAuth();
+  const { data: activities = [], isLoading, isError, refetch } = useQuery({
+    queryKey: ["child-activities", user?.id ?? null],
+    queryFn: fetchActivities,
+    enabled: !!user,
+    staleTime: 10 * 60 * 1000,
+  });
 
   useEffect(() => subscribeFavorites(setFavorites), []);
 
@@ -160,12 +165,12 @@ const ActivitesPage = () => {
 
   const filtered = useMemo(() => {
     if (view === "favorites") {
-      return ACTIVITIES.filter((a) => favorites.includes(a.id));
+      return activities.filter((a) => favorites.includes(a.id));
     }
-    return ACTIVITIES.filter((a) => a.age === age).filter((a) =>
+    return activities.filter((a) => a.age === age).filter((a) =>
       trouble === "tous" ? true : a.troubles.includes(trouble) || a.troubles.includes("tous"),
     );
-  }, [age, trouble, view, favorites]);
+  }, [activities, age, trouble, view, favorites]);
 
   return (
     <LiesShell
@@ -264,7 +269,18 @@ const ActivitesPage = () => {
       )}
 
       {/* Liste */}
-      {filtered.length === 0 ? (
+      {isLoading ? (
+        <p className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
+          Chargement des activités…
+        </p>
+      ) : isError ? (
+        <div className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
+          <p>Les activités n'ont pas pu être chargées. Vérifie ta connexion, puis réessaie.</p>
+          <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => void refetch()}>
+            Réessayer
+          </Button>
+        </div>
+      ) : filtered.length === 0 ? (
         <p className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
           {view === "favorites" ? (
             <>
@@ -283,7 +299,7 @@ const ActivitesPage = () => {
               a={a}
               fav={favorites.includes(a.id)}
               onToggle={handleToggle}
-              locked={limited && !FREEMIUM_FREE_ACTIVITY_IDS.has(a.id)}
+              locked={limited && !a.isFree}
               onUnlock={() => setUnlockOpen(true)}
             />
           ))}

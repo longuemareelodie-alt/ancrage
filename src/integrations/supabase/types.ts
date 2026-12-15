@@ -586,6 +586,52 @@ export type Database = {
           },
         ]
       }
+      child_activities: {
+        Row: {
+          age: string
+          created_at: string
+          difficulty: string
+          duration: string
+          goal: string
+          id: string
+          is_free: boolean
+          material: string
+          position: number
+          steps: string[]
+          title: string
+          troubles: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          age: string
+          created_at?: string
+          difficulty: string
+          duration: string
+          goal: string
+          id: string
+          is_free?: boolean
+          material: string
+          position: number
+          steps?: string[]
+          title: string
+          troubles?: string[]
+        }
+        Update: {
+          age?: string
+          created_at?: string
+          difficulty?: string
+          duration?: string
+          goal?: string
+          id?: string
+          is_free?: boolean
+          material?: string
+          position?: number
+          steps?: string[]
+          title?: string
+          troubles?: string[]
+        }
+        Relationships: []
+      }
       child_comm_history: {
         Row: {
           created_at: string
@@ -3574,6 +3620,7 @@ export type Database = {
         Args: { _owner_id: string; _viewer_id: string }
         Returns: boolean
       }
+      has_paid_access: { Args: Record<PropertyKey, never>; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

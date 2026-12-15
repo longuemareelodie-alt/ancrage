@@ -10,6 +10,7 @@
  *
  * To roll out paywall enforcement, update this constant. Use ISO 8601 UTC.
  */
+// La même date est utilisée côté base par `public.has_paid_access()` : changer les deux ensemble.
 export const PAYWALL_ENFORCEMENT_CUTOFF_ISO = "2026-04-29T00:00:00Z";
 
 export type ProfileCreatedAtStatus = "valid" | "missing" | "invalid";

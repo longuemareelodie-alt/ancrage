@@ -1,3 +1,4 @@
+import { isAllowedPushEndpoint } from "../_shared/pushEndpoint.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
 const corsHeaders = {
@@ -163,6 +164,9 @@ async function sendWebPush(
   payload: string,
   vapidPrivateKey: string,
 ): Promise<number> {
+  if (!isAllowedPushEndpoint(subscription.endpoint)) {
+    throw new Error("push endpoint not allowed");
+  }
   const url = new URL(subscription.endpoint);
   const enc = new TextEncoder();
   const header = b64url(enc.encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));
@@ -199,6 +203,7 @@ async function sendWebPush(
       Urgency: "normal",
     },
     body,
+    redirect: "manual",
   });
   await response.body?.cancel();
   return response.status;
@@ -624,7 +629,7 @@ Deno.serve(async (req) => {
           failed++;
         }
       } catch (err) {
-        console.error("Push failed for", sub.endpoint, err);
+        console.error("Push failed for subscription of", sub.user_id, err instanceof Error ? err.message : err);
         failed++;
 
       }

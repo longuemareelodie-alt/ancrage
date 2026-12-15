@@ -71,6 +71,13 @@
       "when": 1797351116682,
       "tag": "0009_parcours_personnel_fiches",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797352382931,
+      "tag": "0010_secure_activities_and_push_endpoints",
+      "breakpoints": true
     }
   ]
 }
