@@ -1,8 +1,9 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter:wght@300;400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
 @layer base {
   :root {
@@ -151,22 +152,79 @@
 
 @layer utilities {
   /* Nanãh reference: warm paper, lavender/sage accents, quiet raised cards. */
+  .nanah-app {
+    --background: 25 65% 98%;
+    --foreground: 337 43% 24%;
+    --card: 25 85% 99%;
+    --card-foreground: 337 43% 24%;
+    --muted-foreground: 330 16% 40%;
+    --border: 330 30% 90%;
+    --primary-dark: 337 37% 40%;
+    --nanah-wash: 330 55% 92%;
+    --nanah-leaf: 18 75% 79%;
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+    color: hsl(var(--foreground));
+    background: linear-gradient(180deg, hsl(var(--background)) 50px, hsl(var(--nanah-wash) / .6) 200px, hsl(var(--background)) 440px);
+  }
+  .nanah-app[data-nanah-tone="lavender"] { --nanah-wash: 267 60% 93%; --nanah-leaf: 263 35% 79%; }
+  .nanah-app[data-nanah-tone="sage"] { --nanah-wash: 143 28% 93%; --nanah-leaf: 153 25% 70%; }
+  .nanah-app[data-nanah-tone="peach"] { --nanah-wash: 22 80% 94%; --nanah-leaf: 18 75% 79%; }
+  .dark .nanah-app {
+    --background: 226 34% 11%; --foreground: 30 24% 92%;
+    --card: 226 30% 15%; --card-foreground: 30 24% 92%;
+    --muted-foreground: 30 14% 72%; --border: 226 20% 24%;
+    --primary-dark: 350 55% 72%;
+    background: hsl(var(--background));
+  }
+  .nanah-topbar {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 512px;
+    height: 70px;
+    padding: 0 20px;
+    margin: 0 auto;
+  }
+  .nanah-topbar-control { display: grid; place-items: center; width: 40px; height: 40px; color: hsl(var(--primary-dark)); border-radius: 50%; }
+  .nanah-wordmark { font-family: 'Caveat', cursive; font-size: 36px; font-weight: 600; line-height: 1; color: hsl(var(--primary-dark)); }
+  .nanah-wordmark span { font-family: 'Inter', sans-serif; font-size: 27px; margin-left: 3px; }
+  .nanah-botanicals { position: absolute; inset: 70px 0 auto; height: 410px; max-width: 560px; margin: auto; overflow: hidden; pointer-events: none; z-index: -1; }
+  .nanah-branch { position: absolute; width: 70px; color: hsl(var(--nanah-leaf)); opacity: .28; }
+  .nanah-branch-left { left: -30px; top: 75px; transform: rotate(22deg); }
+  .nanah-branch-right { right: -25px; top: 8px; transform: rotate(-24deg) scaleX(-1); }
+  .nanah-app > .bg-background, .nanah-app .nanah-space, .nanah-app > div.min-h-screen { background: transparent; }
+  .nanah-app h1 { font-size: 1.55rem; font-weight: 650; line-height: 1.25; }
+  .nanah-app .font-serif { font-family: 'Inter', system-ui, sans-serif; }
+  .nanah-app :is(section, a, div).border.bg-card,
+  .nanah-app :is(section, a, div).border[class*="bg-card/"] {
+    border-color: hsl(var(--border) / .75);
+    border-radius: 20px;
+    box-shadow: 0 5px 15px -8px hsl(var(--primary-dark) / .24);
+  }
+  .nanah-bottom-nav > div { background: hsl(var(--card) / .97); border-color: hsl(var(--primary) / .28); }
   .nanah-space {
-    background-image:
-      radial-gradient(ellipse at 95% 8%, hsl(var(--secondary) / 0.6), transparent 36%),
-      radial-gradient(ellipse at 0% 45%, hsl(var(--sage) / 0.13), transparent 40%);
+    background: transparent;
   }
   .nanah-welcome {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 96px;
-    margin-bottom: 20px;
-    padding: 8px 16px;
-    border-radius: 26px;
-    border: 1px solid hsl(var(--border) / 0.45);
-    background: linear-gradient(115deg, hsl(var(--card) / 0.95), hsl(var(--secondary) / 0.45));
+    min-height: 120px;
+    margin: 24px 0;
+    padding: 12px 18px 12px 8px;
+    gap: 12px;
+    flex-direction: row-reverse;
+    border-radius: 22px;
+    border: 1px solid hsl(var(--border) / 0.6);
+    background: linear-gradient(120deg, hsl(var(--card) / 0.9), hsl(var(--nanah-wash, 22 80% 94%) / 0.6));
+    box-shadow: 0 5px 20px -12px hsl(var(--primary-dark) / .3);
   }
+  .nanah-rabbit { width: 116px; height: 116px; flex-shrink: 0; object-fit: contain; mix-blend-mode: multiply; border-radius: 22px; }
+  .dark .nanah-rabbit { mix-blend-mode: normal; }
   .nanah-heading {
     padding: 0 4px;
   }
@@ -174,11 +232,14 @@
     background: linear-gradient(120deg, hsl(var(--card)), hsl(var(--card) / 0.8));
     box-shadow: 0 5px 14px -7px hsl(var(--primary-dark) / 0.18);
   }
+  .nanah-card .nanah-card-icon { background: transparent; color: hsl(var(--primary-dark)); border-radius: 0; }
   .nanah-card:nth-of-type(3n + 2) .nanah-card-icon {
-    background: hsl(var(--note-bleu));
+    background: transparent;
+    color: hsl(268 30% 52%);
   }
   .nanah-card:nth-of-type(3n) .nanah-card-icon {
-    background: hsl(var(--note-vert));
+    background: transparent;
+    color: hsl(150 30% 40%);
   }
   .nanah-today section {
     box-shadow: 0 5px 14px -7px hsl(var(--primary-dark) / 0.16);

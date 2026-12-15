@@ -140,8 +140,8 @@ export default function Famille() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="mx-auto w-full max-w-lg px-6 pb-10 pt-10">
+    <div className="nanah-space min-h-screen bg-background">
+      <div className="mx-auto w-full max-w-lg px-5 pb-10 pt-5">
         <motion.header initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mb-7">
           <h1 className="font-serif text-3xl text-foreground">Ma famille</h1>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">

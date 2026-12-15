@@ -24,7 +24,6 @@ const HubShell = ({ title, subtitle, children, action }: Props) => (
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       className="mx-auto w-full max-w-lg px-5 pb-10 pt-5"
     >
-      <NanahWelcome />
       <header className="nanah-heading mb-6 flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold text-foreground">{title}</h1>
@@ -35,6 +34,7 @@ const HubShell = ({ title, subtitle, children, action }: Props) => (
         {action}
       </header>
       <div className="space-y-3">{children}</div>
+      <NanahWelcome />
     </motion.div>
   </div>
 );

@@ -1,6 +1,9 @@
 import { motion } from "framer-motion";
 import { forwardRef, ReactNode, useMemo } from "react";
 import { shouldDisableDecorativeMotion, prefersReducedMotion } from "@/lib/motionPrefs";
+import { useLocation } from "react-router-dom";
+import { useBottomNavVisible } from "@/lib/bottomNavVisibility";
+import NanahChrome from "@/components/hub/NanahChrome";
 
 // Transitions de route — pensées pour le passage micro-scène → page d'état.
 // L'exit est très court (≈80ms) pour éviter le "temps mort" perçu entre
@@ -32,6 +35,9 @@ const reducedVariants = {
  */
 const PageTransition = forwardRef<HTMLDivElement, { children: ReactNode }>(
   ({ children }, ref) => {
+    const internal = useBottomNavVisible();
+    const { pathname } = useLocation();
+    const tone = pathname.startsWith("/famille") || pathname.startsWith("/sante") ? "sage" : pathname.startsWith("/organisation") || pathname.startsWith("/pulse") ? "lavender" : pathname.startsWith("/avancer") ? "sage" : pathname.startsWith("/moi") ? "peach" : "rose";
     // Évalué une fois au montage : les capacités hardware ne changent pas
     // pendant la durée de vie de la SPA, et la préférence OS est lue une fois.
     const variants = useMemo(
@@ -46,6 +52,8 @@ const PageTransition = forwardRef<HTMLDivElement, { children: ReactNode }>(
     return (
       <motion.div
         ref={ref}
+        className={internal ? "nanah-app" : undefined}
+        data-nanah-tone={internal ? tone : undefined}
         variants={variants}
         initial="initial"
         animate="animate"
@@ -62,6 +70,7 @@ const PageTransition = forwardRef<HTMLDivElement, { children: ReactNode }>(
           }
         }}
       >
+        {internal && <NanahChrome />}
         {children}
       </motion.div>
     );

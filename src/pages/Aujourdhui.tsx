@@ -157,7 +157,6 @@ const Aujourdhui = () => {
   return (
     <div className="nanah-space nanah-today min-h-screen bg-background">
       <div className="mx-auto w-full max-w-lg px-5 pt-5 pb-10">
-        <NanahWelcome />
         {/* 1 — Salutation + phrase du jour */}
         <motion.header {...fade(0)} className="nanah-heading mb-6 flex items-start justify-between gap-4">
           <div className="min-w-0">
@@ -179,6 +178,7 @@ const Aujourdhui = () => {
             </Link>
           </div>
         </motion.header>
+        <NanahWelcome />
 
         {/* Un petit mot inattendu, jamais plus d'une fois par jour */}
         <div className="mb-5">

@@ -16,10 +16,10 @@ type Props = {
 const HubCard = ({ to, icon: Icon, title, desc, meta }: Props) => (
   <Link
     to={to}
-    className="nanah-card group flex items-center gap-3 rounded-[20px] border border-border/70 bg-card px-4 py-4 transition-all hover:border-primary/40 hover:shadow-[0_10px_30px_-18px_hsl(var(--foreground)/0.35)] active:scale-[0.99]"
+    className="nanah-card group flex items-center gap-3 rounded-[20px] border border-border/70 bg-card px-4 py-3 transition-all hover:border-primary/40 hover:shadow-[0_10px_30px_-18px_hsl(var(--foreground)/0.35)] active:scale-[0.99]"
   >
     <span className="nanah-card-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-secondary/60 text-foreground">
-      <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} />
+      <Icon className="h-6 w-6" strokeWidth={1.5} />
     </span>
     <span className="min-w-0 flex-1">
       <span className="block text-sm font-semibold text-foreground">{title}</span>

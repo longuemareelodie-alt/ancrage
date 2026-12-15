@@ -122,7 +122,7 @@ const BottomNav = () => {
       {/* Espace réservé : hauteur barre (56px) + safe-area réelle + marge — rien ne passe dessous */}
       <div aria-hidden className="h-[calc(56px+max(env(safe-area-inset-bottom),0.625rem)+2rem)] w-full shrink-0" />
       <nav
-        className="fixed bottom-0 left-0 right-0 z-40 px-2 pb-[max(env(safe-area-inset-bottom),0.625rem)]"
+        className="nanah-bottom-nav fixed bottom-0 left-0 right-0 z-40 px-2 pb-[max(env(safe-area-inset-bottom),0.625rem)]"
         aria-label="Navigation principale"
       >
         <div className="relative mx-auto flex h-14 max-w-lg items-stretch rounded-[22px] border border-border/60 bg-card/95 shadow-[0_10px_30px_-14px_hsl(var(--foreground)/0.28)] backdrop-blur-xl">

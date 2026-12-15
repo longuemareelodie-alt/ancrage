@@ -28,3 +28,4 @@
 - Payment confirmations checkpoint account, premium and emails in the existing quote row; only the execution-owner RPC may advance or close it, with no timed takeover, to prevent stale executions and skipped recovery steps.
 - Keep payment SQL prepared under `.lovable/prepared/nana-achat` until explicit approval; never deploy payment changes or switch the linked test Mollie connection into the existing payment flow without authorization.
 - Nanãh's mockup styling uses scoped `nanah-*` classes and the presentation-only `NanahWelcome` in existing screens; preserve the fixed navigation and account-selected PULSE companion to avoid behavioral changes.
+- Internal PageTransition screens share NanahChrome and scoped theme tokens under the existing bottom-navigation visibility rule, so the reference styling stays consistent without changing public/legal pages or app logic.

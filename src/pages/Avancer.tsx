@@ -32,7 +32,6 @@ const Avancer = () => {
 
   return (
     <div className="nanah-space min-h-screen bg-background">
-      <div className="mx-auto max-w-lg px-5 pt-5"><NanahWelcome /></div>
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3">
         <Link to="/dashboard" className="rounded-full p-2 hover:bg-secondary">
@@ -195,6 +194,7 @@ const Avancer = () => {
           </motion.div>
         )}
       </AnimatePresence>
+      <div className="mx-auto max-w-lg px-5"><NanahWelcome /></div>
     </div>
   );
 };

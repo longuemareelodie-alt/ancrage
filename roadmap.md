@@ -36,6 +36,7 @@
 - [ ] Audit achat Nana : réception effective des emails et activation réelle non vérifiées (nécessitent une transaction de test autorisée et un déploiement distinct).
 
 ## Nanãh — finalisation prioritaire
+- [x] Fidélité photo : habillage partagé des écrans intérieurs, lapin recréé et cartes ; Moi, Famille, Menu, Avancer, Organisation et Aujourd’hui contrôlés, navigation inchangée. Les autres écrans héritent de l’habillage mais n’ont pas été vérifiés individuellement.
 - [x] Maquette Nanãh : style doux des hubs, Aujourd’hui et Avancer, lapin existant ; navigation conservée, aucune modification de données.
 - [x] Maquette Nanãh : Moi vérifié sur ordinateur et téléphone, Aujourd’hui et Avancer sur téléphone ; cinq entrées et ouverture du + contrôlées, compilation réussie.
 - [x] Retirer déclenchement de commissions et entrées commerciales ; fonctions de rémunération désactivées localement, historiques préservés.
