@@ -46,3 +46,4 @@
 - [ ] Retrait complet de l’affiliation Cloud : droits des anciens RPC et éventuelles tâches planifiées à traiter après autorisation de modification Cloud.
 - [x] Parcours d’évolution : trame « Mon chemin vers moi » (8 semaines, intention, résultat) affichée dans Avancer, sans progression enregistrée.
 - [ ] Parcours d’évolution : 48 séquences, exercices et lien avec C.L.A.R.T.É. à rédiger et valider par la propriétaire avant intégration ; progression enregistrée ensuite.
+- [ ] Adresse web : proposer des adresses disponibles autour de Nanãh avant tout achat ; digitalmamanlibre.com reste en service tant qu’aucune n’est choisie.
