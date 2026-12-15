@@ -30,6 +30,10 @@ type LastState = "checking" | "retrying" | "error" | "not_found" | "confirmed";
 
 const MAX_ATTEMPTS = 30; // ~60s at 2s intervals
 const POLL_INTERVAL_MS = 2000;
+// A paid confirmation that was interrupted resumes on its own within minutes:
+// keep waiting quietly instead of showing an error while Mollie says "paid".
+const SLOW_POLL_INTERVAL_MS = 15000;
+const SLOW_ATTEMPTS = 40; // ~10 min
 
 /** Generate a short, human-readable support ticket ID. */
 const generateTicketId = (): string => {
@@ -256,6 +260,11 @@ const PaymentPending = () => {
       }
 
       if (attempt >= MAX_ATTEMPTS) {
+        if (mollieStatus === "paid" && attempt < MAX_ATTEMPTS + SLOW_ATTEMPTS) {
+          updateLastState("retrying", error?.message ?? null);
+          setTimeout(poll, SLOW_POLL_INTERVAL_MS);
+          return;
+        }
         setStatus("error");
         updateLastState("error", error?.message ?? "max_attempts_reached");
         return;

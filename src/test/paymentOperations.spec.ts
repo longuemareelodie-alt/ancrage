@@ -38,4 +38,22 @@ describe("Nanãh payment recovery — simulated checkpoints", () => {
     expect(source).not.toContain('from("ambassador_referrals")');
     expect(source).not.toContain('rpc("ensure_ambassador_profile"');
   });
+  it("asks Mollie to retry while another execution holds the payment", () => {
+    const source = readFileSync("supabase/functions/mollie-webhook/index.ts", "utf8");
+    const guard = source.indexOf('claimResult?.status === "in_progress"');
+    expect(guard).toBeGreaterThan(0);
+    expect(source.slice(guard, guard + 120)).toContain("retryAck(");
+  });
+  it("lets an expired execution be resumed and fences the old one", () => {
+    const sql = readFileSync(".lovable/prepared/nana-achat/payment_resume.sql", "utf8");
+    expect(sql).toContain("lease_expires_at");
+    expect(sql).toContain("IF v_lease > now() THEN");
+    expect(sql).toContain("'execution_owner', v_owner");
+    expect(sql).toContain("IS DISTINCT FROM _owner::text");
+  });
+  it("retries the founding slot instead of dropping it", () => {
+    const source = readFileSync("supabase/functions/mollie-webhook/index.ts", "utf8");
+    expect(source).toContain("if (foundingErr) throw foundingErr;");
+    expect(source.indexOf('rpc("claim_founding_slot"')).toBeLessThan(source.indexOf('_operation: "complete"'));
+  });
 });

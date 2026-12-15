@@ -884,6 +884,11 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
         return retryAck({ status: "error", error: "payment_claim_failed" });
       }
       const claimResult = asRecord(claim);
+      // Another delivery holds the row: ask Mollie to retry, so that if that
+      // execution died, a later delivery resumes it once its lease expires.
+      if (claimResult?.status === "in_progress") {
+        return retryAck({ status: "in_progress", payment_id: paymentId });
+      }
       if (claimResult?.status !== "claimed") {
         return webhookAck({ ...(claimResult ?? { status: "error", error: "payment_claim_failed" }) });
       }
@@ -891,7 +896,7 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
       premiumOwner = firstString(claimResult.owner);
       premiumSteps = asRecord(claimResult.steps) ?? {};
       if (!premiumClaimId || !premiumOwner) {
-        return webhookAck({ status: "error", error: "payment_claim_missing_id" });
+        return retryAck({ status: "error", error: "payment_claim_missing_id" });
       }
     }
 
@@ -1311,26 +1316,6 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
     }, checkpoint);
 
     // Keep the claimed quote row open until all idempotent side effects finish.
-    // --- Familles Fondatrices : place + tarif obtenu + badge à vie ---
-    // Idempotent : une famille n'occupe qu'une place, même si le webhook rejoue.
-    try {
-      const { error: foundingErr } = await supabase.rpc("claim_founding_slot", {
-        _user_id: updatedProfile.user_id,
-        _payment_id: paymentId,
-        _paid_cents: amountCents,
-      });
-      if (foundingErr) {
-        logError("claim_founding_slot failed (non-fatal)", foundingErr, {
-          user_id: updatedProfile.user_id,
-        });
-      }
-    } catch (e) {
-      logError("claim_founding_slot threw (non-fatal)", e, {
-        user_id: updatedProfile.user_id,
-      });
-    }
-
-
     const { data: profileData } = await supabase.from("profiles")
       .select("first_name").eq("user_id", updatedProfile.user_id).single();
     await runPaymentStep(premiumSteps, "welcome_email", async () => {
@@ -1352,6 +1337,17 @@ export const handleMollieWebhook = async (req: Request): Promise<Response> => {
       });
       if (result.error || !result.sent) throw result.error ?? new Error("admin_email_not_sent");
     }, checkpoint);
+
+    // --- Familles Fondatrices : place + tarif obtenu + badge à vie ---
+    // Idempotent : une famille n'occupe qu'une place, même si le webhook rejoue.
+    // Runs last and blocks closure on failure, so a retry delivers it without
+    // repeating the checkpointed steps above.
+    const { error: foundingErr } = await supabase.rpc("claim_founding_slot", {
+      _user_id: updatedProfile.user_id,
+      _payment_id: paymentId,
+      _paid_cents: amountCents,
+    });
+    if (foundingErr) throw foundingErr;
 
     if (premiumClaimId) {
       const { data: closure, error: closeError } = await supabase.rpc("advance_premium_payment", {

@@ -33,7 +33,7 @@ describe("Mollie webhook — paid-payment idempotency invariants", () => {
     // The lookup must happen before the profile update / email invoke. We
     // assert ordering by source position.
     const lookupIdx = WEBHOOK.indexOf("findExistingPaidActivation(");
-    const profileUpdateIdx = WEBHOOK.indexOf('.update({ is_premium: true');
+    const profileUpdateIdx = WEBHOOK.indexOf('runPaymentStep(premiumSteps, "premium"');
     const welcomeEmailIdx = WEBHOOK.indexOf('"welcome-premium"');
     expect(lookupIdx).toBeGreaterThan(0);
     expect(lookupIdx).toBeLessThan(profileUpdateIdx);

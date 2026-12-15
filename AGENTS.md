@@ -25,7 +25,7 @@
 
 - Payment return screens must distinguish a paid Mollie payment from account access: authorized is not paid, and success content requires a server-read premium profile, to avoid premature confirmations.
 
-- Payment confirmations checkpoint account, premium and emails in the existing quote row; only the execution-owner RPC may advance or close it, with no timed takeover, to prevent stale executions and skipped recovery steps.
+- Payment confirmations checkpoint account, premium and emails in the existing quote row; only the execution-owner RPC may advance or close it, and a new delivery may take over only after the owner's lease (renewed at each checkpoint) has expired, with a fresh owner token — so a crashed execution resumes via Mollie's retries (`in_progress` answers 503) while a stale one is fenced out.
 - Payment claim/advance SQL is applied (user-approved); draft any further payment SQL under `.lovable/prepared/nana-achat` and apply it before the functions that call it ship, and never switch the linked test Mollie connection into the existing payment flow without authorization — a deployed webhook calling a missing RPC blocks every activation.
 - Buy buttons on pages reachable signed-out use `useGuestCheckout` (email dialog before checkout), because the server refuses guest payments without an activation email.
 - Nanãh's mockup styling uses scoped `nanah-*` classes and the presentation-only `NanahWelcome` in existing screens; preserve the fixed navigation and account-selected PULSE companion to avoid behavioral changes.
