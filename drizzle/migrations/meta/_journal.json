@@ -64,6 +64,13 @@
       "when": 1797350327860,
       "tag": "0008_payment_confirmation_auto_resume",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797351116682,
+      "tag": "0009_parcours_personnel_fiches",
+      "breakpoints": true
     }
   ]
 }

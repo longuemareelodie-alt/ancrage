@@ -37,6 +37,7 @@ import Emotions from "./pages/Emotions";
 import EmotionDetail from "./pages/EmotionDetail";
 import Comprendre from "./pages/Comprendre";
 import Avancer from "./pages/Avancer";
+import { ParcoursBilanPage, ParcoursJourPage } from "./pages/ParcoursFiche";
 import AllerPlusLoin from "./pages/AllerPlusLoin";
 import Parcours from "./pages/Parcours";
 
@@ -183,6 +184,8 @@ const AnimatedRoutes = () => {
 
         <Route path="/comprendre" element={<PaidRoute><PageTransition><Comprendre /></PageTransition></PaidRoute>} />
         <Route path="/avancer" element={<PaidRoute><PageTransition><Avancer /></PageTransition></PaidRoute>} />
+        <Route path="/avancer/parcours/jour/:jour" element={<PaidRoute><PageTransition><ParcoursJourPage /></PageTransition></PaidRoute>} />
+        <Route path="/avancer/parcours/semaine/:semaine/bilan" element={<PaidRoute><PageTransition><ParcoursBilanPage /></PageTransition></PaidRoute>} />
         <Route path="/aller-plus-loin" element={<PageTransition><AllerPlusLoin /></PageTransition>} />
 
 

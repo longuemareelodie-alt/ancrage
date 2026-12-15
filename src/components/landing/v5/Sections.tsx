@@ -300,7 +300,7 @@ const POUR_TOI = [
   {
     tone: "lavender",
     t: "Mon chemin vers moi",
-    d: "Huit semaines pour te retrouver, te comprendre et avancer, à ton rythme. La trame est déjà dans l'appli ; les exercices arrivent dans les prochaines mises à jour, incluses dans ton accès.",
+    d: "Huit semaines et 56 petites fiches pour te retrouver, te comprendre et avancer. Tu ouvres celle que tu veux, quand tu veux, et tes réponses restent privées.",
   },
   {
     tone: "sage",

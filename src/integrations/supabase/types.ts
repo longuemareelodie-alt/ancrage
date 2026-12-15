@@ -2307,6 +2307,74 @@ export type Database = {
         }
         Relationships: []
       }
+      parcours_day_entries: {
+        Row: {
+          answers: NonNullable<Json>
+          created_at: string
+          day_number: number
+          id: string
+          last_opened_at: string | null
+          programme_version: number
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answers?: NonNullable<Json>
+          created_at?: string
+          day_number: number
+          id?: string
+          last_opened_at?: string | null
+          programme_version?: number
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          created_at?: string
+          day_number?: number
+          id?: string
+          last_opened_at?: string | null
+          programme_version?: number
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      parcours_week_reviews: {
+        Row: {
+          answers: NonNullable<Json>
+          created_at: string
+          id: string
+          programme_version: number
+          updated_at: string
+          user_id: string
+          week_number: number
+        }
+        ComputedFields: never
+        Insert: {
+          answers?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          programme_version?: number
+          updated_at?: string
+          user_id?: string
+          week_number: number
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          programme_version?: number
+          updated_at?: string
+          user_id?: string
+          week_number?: number
+        }
+        Relationships: []
+      }
       pending_account_emails: {
         Row: {
           attempts: number
