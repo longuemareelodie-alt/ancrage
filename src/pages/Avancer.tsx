@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, Plus, X, Sparkles, Leaf } from "lucide-react";
 import SectionBlock from "@/components/SectionBlock";
 import NanahWelcome from "@/components/hub/NanahWelcome";
+import ParcoursPersonnel from "@/components/avancer/ParcoursPersonnel";
 
 const Avancer = () => {
   const [step, setStep] = useState<"input" | "plan">("input");
@@ -40,6 +41,8 @@ const Avancer = () => {
         <span className="text-base font-semibold text-foreground">Avancer</span>
         <div className="w-9" />
       </div>
+
+      <ParcoursPersonnel />
 
       <AnimatePresence mode="wait">
         {step === "input" ? (

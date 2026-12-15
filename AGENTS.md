@@ -29,3 +29,4 @@
 - Keep payment SQL prepared under `.lovable/prepared/nana-achat` until explicit approval; never deploy payment changes or switch the linked test Mollie connection into the existing payment flow without authorization.
 - Nanãh's mockup styling uses scoped `nanah-*` classes and the presentation-only `NanahWelcome` in existing screens; preserve the fixed navigation and account-selected PULSE companion to avoid behavioral changes.
 - Internal PageTransition screens share NanahChrome and scoped theme tokens under the existing bottom-navigation visibility rule, so the reference styling stays consistent without changing public/legal pages or app logic.
+- The eight-week programme outline lives in `src/data/parcoursSemaines.ts` and is display-only in Avancer until its sequences are written and validated, so no placeholder exercise or fake progress ships.
