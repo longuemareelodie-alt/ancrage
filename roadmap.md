@@ -87,3 +87,8 @@
 - [ ] Publication, sur accord.
 - [ ] Rappels de traitement calculés en heure universelle (décalage possible en France) : correction proposée, attend l'accord.
 - [ ] Hors périmètre : un ancien message du module « Comment tu te sens » parle encore d'essai gratuit ; des tests de la page d'achat échouent.
+
+## Budget intelligent (sans migration, sans publication)
+- [x] Solde disponible, synthèse, échéances, estimation jusqu'à la prochaine rentrée, risques, correction des catégories, épargne, historique, Copilote sans IA ; tests ciblés.
+- [ ] Publication, sur accord.
+- [ ] Statistiques affiche encore le reste sans les factures (hors périmètre).
