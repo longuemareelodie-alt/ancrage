@@ -38,3 +38,4 @@
 - Push sends go only to browser push services: `_shared/pushEndpoint.ts` and the `push_subscriptions_endpoint_allowed` constraint share one allowlist, so a saved address can never make the server call another host.
 - Purchases are matched to accounts by `profiles.email`, which only the server may change (`keep_profile_email` trigger), so an account can never claim another person's payment.
 - Personal « Moi » data shared by the portrait, Copilot and private moments is read through `src/lib/personalContext.ts`, as recorded facts only, and journal text never feeds the Copilot — one reading, private by design.
+- « Mes petits moments » changes stay in `.lovable/prepared/nanah-moments` until the approved moments migration is applied, because sending `device_timezone` earlier breaks every feeling save; once integrated, moments come only from server-recorded `user_badges`, never recomputed from sources or device storage.

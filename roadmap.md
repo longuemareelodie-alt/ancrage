@@ -65,5 +65,6 @@
 - [x] Correction ciblée des ressentis : aide immédiate lit les deux chemins enregistrés, limite au jour local et aux dates UTC réellement utilisées par Calme en clair, relit avant chaque demande et bloque les suggestions en cas d’erreur ; essais réels en lecture seule et simulations distinctes, sans déploiement.
 - [x] Dossier technique des petits moments : architecture vérifiée, trois scripts SQL non exécutés (conservation, reprise locale optionnelle, retour arrière), risques, sauvegarde et tests à prévoir livrés ; aucune modification applicative ou Cloud, arrêt avant toute autorisation d’exécution.
 - [x] Revue finale avant SQL (28/12) : scripts v2 testés sur base jetable (100 contrôles conformes), rapport livré ; rien appliqué.
-- [ ] Appliquer la v2 des petits moments : attend l’autorisation explicite (inclut `device_timezone` sur les ressentis et son envoi par 3 écrans).
+- [x] Intégration des petits moments préparée et testée hors de l’application (`.lovable/prepared/nanah-moments`) : lecture durable, quatre envois du fuseau, erreurs, tests unitaires et d’intégration sur base jetable.
+- [ ] Appliquer la v2 des petits moments puis copier les fichiers préparés : attend l’autorisation explicite.
 - [ ] Hors périmètre, à décider : la suppression de compte n’efface pas journal, fiches famille, supports ni objectifs (d’après le code).
