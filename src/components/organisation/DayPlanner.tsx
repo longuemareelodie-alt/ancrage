@@ -10,6 +10,7 @@ import { BRAIN_STATES, usePulseState } from "@/hooks/usePulseState";
 import { useCopilotProfile } from "@/hooks/useCopilotProfile";
 import { buildDayPlan, nextDayKey, postponableAfterDisruption, type DayPlanTask, type PlannedTask } from "@/lib/dayPlan";
 import { emitPulseChange } from "@/lib/pulseBus";
+import { conflictLabel, findConflicts, rescheduleFields, type CalendarItem } from "@/lib/organisation";
 
 type Prio = { text: string; done: boolean };
 type Planner = { priorities: Prio[]; mood: string | null; intensity: number | null; meal_lunch: string; meal_dinner: string; note: string; light_day: boolean };
@@ -36,7 +37,9 @@ const Pill = ({ active, onClick, children, disabled = false }: { active?: boolea
   </button>
 );
 
-export default function DayPlanner({ userId, onChange }: { userId: string; onChange?: () => void }) {
+export default function DayPlanner({ userId, onChange, onEditEvent, revision = 0 }: {
+  userId: string; onChange?: () => void; onEditEvent?: (id: string) => void; revision?: number;
+}) {
   const [day, setDay] = useState(new Date());
   const key = format(day, "yyyy-MM-dd");
   const [p, setP] = useState<Planner>(EMPTY);
@@ -85,7 +88,7 @@ export default function DayPlanner({ userId, onChange }: { userId: string; onCha
     setEvents((ev.data as Ev[]) ?? []);
     setAppointments((appts.data as Appointment[]) ?? []);
   }, [userId, key]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void load(); }, [load, revision]);
 
   const writePlanner = useCallback(async (next: Planner, plannerDay: string) => {
     setSaveStatus("saving");
@@ -152,7 +155,7 @@ export default function DayPlanner({ userId, onChange }: { userId: string; onCha
   const moveTodo = async (t: Todo, dueDate: string, announce = true) => {
     if (!dueDate || movingId) return;
     setMovingId(t.id);
-    const { error } = await supabase.from("todo_items").update({ due_date: dueDate }).eq("id", t.id);
+    const { error } = await supabase.from("todo_items").update(rescheduleFields(dueDate)).eq("id", t.id);
     setMovingId(null);
     if (error) return toast.error("Je n'ai pas pu déplacer cette tâche. Elle est restée à sa date.");
     await load();
@@ -188,7 +191,7 @@ export default function DayPlanner({ userId, onChange }: { userId: string; onCha
     setRecalculating(true);
     const tomorrow = nextDayKey(key);
     const results = await Promise.all(flexible.map((task) =>
-      supabase.from("todo_items").update({ due_date: tomorrow }).eq("id", task.id)
+      supabase.from("todo_items").update(rescheduleFields(tomorrow)).eq("id", task.id)
     ));
     const failed = results.filter((result) => result.error).length;
     await load();
@@ -222,6 +225,12 @@ export default function DayPlanner({ userId, onChange }: { userId: string; onCha
     fixedCommitments: timeline.length,
   });
   const flexibleCount = postponableAfterDisruption(todos, key).length;
+  const asCalendar: CalendarItem[] = timeline.map((item) => ({
+    key: item.id, id: item.id.slice(1), kind: item.kind, date: key, time: item.time, title: item.title,
+    location: null, category: "autre", profileId: null,
+  }));
+  const conflicts = findConflicts(asCalendar);
+  const clashes = asCalendar.filter((item) => conflicts.get(item.key)?.level === "same");
   const noTime = timeline.filter((item) => !item.time);
   const outsideHours = timeline.filter((item) => item.time && !HOURS.includes(Number(item.time.slice(0, 2))));
 
@@ -403,8 +412,17 @@ export default function DayPlanner({ userId, onChange }: { userId: string; onCha
           </Card>
 
           <Card title="Ma journée">
-            {noTime.map((item) => <p key={item.id} className="mb-2 rounded-lg bg-secondary px-3 py-2 text-sm">{item.title} <span className="text-muted-foreground">· toute la journée</span></p>)}
-            {outsideHours.map((item) => <p key={item.id} className="mb-2 rounded-lg bg-secondary px-3 py-2 text-sm">{item.time} · {item.title}</p>)}
+            {clashes.length > 0 && (
+              <div role="alert" className="mb-3 rounded-xl bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {clashes.map((item) => <p key={item.key}>{item.time} · {item.title} : {conflictLabel(conflicts.get(item.key)!)}</p>)}
+              </div>
+            )}
+            {[...noTime, ...outsideHours].map((item) => (
+              <button key={item.id} type="button" disabled={item.kind !== "agenda" || !onEditEvent} onClick={() => onEditEvent?.(item.id.slice(1))}
+                className="mb-2 block w-full rounded-lg bg-secondary px-3 py-2 text-left text-sm">
+                {item.time ? `${item.time} · ` : ""}{item.title}{!item.time && <span className="text-muted-foreground"> · toute la journée</span>}
+              </button>
+            ))}
             {timeline.length === 0 && (
               <p className="mb-3 flex items-center gap-2 rounded-xl bg-secondary/40 px-3 py-3 text-sm text-muted-foreground"><CalendarClock className="h-4 w-4" />Aucun rendez-vous prévu.</p>
             )}
@@ -417,7 +435,11 @@ export default function DayPlanner({ userId, onChange }: { userId: string; onCha
                     <div className="flex-1 space-y-1">
                       {here.map((item) => (
                         <div key={item.id} className="flex items-center justify-between gap-2 rounded-lg bg-secondary px-3 py-2 text-sm text-foreground">
-                          <span className="min-w-0 flex-1 break-words">{item.time} · {item.title}{item.kind === "rdv" ? " · rendez-vous" : ""}</span>
+                          {item.kind === "agenda" && onEditEvent ? (
+                            <button type="button" onClick={() => onEditEvent(item.id.slice(1))} aria-label={`Modifier ${item.title}`} className="min-w-0 flex-1 break-words text-left">{item.time} · {item.title}</button>
+                          ) : (
+                            <span className="min-w-0 flex-1 break-words">{item.time} · {item.title}{item.kind === "rdv" ? " · rendez-vous" : ""}</span>
+                          )}
                           {item.kind === "agenda" && <button onClick={() => void removeEvent(item.id.slice(1))} aria-label={`Supprimer ${item.title}`} className="flex h-8 w-8 shrink-0 items-center justify-center"><Trash2 className="h-3.5 w-3.5 text-muted-foreground" /></button>}
                         </div>
                       ))}

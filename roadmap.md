@@ -92,3 +92,4 @@
 - [x] Solde disponible, synthèse, échéances, estimation jusqu'à la prochaine rentrée, risques, correction des catégories, épargne, historique, Copilote sans IA ; tests ciblés.
 - [ ] Publication, sur accord.
 - [ ] Statistiques affiche encore le reste sans les factures (hors périmètre).
+- [x] Organisation intelligente : agenda jour / semaine / mois, ajout et déplacement d’événements, tâches urgentes et importantes, historique, conflits et répartition proposée ; 12 tests ciblés et contrôle téléphone sans écriture. Sans migration ni publication.
