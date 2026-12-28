@@ -69,6 +69,7 @@ import SanteMedicaments from "./pages/SanteMedicaments";
 import SanteFicheMedicale from "./pages/SanteFicheMedicale";
 import SanteProfilsFamiliaux from "./pages/SanteProfilsFamiliaux";
 import SanteRessources from "./pages/SanteRessources";
+import SanteBienEtre from "./pages/SanteBienEtre";
 import FicheUrgencePublique from "./pages/FicheUrgencePublique";
 import DocumentPartage from "./pages/DocumentPartage";
 import CalmeEnClair from "./pages/CalmeEnClair";
@@ -218,6 +219,7 @@ const AnimatedRoutes = () => {
         <Route path="/sante/medicaments" element={<PaidRoute><PageTransition><SanteMedicaments /></PageTransition></PaidRoute>} />
         <Route path="/sante/fiche-medicale" element={<PaidRoute><PageTransition><SanteFicheMedicale /></PageTransition></PaidRoute>} />
         <Route path="/sante/profils-familiaux" element={<PaidRoute><PageTransition><SanteProfilsFamiliaux /></PageTransition></PaidRoute>} />
+        <Route path="/sante/bien-etre" element={<PaidRoute><PageTransition><SanteBienEtre /></PageTransition></PaidRoute>} />
         <Route path="/sante/ressources" element={<PaidRoute><PageTransition><SanteRessources /></PageTransition></PaidRoute>} />
         <Route path="/fiche-urgence/:token" element={<PageTransition><FicheUrgencePublique /></PageTransition>} />
         <Route path="/document-partage" element={<PageTransition><DocumentPartage /></PageTransition>} />

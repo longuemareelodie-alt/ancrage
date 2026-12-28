@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -59,7 +60,8 @@ const Empty = ({ icon: Icon, title, text }: { icon: LucideIcon; title: string; t
 /* ---------------- PAGE ---------------- */
 export default function Organisation() {
   const { user } = useAuth();
-  const [tab, setTab] = useState<TabKey>("jour");
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<TabKey>(params.get("onglet") === "agenda" ? "agenda" : "jour");
   const [courses, setCourses] = useState<number | null>(null);
   const [target, setTarget] = useState<EventTarget | null>(null);
   const [revision, setRevision] = useState(0);

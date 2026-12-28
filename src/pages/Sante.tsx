@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft, Calendar, Pill, HeartPulse, LifeBuoy, Users } from "lucide-react";
+import { ArrowLeft, Calendar, Pill, HeartPulse, LifeBuoy, Users, Moon } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { PREMIUM_CTA } from "@/lib/premiumOffer";
 import DiscoveryHint from "@/components/DiscoveryHint";
 import HubShell, { HubSection } from "@/components/hub/HubShell";
 import HubCard from "@/components/hub/HubCard";
+import { HealthSearch, NextAppointments } from "@/components/sante/HealthOverview";
 
 /**
  * Santé de la famille — rattachée à Famille. Un seul dossier par membre :
@@ -30,9 +31,18 @@ const Sante = () => {
         code sécurisé.
       </DiscoveryHint>
 
+      {hasAccess && (
+        <>
+          <NextAppointments />
+          <HealthSearch />
+        </>
+      )}
+
       <HubSection title="Au quotidien" />
       <HubCard to={gate("/sante/rendez-vous")} icon={Calendar} title="Rendez-vous médicaux" desc="Agenda médical avec rappels." meta={lockedMeta} />
       <HubCard to={gate("/sante/medicaments")} icon={Pill} title="Médicaments et traitements" desc="Suivi et rappels quotidiens." meta={lockedMeta} />
+
+      <HubCard to={gate("/sante/bien-etre")} icon={Moon} title="Mon bien-être" desc="Sommeil, énergie et ressenti, si tu le souhaites." meta={lockedMeta} />
 
       <HubSection title="Dossiers" />
       <HubCard to={gate("/sante/profils-familiaux")} icon={Users} title="Profils médicaux" desc="Un dossier par membre : allergies, diagnostics, documents." meta={lockedMeta} />

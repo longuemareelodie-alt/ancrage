@@ -10,6 +10,7 @@ export const TOOLS: ToolEntry[] = [
   { label: "Mon rythme", desc: "Tes états des derniers jours", to: "/pulse/mon-rythme", keywords: "energie historique etat" },
   { label: "Ma famille", desc: "Les profils de ton foyer", to: "/famille", keywords: "enfants membres profils foyer" },
   { label: "Santé de la famille", desc: "Rendez-vous, traitements, urgences", to: "/sante", keywords: "medical medecin sante" },
+  { label: "Mon bien-être", desc: "Sommeil, énergie et ressenti, au choix", to: "/sante/bien-etre", keywords: "sommeil energie ressenti suivi" },
   { label: "Rendez-vous médicaux", desc: "Agenda médical avec rappels", to: "/sante/rendez-vous", keywords: "rdv medecin docteur consultation" },
   { label: "Médicaments et traitements", desc: "Suivi et rappels quotidiens", to: "/sante/medicaments", keywords: "medicament traitement pilule rappel" },
   { label: "Fiche d'urgence", desc: "Les infos vitales via un QR code", to: "/sante/fiche-medicale", keywords: "urgence qr code allergies sang" },
