@@ -11,12 +11,8 @@ import {
   STATUS_LABEL, cleanAnswers, parseDayParam, parseWeekParam, statusAfterEdit,
   type ParcoursAnswers, type ParcoursStatus,
 } from "@/lib/parcours";
-import {
-  CHAMPS_BILAN, CHAMPS_CARNET, CHAMPS_JOUR, CHAMPS_TRACE, CHAMP_EXERCICE, CHAMP_PRATIQUE,
-  EXERCICE_CONSIGNE, PARCOURS_VERSION, PRATIQUE_CONSIGNE, intentionDuJour, trouverJour,
-  type ParcoursChamp,
-} from "@/data/parcoursJours";
-import { PARCOURS_SEMAINES } from "@/data/parcoursSemaines";
+import { IDS_BILAN, IDS_CARNET, IDS_JOUR, IDS_TRACE, ID_EXERCICE, ID_PRATIQUE, PARCOURS_VERSION, type ParcoursChamp } from "@/data/parcoursJours";
+import { intentionDuJour, trouverJour, useParcoursContent } from "@/lib/parcoursContent";
 
 const STATUSES: ParcoursStatus[] = ["not_started", "in_progress", "done", "paused"];
 const asStatus = (v: unknown): ParcoursStatus => (STATUSES.includes(v as ParcoursStatus) ? (v as ParcoursStatus) : "not_started");
@@ -97,7 +93,8 @@ type DaySnapshot = { answers: ParcoursAnswers; status: ParcoursStatus };
 export function ParcoursJourPage() {
   const { jour: param } = useParams();
   const jour = parseDayParam(param);
-  const fiche = jour ? trouverJour(jour) : null;
+  const content = useParcoursContent();
+  const fiche = jour && content.data ? trouverJour(content.data.jours, jour) : null;
   const { user } = useAuth();
   const uid = user?.id;
   const navigate = useNavigate();
@@ -111,7 +108,7 @@ export function ParcoursJourPage() {
       const { data, error } = await supabase.from("parcours_day_entries")
         .select("status,answers").eq("user_id", uid!).eq("day_number", jour!).maybeSingle();
       if (error) throw error;
-      return { answers: cleanAnswers(data?.answers, CHAMPS_JOUR.map((c) => c.id)), status: asStatus(data?.status) };
+      return { answers: cleanAnswers(data?.answers, IDS_JOUR), status: asStatus(data?.status) };
     },
   });
 
@@ -129,7 +126,7 @@ export function ParcoursJourPage() {
     if (!uid || !jour) throw new Error("not_ready");
     const { error } = await supabase.from("parcours_day_entries").upsert({
       user_id: uid, day_number: jour, programme_version: PARCOURS_VERSION,
-      answers: cleanAnswers(s.answers, CHAMPS_JOUR.map((c) => c.id)), status: s.status,
+      answers: cleanAnswers(s.answers, IDS_JOUR), status: s.status,
       last_opened_at: new Date().toISOString(),
     }, { onConflict: "user_id,day_number" });
     if (error) throw error;
@@ -143,8 +140,18 @@ export function ParcoursJourPage() {
     navigate(to);
   }, [sheet, navigate]);
 
-  if (!fiche || !jour) return <Unknown />;
-  const semaine = PARCOURS_SEMAINES.find((s) => s.numero === fiche.semaine);
+  if (!jour) return <Unknown />;
+  if (!content.data) {
+    return (
+      <Shell eyebrow={`Jour ${jour}`} title="Ma fiche" onBack={() => navigate("/avancer")}>
+        <LoadState loading={content.isLoading} onRetry={() => void content.refetch()} />
+      </Shell>
+    );
+  }
+  if (!fiche) return <Unknown />;
+  const { textes } = content.data;
+  const champ = (id: string): ParcoursChamp => ({ id, label: textes.labels[id] });
+  const semaine = content.data.semaines.find((s) => s.numero === fiche.semaine);
   const v = sheet.value;
   const set = (id: string, text: string) => v && sheet.update({ answers: { ...v.answers, [id]: text }, status: statusAfterEdit(v.status) });
   const setStatus = (status: ParcoursStatus) => v && sheet.update({ ...v, status }, true);
@@ -154,7 +161,7 @@ export function ParcoursJourPage() {
     <Shell
       eyebrow={`Semaine ${fiche.semaine}${semaine ? ` · ${semaine.titre}` : ""} · Jour ${jour}`}
       title={fiche.titre}
-      intro={intentionDuJour(fiche.titre)}
+      intro={intentionDuJour(textes.intention, fiche.titre)}
       onBack={() => void leave("/avancer")}
     >
       {!v ? (
@@ -168,23 +175,23 @@ export function ParcoursJourPage() {
 
           <Block title="Exercice guidé">
             <p className="text-base font-semibold text-foreground">{fiche.exercice}</p>
-            <p className="text-sm leading-relaxed text-muted-foreground">{EXERCICE_CONSIGNE}</p>
-            <Field champ={CHAMP_EXERCICE} value={v.answers[CHAMP_EXERCICE.id] ?? ""} onChange={(t) => set(CHAMP_EXERCICE.id, t)} rows={5} />
+            <p className="text-sm leading-relaxed text-muted-foreground">{textes.consigne}</p>
+            <Field champ={champ(ID_EXERCICE)} value={v.answers[ID_EXERCICE] ?? ""} onChange={(t) => set(ID_EXERCICE, t)} rows={5} />
           </Block>
 
           <Block title="Questions du carnet">
-            {CHAMPS_CARNET.map((c) => (
+            {IDS_CARNET.map(champ).map((c) => (
               <Field key={c.id} champ={c} value={v.answers[c.id] ?? ""} onChange={(t) => set(c.id, t)} />
             ))}
           </Block>
 
           <Block title="Mise en pratique">
-            <p className="text-sm leading-relaxed text-muted-foreground">{PRATIQUE_CONSIGNE}</p>
-            <Field champ={CHAMP_PRATIQUE} value={v.answers[CHAMP_PRATIQUE.id] ?? ""} onChange={(t) => set(CHAMP_PRATIQUE.id, t)} rows={2} />
+            <p className="text-sm leading-relaxed text-muted-foreground">{textes.pratique}</p>
+            <Field champ={champ(ID_PRATIQUE)} value={v.answers[ID_PRATIQUE] ?? ""} onChange={(t) => set(ID_PRATIQUE, t)} rows={2} />
           </Block>
 
           <Block title="Trace à conserver">
-            {CHAMPS_TRACE.map((c) => (
+            {IDS_TRACE.map(champ).map((c) => (
               <Field key={c.id} champ={c} value={v.answers[c.id] ?? ""} onChange={(t) => set(c.id, t)} rows={2} />
             ))}
           </Block>
@@ -227,20 +234,19 @@ export function ParcoursJourPage() {
 export function ParcoursBilanPage() {
   const { semaine: param } = useParams();
   const numero = parseWeekParam(param);
-  const semaine = PARCOURS_SEMAINES.find((s) => s.numero === numero);
+  const content = useParcoursContent();
+  const semaine = content.data?.semaines.find((s) => s.numero === numero);
   const { user } = useAuth();
   const uid = user?.id;
   const navigate = useNavigate();
-  const ids = CHAMPS_BILAN.map((c) => c.id);
-
   const query = useQuery({
     queryKey: ["parcours-review", uid, numero],
-    enabled: !!uid && !!semaine,
+    enabled: !!uid && !!numero,
     queryFn: async (): Promise<ParcoursAnswers> => {
       const { data, error } = await supabase.from("parcours_week_reviews")
         .select("answers").eq("user_id", uid!).eq("week_number", numero!).maybeSingle();
       if (error) throw error;
-      return cleanAnswers(data?.answers, ids);
+      return cleanAnswers(data?.answers, IDS_BILAN);
     },
   });
 
@@ -248,7 +254,7 @@ export function ParcoursBilanPage() {
     if (!uid || !numero) throw new Error("not_ready");
     const { error } = await supabase.from("parcours_week_reviews").upsert({
       user_id: uid, week_number: numero, programme_version: PARCOURS_VERSION,
-      answers: cleanAnswers(answers, CHAMPS_BILAN.map((c) => c.id)),
+      answers: cleanAnswers(answers, IDS_BILAN),
     }, { onConflict: "user_id,week_number" });
     if (error) throw error;
   }, [uid, numero]);
@@ -260,7 +266,15 @@ export function ParcoursBilanPage() {
     navigate(to);
   }, [sheet, navigate]);
 
-  if (!semaine || !numero) return <Unknown />;
+  if (!numero) return <Unknown />;
+  if (!content.data) {
+    return (
+      <Shell eyebrow={`Semaine ${numero}`} title="Mon bilan de la semaine" onBack={() => navigate("/avancer")}>
+        <LoadState loading={content.isLoading} onRetry={() => void content.refetch()} />
+      </Shell>
+    );
+  }
+  if (!semaine) return <Unknown />;
   const v = sheet.value;
 
   return (
@@ -276,7 +290,7 @@ export function ParcoursBilanPage() {
         <>
           <SaveLine status={sheet.status} onRetry={() => void sheet.flush().catch(() => undefined)} />
           <Block title="Bilan hebdomadaire">
-            {CHAMPS_BILAN.map((c) => (
+            {IDS_BILAN.map((id) => ({ id, label: content.data.textes.labels[id] })).map((c) => (
               <Field key={c.id} champ={c} value={v[c.id] ?? ""} onChange={(t) => sheet.update({ ...v, [c.id]: t })} />
             ))}
           </Block>

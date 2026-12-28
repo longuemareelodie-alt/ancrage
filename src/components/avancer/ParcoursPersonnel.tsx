@@ -4,14 +4,15 @@ import { useQuery } from "@tanstack/react-query";
 import { Check, Pause } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { PARCOURS_SEMAINES, PARCOURS_SOUS_TITRE, PARCOURS_TITRE } from "@/data/parcoursSemaines";
-import { joursDeLaSemaine, trouverJour } from "@/data/parcoursJours";
+import { PARCOURS_SOUS_TITRE, PARCOURS_TITRE } from "@/data/parcoursSemaines";
+import { joursDeLaSemaine, trouverJour, useParcoursContent } from "@/lib/parcoursContent";
 import { STATUS_LABEL, resumeDay, type ParcoursStatus } from "@/lib/parcours";
 
 /** Les huit semaines et leurs 56 fiches ; l'état affiché vient des fiches réellement enregistrées. */
 const ParcoursPersonnel = () => {
   const { user } = useAuth();
   const uid = user?.id;
+  const content = useParcoursContent();
   const entries = useQuery({
     queryKey: ["parcours-entries", uid],
     enabled: !!uid,
@@ -23,7 +24,8 @@ const ParcoursPersonnel = () => {
     },
   });
   const statusOf = (jour: number) => (entries.data?.find((e) => e.day_number === jour)?.status ?? "not_started") as ParcoursStatus;
-  const reprise = entries.data ? trouverJour(resumeDay(entries.data) ?? 0) : null;
+  const jours = content.data?.jours ?? [];
+  const reprise = entries.data ? trouverJour(jours, resumeDay(entries.data) ?? 0) : null;
 
   return (
   <section aria-labelledby="parcours-titre" className="mx-auto max-w-lg px-5 pb-2 pt-2">
@@ -41,7 +43,7 @@ const ParcoursPersonnel = () => {
 
       {entries.isError ? (
         <p className="mt-4 text-sm text-destructive">Ta progression n'a pas pu être chargée. Tes fiches restent accessibles ci-dessous.</p>
-      ) : entries.isSuccess && (
+      ) : entries.isSuccess && content.data && (
         <Link
           to={`/avancer/parcours/jour/${reprise?.jour ?? 1}`}
           className="mt-4 flex min-h-[48px] items-center justify-center rounded-full bg-primary px-5 text-center text-sm font-semibold text-primary-foreground"
@@ -50,8 +52,16 @@ const ParcoursPersonnel = () => {
         </Link>
       )}
 
+      {content.isLoading && <p className="mt-4 text-sm text-muted-foreground">Chargement du programme…</p>}
+      {content.isError && (
+        <p className="mt-4 text-sm text-destructive">
+          Le programme n'a pas pu être chargé.{" "}
+          <button type="button" onClick={() => void content.refetch()} className="font-medium underline underline-offset-2">Réessayer</button>
+        </p>
+      )}
+
       <Accordion type="single" collapsible className="mt-3">
-        {PARCOURS_SEMAINES.map((semaine) => (
+        {content.data?.semaines.map((semaine) => (
           <AccordionItem key={semaine.numero} value={`semaine-${semaine.numero}`} className="border-border/50 last:border-b-0">
             <AccordionTrigger className="gap-3 py-3 text-left hover:no-underline">
               <span className="flex items-center gap-3">
@@ -78,7 +88,7 @@ const ParcoursPersonnel = () => {
                 {semaine.resultat}
               </p>
               <ul className="mt-3 space-y-1">
-                {joursDeLaSemaine(semaine.numero).map((j) => {
+                {joursDeLaSemaine(jours, semaine.numero).map((j) => {
                   const st = statusOf(j.jour);
                   return (
                     <li key={j.jour}>

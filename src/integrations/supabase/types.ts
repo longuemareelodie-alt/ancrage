@@ -2479,6 +2479,22 @@ export type Database = {
         }
         Relationships: []
       }
+      parcours_content: {
+        Row: {
+          content: NonNullable<Json>
+          key: string
+        }
+        ComputedFields: never
+        Insert: {
+          content: NonNullable<Json>
+          key: string
+        }
+        Update: {
+          content?: NonNullable<Json>
+          key?: string
+        }
+        Relationships: []
+      }
       parcours_day_entries: {
         Row: {
           answers: NonNullable<Json>
@@ -3651,6 +3667,10 @@ export type Database = {
       cleanup_pending_account_emails: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      community_parent_visible: {
+        Args: { _parent_id: string }
+        Returns: boolean
       }
       create_family_invitation: {
         Args: { _email: string; _note?: string; _role: string }

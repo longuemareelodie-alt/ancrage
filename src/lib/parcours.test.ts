@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { canMarkDone, cleanAnswers, parseDayParam, resumeDay, statusAfterEdit } from "./parcours";
-import { PARCOURS_JOURS, joursDeLaSemaine } from "@/data/parcoursJours";
+import { readFileSync } from "node:fs";
+import { joursDeLaSemaine } from "./parcoursContent";
+import type { ParcoursJour } from "@/data/parcoursJours";
+
+// Les fiches vivent dans la base : on contrôle ce que la mise en base y a écrit.
+const sql = readFileSync("drizzle/migrations/0013_security_community_accounts_course.sql", "utf8");
+const PARCOURS_JOURS: ParcoursJour[] = JSON.parse(sql.split("('jours', $p$")[1].split("$p$")[0]);
 
 describe("Parcours « Mon chemin vers moi »", () => {
   it("contient 56 fiches, 7 par semaine sur 8 semaines", () => {
     expect(PARCOURS_JOURS).toHaveLength(56);
-    for (let s = 1; s <= 8; s++) expect(joursDeLaSemaine(s)).toHaveLength(7);
+    for (let s = 1; s <= 8; s++) expect(joursDeLaSemaine(PARCOURS_JOURS, s)).toHaveLength(7);
     expect(PARCOURS_JOURS[0].titre).toBe("Où est-ce que j'en suis aujourd'hui ?");
     expect(PARCOURS_JOURS[55].titre).toBe("La lettre à moi-même");
   });

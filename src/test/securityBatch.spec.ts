@@ -54,6 +54,13 @@ describe("contenu réservé absent de l'appli livrée", () => {
     expect(readFileSync("src/data/lsfNewSigns.ts", "utf8")).not.toMatch(/gesture:\s*"/);
   });
 
+  it("ne contient pas le programme de 8 semaines", () => {
+    const bundled = readFileSync("src/data/parcoursJours.ts", "utf8") + readFileSync("src/data/parcoursSemaines.ts", "utf8");
+    expect(bundled).not.toContain("La lettre à moi-même");
+    expect(bundled).not.toContain("Faire connaissance avec moi");
+    expect(bundled).not.toContain("distinguer les faits des interprétations");
+  });
+
   it("ne contient pas les exercices calmants", () => {
     const page = readFileSync("src/pages/CalmeEnClair.tsx", "utf8");
     expect(page).not.toMatch(/steps:\s*\[/);

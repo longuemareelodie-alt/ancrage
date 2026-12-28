@@ -1,4 +1,5 @@
 import { sendAppEmail } from "../_shared/transactional-email-templates/send-app-email.ts";
+import { redactEmailsAndUrls } from "../_shared/redact.ts";
 // retry-account-emails
 //
 // Scheduled worker (pg_cron, every 5 minutes) that drains
@@ -77,7 +78,7 @@ Deno.serve(async (req) => {
     .limit(BATCH_SIZE);
 
   if (fetchErr) {
-    console.error("retry-account-emails: fetch failed", safeStringify(fetchErr));
+    console.error("retry-account-emails: fetch failed", redactEmailsAndUrls(safeStringify(fetchErr)));
     return new Response(JSON.stringify({ error: "fetch_failed" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -125,7 +126,7 @@ Deno.serve(async (req) => {
         })
         .eq("id", row.id);
 
-      results.push({ id: row.id, email: row.email, status: "sent", attempts: newAttempts });
+      results.push({ id: row.id, status: "sent", attempts: newAttempts });
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       const exhausted = newAttempts >= row.max_attempts;
@@ -146,14 +147,13 @@ Deno.serve(async (req) => {
 
       console.error(
         "retry-account-emails: send failed",
-        safeStringify({ id: row.id, email: row.email, attempts: newAttempts, exhausted, message }),
+        safeStringify({ id: row.id, attempts: newAttempts, exhausted, message: redactEmailsAndUrls(message) }),
       );
       results.push({
         id: row.id,
-        email: row.email,
         status: exhausted ? "failed" : "retry_scheduled",
         attempts: newAttempts,
-        error: message,
+        error: redactEmailsAndUrls(message),
       });
     }
   }

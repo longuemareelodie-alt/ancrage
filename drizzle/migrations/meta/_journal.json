@@ -92,6 +92,20 @@
       "when": 1798458116845,
       "tag": "0012_protect_calm_micro_actions",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798458970731,
+      "tag": "0013_security_community_accounts_course",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798459101773,
+      "tag": "0014_close_ambassador_contract_cleanly",
+      "breakpoints": true
     }
   ]
 }
