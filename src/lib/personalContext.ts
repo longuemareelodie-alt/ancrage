@@ -116,7 +116,7 @@ async function assertSignedInAs(uid: string) {
   if (data.session?.user.id !== uid) throw new Error("Le compte connecté a changé");
 }
 
-export type Moments = { keys: string[]; syncPending: boolean };
+export type Moments = { keys: string[]; earned: Record<string, string>; syncPending: boolean };
 
 /**
  * Seul l'historique enregistré par le serveur est affiché : aucun recalcul sur l'appareil.
@@ -126,11 +126,15 @@ export async function fetchMoments(uid: string): Promise<Moments> {
   await assertSignedInAs(uid);
   const timeZone = deviceTimeZone();
   const syncPending = !timeZone || !!(await supabase.rpc("sync_gentle_moments", { _timezone: timeZone })).error;
-  const { data, error } = await supabase.from("user_badges").select("badge_key")
+  const { data, error } = await supabase.from("user_badges").select("badge_key, earned_at")
     .eq("user_id", uid).in("badge_key", MOMENT_KEYS);
   if (error) throw error;
   await assertSignedInAs(uid);
-  return { keys: (data ?? []).map((row) => row.badge_key), syncPending };
+  return {
+    keys: (data ?? []).map((row) => row.badge_key),
+    earned: Object.fromEntries((data ?? []).map((row) => [row.badge_key, row.earned_at])),
+    syncPending,
+  };
 }
 
 /* ─────────── Mon portrait ─────────── */
@@ -352,4 +356,132 @@ export async function fetchPortraitData(uid: string, now = new Date()): Promise<
     todayPriorities: readDayPriorities(today.data?.priorities).map((p) => p.text),
     activeSpaces,
   };
+}
+
+/* ─────────── Mon chemin et la frise ─────────── */
+
+const dayOf = (at: string) => format(new Date(at), "yyyy-MM-dd");
+const PAGE = 1000;
+
+/** La base limite chaque réponse : un historique long se lit page par page. */
+async function allRows<T>(read: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>) {
+  const out: T[] = [];
+  for (;;) {
+    const { data, error } = await read(out.length, out.length + PAGE - 1);
+    if (error) throw error;
+    out.push(...(data ?? []));
+    if ((data ?? []).length < PAGE) return out;
+  }
+}
+
+export type PathData = {
+  feelings: FeelingNote[];
+  achieved: { id: string; title: string; achieved_at: string }[];
+  habits: { id: string; name: string }[];
+  habitChecks: { habit_id: string; day: string }[];
+  parcoursDone: { updated_at: string }[];
+  weekReviews: { week_number: number; updated_at: string }[];
+};
+
+/** Les douze derniers mois, lus dans les espaces d'origine. Aucune copie, aucun contenu de journal. */
+export async function fetchPathData(uid: string, now = new Date()): Promise<PathData> {
+  const start = new Date(now.getFullYear(), now.getMonth() - 11, 1);
+  const since = start.toISOString();
+  const sinceDay = format(start, "yyyy-MM-dd");
+  const [checkins, moods, achieved, habits, habitChecks, days, reviews] = await Promise.all([
+    allRows((a, b) => supabase.from("emotion_checkins").select("emotion, created_at").eq("user_id", uid).gte("created_at", since).order("created_at").order("id").range(a, b)),
+    allRows((a, b) => supabase.from("mood_responses").select("mood, updated_at").eq("user_id", uid).gte("updated_at", since).order("updated_at").order("id").range(a, b)),
+    allRows((a, b) => supabase.from("personal_goals").select("id, title, achieved_at").eq("user_id", uid).eq("done", true).gte("achieved_at", since).order("achieved_at").order("id").range(a, b)),
+    allRows((a, b) => supabase.from("habits").select("id, name").eq("user_id", uid).order("id").range(a, b)),
+    allRows((a, b) => supabase.from("habit_checks").select("habit_id, day").eq("user_id", uid).gte("day", sinceDay).order("day").order("id").range(a, b)),
+    allRows((a, b) => supabase.from("parcours_day_entries").select("updated_at").eq("user_id", uid).eq("status", "done").gte("updated_at", since).order("updated_at").order("id").range(a, b)),
+    allRows((a, b) => supabase.from("parcours_week_reviews").select("week_number, updated_at").eq("user_id", uid).gte("updated_at", since).order("updated_at").order("id").range(a, b)),
+  ]);
+  return {
+    feelings: [
+      ...checkins.map((c) => ({ id: c.emotion, at: c.created_at })),
+      ...moods.map((m) => ({ id: m.mood, at: m.updated_at })),
+    ],
+    achieved: achieved as PathData["achieved"],
+    habits,
+    habitChecks,
+    parcoursDone: days,
+    weekReviews: reviews,
+  };
+}
+
+export type PathMonth = { key: string; label: string; lines: string[] };
+
+const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
+
+/**
+ * Un résumé factuel par mois, du plus récent au plus ancien : des dates et des
+ * comptes, sans comparaison ni interprétation. `progressOnly` laisse de côté les ressentis.
+ */
+export function buildPath(d: PathData, { progressOnly = false } = {}): PathMonth[] {
+  const months = new Map<string, string[]>();
+  const add = (month: string, line: string) => months.set(month, [...(months.get(month) ?? []), line]);
+  const byMonth = <T,>(rows: T[], dateOf: (row: T) => string) => {
+    const out = new Map<string, T[]>();
+    for (const row of rows) {
+      const month = dateOf(row).slice(0, 7);
+      out.set(month, [...(out.get(month) ?? []), row]);
+    }
+    return out;
+  };
+
+  for (const g of [...d.achieved].sort((a, b) => Date.parse(b.achieved_at) - Date.parse(a.achieved_at))) {
+    const day = new Date(g.achieved_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+    add(dayOf(g.achieved_at).slice(0, 7), `Réussite le ${day} : ${g.title}`);
+  }
+  for (const r of d.weekReviews) add(dayOf(r.updated_at).slice(0, 7), `Bilan de la semaine ${r.week_number} noté`);
+  for (const [month, rows] of byMonth(d.parcoursDone, (r) => dayOf(r.updated_at))) {
+    add(month, plural(rows.length, "fiche du parcours terminée", "fiches du parcours terminées"));
+  }
+  for (const [month, rows] of byMonth(d.habitChecks, (c) => c.day)) {
+    for (const h of d.habits) {
+      const n = rows.filter((c) => c.habit_id === h.id).length;
+      if (n) add(month, `${h.name} : coché ${n} fois`);
+    }
+  }
+  if (!progressOnly) {
+    for (const [month, rows] of byMonth(d.feelings, (f) => dayOf(f.at))) {
+      add(month, `Ressentis notés : ${topFeelings(rows, "path").map((i) => i.text).join(", ")}`);
+    }
+  }
+
+  return [...months]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([key, lines]) => {
+      const [year, month] = key.split("-").map(Number);
+      return { key, lines, label: new Date(year, month - 1, 1).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }) };
+    });
+}
+
+/* ─────────── Ressentis et ce qui a été fait le même jour ─────────── */
+
+/**
+ * Pour les jours affichés avec un ressenti : habitudes cochées et réussites de
+ * ce jour-là. Une simple coïncidence de date, jamais présentée comme une cause.
+ */
+export async function fetchDayContext(uid: string, timestamps: string[]): Promise<Record<string, string[]>> {
+  const days = [...new Set(timestamps.map(dayOf))].sort();
+  if (!days.length) return {};
+  const first = new Date(`${days[0]}T00:00:00`).toISOString();
+  const [checks, habits, goals] = await Promise.all([
+    supabase.from("habit_checks").select("habit_id, day").eq("user_id", uid).in("day", days),
+    supabase.from("habits").select("id, name").eq("user_id", uid),
+    supabase.from("personal_goals").select("title, achieved_at").eq("user_id", uid).eq("done", true).gte("achieved_at", first),
+  ]);
+  const failed = [checks, habits, goals].find((r) => r.error);
+  if (failed) throw failed.error;
+  const out: Record<string, string[]> = {};
+  for (const day of days) {
+    const lines = [
+      ...(checks.data ?? []).filter((c) => c.day === day).flatMap((c) => habits.data?.find((h) => h.id === c.habit_id)?.name ?? []),
+      ...(goals.data ?? []).filter((g) => g.achieved_at && dayOf(g.achieved_at) === day).map((g) => `Réussite : ${g.title}`),
+    ];
+    if (lines.length) out[day] = lines;
+  }
+  return out;
 }

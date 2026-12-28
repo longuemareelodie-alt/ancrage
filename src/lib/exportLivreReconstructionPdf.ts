@@ -13,6 +13,7 @@ export type JournalEntry = {
 };
 
 export type Portrait = {
+  id: string;
   year: number;
   month: number;
   overcome: string;
@@ -154,7 +155,7 @@ export function exportLivreReconstructionPdf(chapters: Chapter[], meta: LivreMet
 
     // Portrait
     if (ch.portrait) {
-      writeHeading("Portrait du mois", 14, ACCENT);
+      writeHeading("Relecture du mois (interprétation de l'IA)", 14, ACCENT);
       writeParagraph("Ce que tu as surmonté", 11, PRIMARY, true);
       writeParagraph(ch.portrait.overcome);
       y += 6;

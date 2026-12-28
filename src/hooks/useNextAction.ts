@@ -1,4 +1,4 @@
-import { isSpaceActive } from "@/lib/spaces";
+import { isSpaceActive, loadSpaces } from "@/lib/spaces";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { guessDomain, type PulseDomain } from "@/data/pulseMascots";
@@ -85,6 +85,11 @@ export function useNextAction(brainState: BrainState | null) {
       const yesterday = format(subDays(new Date(), 1), "yyyy-MM-dd");
       const skipWindow = format(subDays(new Date(), 7), "yyyy-MM-dd");
 
+      // Les choix de l'utilisatrice d'abord : un espace masqué n'est même pas lu.
+      await loadSpaces();
+      const moi = isSpaceActive("moi");
+      const none = Promise.resolve({ data: [] as never[] });
+
       const [todos, appts, events, samples, profiles, vaccins, medEvents, skips, relances, habits, checks, planner, review, checkins, moods, goals] =
         await Promise.all([
           supabase
@@ -138,17 +143,17 @@ export function useNextAction(brainState: BrainState | null) {
             .lte("followup_date", iso)
             .order("followup_date")
             .limit(10),
-          supabase.from("habits").select("id, name").eq("archived", false).limit(20),
-          supabase.from("habit_checks").select("habit_id").eq("day", iso).limit(50),
+          moi ? supabase.from("habits").select("id, name").eq("archived", false).limit(20) : none,
+          moi ? supabase.from("habit_checks").select("habit_id").eq("day", iso).limit(50) : none,
           supabase.from("daily_planner").select("priorities").eq("user_id", uid).eq("day", iso).maybeSingle(),
           supabase.from("daily_planner").select("review_saved_at, mood, intensity, review_tomorrow, review_unfinished_count")
             .eq("user_id", uid).eq("day", yesterday).not("review_saved_at", "is", null).maybeSingle(),
-          supabase.from("emotion_checkins").select("emotion, created_at")
-            .eq("user_id", uid).order("created_at", { ascending: false }).limit(1),
-          supabase.from("mood_responses").select("mood, updated_at")
-            .eq("user_id", uid).order("updated_at", { ascending: false }).limit(1),
-          supabase.from("personal_goals").select("id, title, done, steps")
-            .eq("user_id", uid).eq("done", false).order("updated_at", { ascending: false }).limit(10),
+          moi ? supabase.from("emotion_checkins").select("emotion, created_at")
+            .eq("user_id", uid).order("created_at", { ascending: false }).limit(1) : none,
+          moi ? supabase.from("mood_responses").select("mood, updated_at")
+            .eq("user_id", uid).order("updated_at", { ascending: false }).limit(1) : none,
+          moi ? supabase.from("personal_goals").select("id, title, done, steps")
+            .eq("user_id", uid).eq("done", false).order("updated_at", { ascending: false }).limit(10) : none,
         ]);
 
       if (cancelled) return;
@@ -311,7 +316,7 @@ export function useNextAction(brainState: BrainState | null) {
       ]);
 
       // 🎯 Une étape d'objectif qu'elle a écrite, aux mêmes conditions que les habitudes.
-      if (isSpaceActive("moi") && canSuggestHabits(brainState, scheduledCount, dayPriorities.length)) {
+      if (canSuggestHabits(brainState, scheduledCount, dayPriorities.length)) {
         nextGoalSteps(goals.data ?? []).forEach((g) =>
           push("o", "objectif", g.id, `${g.step} — ${g.title}`, "moi", null, "/moi/objectifs", false, 5),
         );
@@ -329,7 +334,8 @@ export function useNextAction(brainState: BrainState | null) {
       const overloadedYesterday = isOverloadedReview(previousReview);
 
       const pool = selectCopilotActions(items, {
-        brainState, skipped, profile: copilotProfile, previousReview, skipCounts, heavyToday: !!heavyFeeling,
+        brainState, skipped, previousReview, skipCounts, heavyToday: !!heavyFeeling,
+        profile: moi ? copilotProfile : { ...copilotProfile, personalGoals: [] },
         busyToday: scheduledCount >= 3,
       });
       setQueue(pool.map(({ weight: _w, ...rest }) => ({

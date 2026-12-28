@@ -77,3 +77,7 @@
 - [x] Cinq rubriques, corriger / masquer, espaces masqués respectés, journal privé non lu ; tests ciblés.
 - [x] Choix confirmé : « Moi » masqué, ses notes ne sont pas utilisées.
 - [ ] Publication, sur accord.
+
+## Continuité de « Moi » (sans publication, sans migration)
+- [x] Chronologie réelle (chemin, frise), même jour sous les émotions, dates des petits moments, relectures dans le livre, Copilote sans « Moi » masqué ; tests ciblés.
+- [ ] Publication, sur accord.

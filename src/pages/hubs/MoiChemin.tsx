@@ -1,6 +1,7 @@
 import { Clock, BookOpen, Image, BarChart3, History } from "lucide-react";
 import HubShell from "@/components/hub/HubShell";
 import HubCard from "@/components/hub/HubCard";
+import PathTimeline from "@/components/moi/PathTimeline";
 
 const MoiChemin = () => (
   <HubShell
@@ -37,6 +38,7 @@ const MoiChemin = () => (
       title="Mon historique"
       desc="Toutes tes notes d'humeur."
     />
+    <PathTimeline />
   </HubShell>
 );
 

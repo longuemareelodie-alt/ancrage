@@ -1,24 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, Clock, Loader2, Sparkles, CloudLightning, Sprout, Sun, PenLine, Check } from "lucide-react";
+import { ArrowLeft, Clock, Loader2, CloudLightning, Sprout, Sun, PenLine, Check } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import PathTimeline from "@/components/moi/PathTimeline";
 
 type Timeline = {
   before_text: string;
   storm_text: string;
   today_text: string;
-};
-
-type JournalEntry = {
-  id: string;
-  content: string;
-  created_at: string;
-  prompt_key: string | null;
 };
 
 const STEPS = [
@@ -51,7 +45,6 @@ const FriseEvolution = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [timeline, setTimeline] = useState<Timeline>({ before_text: "", storm_text: "", today_text: "" });
-  const [entries, setEntries] = useState<JournalEntry[]>([]);
   const [editMode, setEditMode] = useState(false);
   const [draft, setDraft] = useState<Timeline>({ before_text: "", storm_text: "", today_text: "" });
 
@@ -60,23 +53,15 @@ const FriseEvolution = () => {
     let cancelled = false;
     (async () => {
       setLoading(true);
-      const [tlRes, entriesRes] = await Promise.all([
-        supabase
-          .from("evolution_timelines")
-          .select("before_text, storm_text, today_text")
-          .eq("user_id", user.id)
-          .maybeSingle(),
-        supabase
-          .from("private_journal_entries")
-          .select("id, content, created_at, prompt_key")
-          .eq("user_id", user.id)
-          .order("created_at", { ascending: true }),
-      ]);
+      const tlRes = await supabase
+        .from("evolution_timelines")
+        .select("before_text, storm_text, today_text")
+        .eq("user_id", user.id)
+        .maybeSingle();
       if (cancelled) return;
       const tl = tlRes.data ?? { before_text: "", storm_text: "", today_text: "" };
       setTimeline(tl);
       setDraft(tl);
-      setEntries((entriesRes.data ?? []) as JournalEntry[]);
       // Onboarding: edit mode if nothing yet
       const empty = !tl.before_text && !tl.storm_text && !tl.today_text;
       setEditMode(empty);
@@ -131,7 +116,7 @@ const FriseEvolution = () => {
             Ma Frise d'Évolution 🕰️
           </h1>
           <p className="text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
-            Trois étapes pour raconter ton chemin. Ton journal viendra l'enrichir, jour après jour.
+            Trois étapes pour raconter ton chemin, puis ce que tu as réellement noté au fil des mois.
           </p>
         </motion.div>
 
@@ -152,8 +137,20 @@ const FriseEvolution = () => {
                 <PenLine className="mr-1.5 h-3.5 w-3.5" /> Modifier
               </Button>
             </div>
-            <TimelineView timeline={timeline} entries={entries} />
+            <TimelineView timeline={timeline} />
           </>
+        )}
+
+        {!loading && (
+          <div className="mt-8">
+            <PathTimeline progressOnly />
+            <p className="mt-4 text-center text-sm text-muted-foreground">
+              Tes pages restent dans ton{" "}
+              <Link to="/lies-autrement/journal" className="font-medium text-foreground underline underline-offset-4">journal</Link>
+              {" "}et ton{" "}
+              <Link to="/livre-reconstruction" className="font-medium text-foreground underline underline-offset-4">livre</Link>.
+            </p>
+          </div>
         )}
       </div>
     </div>
@@ -218,25 +215,7 @@ const OnboardingForm = ({
   </div>
 );
 
-const TimelineView = ({ timeline, entries }: { timeline: Timeline; entries: JournalEntry[] }) => {
-  // Group entries by month for the journal section
-  const enriched = useMemo(() => {
-    const map = new Map<string, { label: string; date: Date; entries: JournalEntry[] }>();
-    for (const e of entries) {
-      const d = new Date(e.created_at);
-      const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-      if (!map.has(k)) {
-        map.set(k, {
-          label: d.toLocaleDateString("fr-FR", { month: "long", year: "numeric" }),
-          date: new Date(d.getFullYear(), d.getMonth(), 1),
-          entries: [],
-        });
-      }
-      map.get(k)!.entries.push(e);
-    }
-    return Array.from(map.values()).sort((a, b) => a.date.getTime() - b.date.getTime());
-  }, [entries]);
-
+const TimelineView = ({ timeline }: { timeline: Timeline }) => {
   return (
     <div className="mt-4 relative">
       {/* Vertical line */}
@@ -278,53 +257,6 @@ const TimelineView = ({ timeline, entries }: { timeline: Timeline; entries: Jour
             </motion.div>
           );
         })}
-
-        {/* Journal enrichment */}
-        {enriched.length > 0 && (
-          <>
-            <div className="relative pl-16 pt-2">
-              <div className="absolute left-[19px] top-3 flex h-4 w-4 items-center justify-center rounded-full bg-accent border-2 border-background">
-                <Sparkles className="h-2.5 w-2.5 text-accent-foreground" />
-              </div>
-              <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium pt-1">
-                Et au fil des jours…
-              </p>
-            </div>
-
-            {enriched.map((group, i) => (
-              <motion.div
-                key={group.label}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.3 + i * 0.04 }}
-                className="relative pl-16"
-              >
-                <div className="absolute left-[19px] top-3 h-4 w-4 rounded-full bg-primary/30 border-2 border-background" />
-                <div className="rounded-2xl bg-secondary/40 border border-primary/5 p-4">
-                  <p className="font-serif text-sm font-semibold text-primary capitalize mb-2">
-                    {group.label}
-                  </p>
-                  <div className="space-y-2">
-                    {group.entries.slice(0, 3).map((e) => (
-                      <p
-                        key={e.id}
-                        className="text-xs text-foreground/80 leading-relaxed line-clamp-3"
-                      >
-                        {e.prompt_key === "victoire" ? "✦ " : "· "}
-                        {e.content}
-                      </p>
-                    ))}
-                    {group.entries.length > 3 && (
-                      <p className="text-[11px] text-muted-foreground italic">
-                        + {group.entries.length - 3} autre{group.entries.length - 3 > 1 ? "s" : ""} entrée{group.entries.length - 3 > 1 ? "s" : ""}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </>
-        )}
       </div>
     </div>
   );

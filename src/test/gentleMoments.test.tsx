@@ -111,7 +111,7 @@ const writes = () => mock.calls.filter((c) => ["insert", "update", "upsert", "de
 describe("Lecture durable des petits moments", () => {
   it("synchronise avec le fuseau de l'appareil puis lit seulement l'historique du compte", async () => {
     localStorage.setItem("eclosia_gentle_badges", JSON.stringify(["first_pdf"]));
-    expect(await fetchMoments("a")).toEqual({ keys: ["first_journal", "week_emotions"], syncPending: false });
+    expect(await fetchMoments("a")).toEqual({ keys: ["first_journal", "week_emotions"], earned: expect.any(Object), syncPending: false });
     expect(mock.rpc).toHaveBeenCalledWith("sync_gentle_moments", { _timezone: ZONE });
     expect([...new Set(mock.calls.map((c) => c.table))]).toEqual(["user_badges"]);
     expect(writes()).toEqual([]);
@@ -127,7 +127,7 @@ describe("Lecture durable des petits moments", () => {
 
   it("garde l'historique quand la synchronisation échoue", async () => {
     mock.rpc.mockResolvedValue({ data: null, error: new Error("offline") });
-    expect(await fetchMoments("a")).toEqual({ keys: ["first_journal", "week_emotions"], syncPending: true });
+    expect(await fetchMoments("a")).toEqual({ keys: ["first_journal", "week_emotions"], earned: expect.any(Object), syncPending: true });
   });
 
   it("n'invente pas de fuseau quand l'appareil n'en déclare pas", async () => {

@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import HubShell from "@/components/hub/HubShell";
 import { emotions } from "@/data/emotions";
-import { deviceTimeZone } from "@/lib/personalContext";
+import { deviceTimeZone, fetchDayContext, heavyFeelingToday } from "@/lib/personalContext";
+import { format } from "date-fns";
 import { ChevronRight } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
@@ -21,6 +22,7 @@ const QUICK = ["submergee", "epuisee", "triste", "colere", "stable", "apaisee", 
 const MoiEmotions = () => {
   const [rows, setRows] = useState<Checkin[]>([]);
   const [loading, setLoading] = useState(true);
+  const [sameDay, setSameDay] = useState<Record<string, string[]>>({});
 
   const load = async () => {
     const { data } = await supabase
@@ -30,6 +32,10 @@ const MoiEmotions = () => {
       .limit(14);
     setRows(data ?? []);
     setLoading(false);
+    const { data: auth } = await supabase.auth.getUser();
+    if (!auth.user || !data?.length) return;
+    // Un complément seulement : s'il ne se charge pas, les notes restent affichées telles quelles.
+    await fetchDayContext(auth.user.id, data.map((r) => r.created_at)).then(setSameDay, () => setSameDay({}));
   };
 
   useEffect(() => {
@@ -56,6 +62,9 @@ const MoiEmotions = () => {
     load();
   };
 
+  const heavy = heavyFeelingToday(rows.map((r) => ({ id: r.emotion, at: r.created_at })));
+  const dayKey = (at: string) => format(new Date(at), "yyyy-MM-dd");
+
   return (
     <HubShell title="Mes émotions" subtitle="Nommer ce qui se passe, sans se juger.">
       <section className="rounded-[20px] border border-border/70 bg-card px-5 py-5">
@@ -72,6 +81,12 @@ const MoiEmotions = () => {
           ))}
         </div>
       </section>
+
+      {heavy && (
+        <Link to="/moi/apaisement" className="block rounded-[20px] border border-primary/30 bg-card px-5 py-4 text-sm text-foreground">
+          Tu as noté « {heavy} » aujourd'hui. <span className="font-medium underline underline-offset-4">T'apaiser un moment, si tu veux</span>
+        </Link>
+      )}
 
       <Link
         to="/emotions"
@@ -95,26 +110,31 @@ const MoiEmotions = () => {
         </p>
       )}
       <ul className="space-y-2">
-        {rows.map((r) => (
-          <li
-            key={r.id}
-            className="flex items-center gap-3 rounded-[20px] border border-border/70 bg-card px-5 py-3"
-          >
-            <span className="text-base">{emojiOf(r.emotion)}</span>
-            <span className="flex-1 text-sm text-foreground">{labelOf(r.emotion)}</span>
-            <span className="text-xs text-muted-foreground">
-              {new Date(r.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}
-            </span>
-          </li>
-        ))}
+        {rows.map((r, i) => {
+          // Affiché une seule fois par jour, sous la première note de la liste.
+          const day = dayKey(r.created_at);
+          const done = i === 0 || dayKey(rows[i - 1].created_at) !== day ? sameDay[day] : undefined;
+          return (
+            <li key={r.id} className="rounded-[20px] border border-border/70 bg-card px-5 py-3">
+              <div className="flex items-center gap-3">
+                <span className="text-base">{emojiOf(r.emotion)}</span>
+                <span className="flex-1 text-sm text-foreground">{labelOf(r.emotion)}</span>
+                <span className="text-xs text-muted-foreground">
+                  {new Date(r.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}
+                </span>
+              </div>
+              {done && <p className="mt-1 break-words text-xs text-muted-foreground">Fait le même jour : {done.join(" · ")}</p>}
+            </li>
+          );
+        })}
       </ul>
 
       {rows.length > 0 && (
         <Link
-          to="/moi/chemin?vue=chiffres"
+          to="/moi/chemin"
           className="mt-2 block text-center text-xs font-medium text-primary-dark"
         >
-          Voir mon évolution
+          Voir mon chemin
         </Link>
       )}
     </HubShell>

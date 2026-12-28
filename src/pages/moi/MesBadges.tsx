@@ -25,7 +25,8 @@ const MesBadges = () => {
   const unlocked = data?.keys ?? [];
   // Historique affiché mais peut-être incomplet : ne rien conclure d'une liste vide.
   const notUpToDate = isError || !!data?.syncPending;
-  const done = GENTLE_BADGES.filter((b) => unlocked.includes(b.key));
+  const earnedAt = (key: string) => Date.parse(data?.earned?.[key] ?? "") || 0;
+  const done = GENTLE_BADGES.filter((b) => unlocked.includes(b.key)).sort((a, b) => earnedAt(b.key) - earnedAt(a.key));
   const upcoming = GENTLE_BADGES.filter((b) => !unlocked.includes(b.key));
 
   return (
@@ -90,11 +91,20 @@ const MesBadges = () => {
                 <div>
                   <p className="font-serif text-sm font-semibold text-foreground">{badge.label}</p>
                   <p className="text-xs leading-relaxed text-muted-foreground">{badge.word}</p>
+                  {earnedAt(badge.key) > 0 && (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Gardé le {new Date(earnedAt(badge.key)).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
+                    </p>
+                  )}
                 </div>
               </motion.li>
             ))}
           </ul>
         )}
+
+        <Link to="/moi/chemin" className="mt-4 block text-center text-sm font-medium text-primary-dark underline underline-offset-4">
+          Voir tout mon chemin
+        </Link>
 
         {upcoming.length > 0 && (
           <>

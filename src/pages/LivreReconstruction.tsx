@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowLeft, BookHeart, Download, Loader2, Sparkles } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { hideItem, readPortraitPrefs, savePortraitPrefs, showItem } from "@/lib/portrait";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -28,6 +29,8 @@ const LivreReconstruction = () => {
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [firstName, setFirstName] = useState<string | undefined>(undefined);
+  const [hidden, setHidden] = useState<string[]>([]);
+  const [savingChoice, setSavingChoice] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -42,14 +45,16 @@ const LivreReconstruction = () => {
           .order("created_at", { ascending: true }),
         supabase
           .from("transformation_portraits")
-          .select("year, month, overcome, developing, new_strengths, becoming")
+          .select("id, year, month, overcome, developing, new_strengths, becoming")
           .eq("user_id", user.id),
-        supabase.from("profiles").select("first_name").eq("user_id", user.id).maybeSingle(),
+        supabase.from("profiles").select("first_name, personalization_prefs").eq("user_id", user.id).maybeSingle(),
       ]);
       if (cancelled) return;
 
       const entries = (entriesRes.data ?? []) as JournalEntry[];
-      const portraits = (portraitsRes.data ?? []) as Portrait[];
+      // Sans les choix d'affichage, une relecture masquée pourrait réapparaître : on n'en montre aucune.
+      const portraits = (profileRes.error ? [] : portraitsRes.data ?? []) as Portrait[];
+      setHidden(readPortraitPrefs(profileRes.data?.personalization_prefs).hidden);
       setFirstName(profileRes.data?.first_name ?? undefined);
 
       const map = new Map<string, Chapter>();
@@ -86,21 +91,45 @@ const LivreReconstruction = () => {
     };
   }, [user]);
 
+  const isHidden = (p?: Portrait) => !!p && hidden.includes(`ai:${p.id}`);
+  // Ce que le livre contient réellement : une relecture masquée n'est ni comptée ni exportée.
+  const book = useMemo(
+    () =>
+      chapters
+        .map((ch) => (ch.portrait && hidden.includes(`ai:${ch.portrait.id}`) ? { ...ch, portrait: undefined } : ch))
+        .filter((ch) => ch.portrait || ch.entries.length || ch.victories.length),
+    [chapters, hidden],
+  );
+
   const totals = useMemo(() => {
     let entries = 0, victories = 0, portraits = 0;
-    for (const ch of chapters) {
+    for (const ch of book) {
       entries += ch.entries.length;
       victories += ch.victories.length;
       if (ch.portrait) portraits += 1;
     }
     return { entries, victories, portraits };
-  }, [chapters]);
+  }, [book]);
+
+  const toggleReading = async (portrait: Portrait) => {
+    if (!user || savingChoice) return;
+    setSavingChoice(true);
+    const key = `ai:${portrait.id}`;
+    try {
+      const next = await savePortraitPrefs(user.id, (p) => (isHidden(portrait) ? showItem(p, key) : hideItem(p, key)));
+      setHidden(next.portrait.hidden);
+    } catch {
+      toast({ title: "Ce n'est pas enregistré", description: "Vérifie ta connexion et réessaie.", variant: "destructive" });
+    } finally {
+      setSavingChoice(false);
+    }
+  };
 
   const handleExport = async () => {
-    if (exporting || chapters.length === 0) return;
+    if (exporting || book.length === 0) return;
     setExporting(true);
     try {
-      exportLivreReconstructionPdf(chapters, { firstName });
+      exportLivreReconstructionPdf(book, { firstName });
       toast({ title: "Livre exporté 📖", description: "Ton PDF a été téléchargé." });
     } catch (e) {
       toast({
@@ -135,14 +164,14 @@ const LivreReconstruction = () => {
             Mon Livre de Reconstruction 📖
           </h1>
           <p className="text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
-            Tes pages de journal, tes portraits et tes petites victoires, rassemblés mois par mois.
+            Tes pages de journal, tes petites victoires et tes anciennes relectures, rassemblées mois par mois.
             Un récit doux de qui tu deviens.
           </p>
         </motion.div>
 
         {!loading && chapters.length > 0 && (
           <div className="mt-6 grid grid-cols-3 gap-2 text-center">
-            <Stat label="Chapitres" value={chapters.length} />
+            <Stat label="Chapitres" value={book.length} />
             <Stat label="Pages" value={totals.entries + totals.victories} />
             <Stat label="Portraits" value={totals.portraits} />
           </div>
@@ -151,7 +180,7 @@ const LivreReconstruction = () => {
         <div className="mt-6 flex justify-center">
           <Button
             onClick={handleExport}
-            disabled={exporting || loading || chapters.length === 0}
+            disabled={exporting || loading || book.length === 0}
             size="lg"
             className="rounded-full"
           >
@@ -205,7 +234,7 @@ const LivreReconstruction = () => {
                       </h2>
                     </div>
                     <div className="text-xs text-muted-foreground text-right space-y-0.5">
-                      {ch.portrait && <p>🌸 Portrait</p>}
+                      {ch.portrait && !isHidden(ch.portrait) && <p>🌸 Relecture IA</p>}
                       {ch.victories.length > 0 && <p>✦ {ch.victories.length} victoire{ch.victories.length > 1 ? "s" : ""}</p>}
                       {ch.entries.length > 0 && <p>📝 {ch.entries.length} page{ch.entries.length > 1 ? "s" : ""}</p>}
                     </div>
@@ -213,13 +242,21 @@ const LivreReconstruction = () => {
 
                   {isOpen && (
                     <div className="px-4 pb-5 space-y-5 border-t border-primary/10 pt-4">
-                      {ch.portrait && (
-                        <Section title="Portrait du mois">
+                      {ch.portrait && !isHidden(ch.portrait) && (
+                        <Section title="Relecture du mois">
+                          <p className="mb-3 text-xs text-muted-foreground">
+                            Interprétation de l'IA, écrite auparavant. Ce ne sont pas des faits.
+                          </p>
                           <PortraitBlock label="Ce que tu as surmonté" text={ch.portrait.overcome} />
                           <PortraitBlock label="Ce que tu développes" text={ch.portrait.developing} />
                           <PortraitBlock label="Tes nouvelles forces" text={ch.portrait.new_strengths} />
                           <PortraitBlock label="La femme que tu deviens" text={ch.portrait.becoming} />
                         </Section>
+                      )}
+                      {ch.portrait && (
+                        <Button type="button" variant="ghost" size="sm" disabled={savingChoice} onClick={() => void toggleReading(ch.portrait!)}>
+                          {isHidden(ch.portrait) ? "Réafficher la relecture de l'IA" : "Masquer cette relecture"}
+                        </Button>
                       )}
 
                       {ch.victories.length > 0 && (

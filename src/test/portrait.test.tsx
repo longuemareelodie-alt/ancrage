@@ -161,18 +161,6 @@ describe("Écran Mon portrait", () => {
     expect(db.read).not.toContain("private_journal_entries");
   });
 
-  it("garde les anciennes relectures, signalées comme interprétation de l'IA et masquables", async () => {
-    db.rows.transformation_portraits = [
-      { id: "p1", year: 2026, month: 6, overcome: "Ancien texte", developing: "—", new_strengths: "—", becoming: "—" },
-    ];
-    renderPage();
-    expect(await screen.findByText("Interprétation de l'IA")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Masquer cette relecture" }));
-    expect(await screen.findByRole("button", { name: "Réafficher la relecture de juin 2026" })).toBeInTheDocument();
-    expect(screen.queryByText("Ancien texte")).not.toBeInTheDocument();
-    expect(db.rows.transformation_portraits).toHaveLength(1);
-  });
-
   it("masque puis réaffiche une information", async () => {
     renderPage();
     fireEvent.click(await screen.findByRole("button", { name: "Masquer : Sortie d'école" }));
