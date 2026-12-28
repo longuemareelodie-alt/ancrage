@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import PathTimeline from "@/components/moi/PathTimeline";
+import LoadError from "@/components/LoadError";
 
 type Timeline = {
   before_text: string;
@@ -43,6 +44,8 @@ const FriseEvolution = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
   const [timeline, setTimeline] = useState<Timeline>({ before_text: "", storm_text: "", today_text: "" });
   const [editMode, setEditMode] = useState(false);
@@ -59,6 +62,9 @@ const FriseEvolution = () => {
         .eq("user_id", user.id)
         .maybeSingle();
       if (cancelled) return;
+      // Sans lecture réussie, pas de saisie : elle remplacerait le texte enregistré.
+      setLoadFailed(!!tlRes.error);
+      if (tlRes.error) return setLoading(false);
       const tl = tlRes.data ?? { before_text: "", storm_text: "", today_text: "" };
       setTimeline(tl);
       setDraft(tl);
@@ -68,7 +74,7 @@ const FriseEvolution = () => {
       setLoading(false);
     })();
     return () => { cancelled = true; };
-  }, [user]);
+  }, [user, attempt]);
 
   const handleSave = async () => {
     if (!user || saving) return;
@@ -121,7 +127,9 @@ const FriseEvolution = () => {
         </motion.div>
 
         {loading ? (
-          <p className="mt-10 text-center text-sm text-muted-foreground">Chargement…</p>
+          <p role="status" className="mt-10 text-center text-sm text-muted-foreground">Chargement…</p>
+        ) : loadFailed ? (
+          <LoadError what="ta frise" onRetry={() => setAttempt((n) => n + 1)} />
         ) : editMode ? (
           <OnboardingForm
             draft={draft}

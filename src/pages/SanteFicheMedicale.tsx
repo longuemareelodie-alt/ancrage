@@ -7,6 +7,7 @@ import { ArrowLeft, Save, QrCode, Eye, RefreshCw, Copy, Check, AlertTriangle, Pr
 import { toast } from "sonner";
 import { QRCodeSVG } from "qrcode.react";
 import { EmergencySheetView, type EmergencySheet } from "./FicheUrgencePublique";
+import LoadError from "@/components/LoadError";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -85,6 +86,8 @@ const SanteFicheMedicale = () => {
   const navigate = useNavigate();
   const [record, setRecord] = useState<Record>(emptyRecord);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
   const [showQR, setShowQR] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
@@ -109,14 +112,16 @@ const SanteFicheMedicale = () => {
       .select("*")
       .eq("user_id", user.id)
       .maybeSingle()
-      .then(({ data }) => {
+      .then(({ data, error }) => {
+        // Sans lecture réussie, aucun formulaire : un enregistrement écraserait la fiche.
+        setLoadFailed(!!error);
         if (data) {
           setRecord(normalize(data));
           loadAccesses((data as any).id);
         }
         setLoading(false);
       });
-  }, [user]);
+  }, [user, attempt]);
 
   const persist = async (next: Record, okMsg: string) => {
     if (!user) return;
@@ -175,6 +180,10 @@ const SanteFicheMedicale = () => {
 
   if (loading) {
     return <div className="flex min-h-screen items-center justify-center"><p className="text-muted-foreground">Chargement...</p></div>;
+  }
+
+  if (loadFailed) {
+    return <LoadError what="ta fiche d'urgence" onRetry={() => { setLoading(true); setAttempt((n) => n + 1); }} />;
   }
 
   const printQR = () => {
@@ -338,8 +347,8 @@ const SanteFicheMedicale = () => {
 };
 
 const Field = ({ label, value, onChange, type = "text", placeholder, multiline }: { label: string; value: string; onChange: (v: string) => void; type?: string; placeholder?: string; multiline?: boolean; }) => (
-  <div>
-    <label className="text-[11px] font-medium text-muted-foreground">{label}</label>
+  <label className="block min-w-0">
+    <span className="text-[11px] font-medium text-muted-foreground">{label}</span>
     {multiline ? (
       <textarea
         value={value}
@@ -357,7 +366,7 @@ const Field = ({ label, value, onChange, type = "text", placeholder, multiline }
         className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/30"
       />
     )}
-  </div>
+  </label>
 );
 
 export default SanteFicheMedicale;
