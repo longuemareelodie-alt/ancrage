@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
+import AccountExistsNotice from "@/components/AccountExistsNotice";
 import {
   Dialog,
   DialogContent,
@@ -42,8 +43,12 @@ const KlarnaPayButton = ({ promoCode = null, className }: Props) => {
     country: "FR",
   });
 
-  const update = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
+  const [accountExists, setAccountExists] = useState(false);
+
+  const update = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm((f) => ({ ...f, [k]: e.target.value }));
+    if (k === "email") setAccountExists(false);
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,7 +61,8 @@ const KlarnaPayButton = ({ promoCode = null, className }: Props) => {
       toast.error("Saisis une adresse email valide pour activer ton compte après le paiement.");
       return;
     }
-    await startPayment({
+    setAccountExists(false);
+    const started = await startPayment({
       promoCode,
       guestEmail: user ? undefined : normalizeCheckoutEmail(form.email),
       method: "klarna",
@@ -69,6 +75,7 @@ const KlarnaPayButton = ({ promoCode = null, className }: Props) => {
         country: form.country.trim().toUpperCase(),
       },
     });
+    if (started === "account_exists") setAccountExists(true);
   };
 
   return (
@@ -150,6 +157,7 @@ const KlarnaPayButton = ({ promoCode = null, className }: Props) => {
               placeholder="FR"
             />
           </div>
+          {accountExists && <AccountExistsNotice />}
           <DialogFooter>
             <Button type="submit" disabled={loading} className="w-full">
               {loading ? (

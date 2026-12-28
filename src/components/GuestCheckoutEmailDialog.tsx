@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
+import AccountExistsNotice from "@/components/AccountExistsNotice";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,13 +17,14 @@ import { isValidCheckoutEmail, normalizeCheckoutEmail } from "@/lib/checkoutEmai
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (email: string) => Promise<boolean>;
+  onSubmit: (email: string) => Promise<boolean | "account_exists">;
   loading?: boolean;
 }
 
 const GuestCheckoutEmailDialog = ({ open, onOpenChange, onSubmit, loading = false }: Props) => {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [accountExists, setAccountExists] = useState(false);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -31,8 +33,10 @@ const GuestCheckoutEmailDialog = ({ open, onOpenChange, onSubmit, loading = fals
       return;
     }
     setError(null);
+    setAccountExists(false);
     const started = await onSubmit(normalizeCheckoutEmail(email));
-    if (started) onOpenChange(false);
+    if (started === "account_exists") setAccountExists(true);
+    else if (started) onOpenChange(false);
   };
 
   return (
@@ -55,7 +59,10 @@ const GuestCheckoutEmailDialog = ({ open, onOpenChange, onSubmit, loading = fals
               required
               maxLength={254}
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setAccountExists(false);
+              }}
               placeholder="toi@exemple.fr"
               aria-describedby={error ? "guest-checkout-email-error" : undefined}
               aria-invalid={Boolean(error)}
@@ -63,6 +70,7 @@ const GuestCheckoutEmailDialog = ({ open, onOpenChange, onSubmit, loading = fals
             />
             {error && <p id="guest-checkout-email-error" className="text-sm text-destructive">{error}</p>}
           </div>
+          {accountExists && <AccountExistsNotice />}
           <DialogFooter>
             <Button type="submit" disabled={loading} className="w-full">
               {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}

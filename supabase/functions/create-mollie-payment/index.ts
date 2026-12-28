@@ -8,6 +8,7 @@ import {
 import { buildPaymentQuote } from "../_shared/paymentQuote.ts";
 import { redactEmails } from "../_shared/redact.ts";
 import { safeRedirectUrl } from "../_shared/redirectUrl.ts";
+import { guestCheckoutRefusal } from "../_shared/guestCheckout.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -136,6 +137,12 @@ Deno.serve(async (req) => {
       // shared catalog — adding a non-guest product is a one-line opt-out.
       return jsonResponse({ error: "guest_not_allowed_for_product", product: productKey }, 400);
     }
+
+    // An address that already has an account must sign in before paying.
+    // Same match as the webhook uses (profiles.email, set by the server only).
+    const refusal = await guestCheckoutRefusal(isGuest, effectiveEmail, (email) =>
+      serviceClient.from("profiles").select("user_id").eq("email", email).limit(1));
+    if (refusal) return jsonResponse({ error: refusal.error }, refusal.status);
 
     // ---- Promo code validation (server-authoritative) ----
     // Promos only apply to the premium product.

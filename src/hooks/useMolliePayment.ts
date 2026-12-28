@@ -78,6 +78,9 @@ export const useMolliePayment = () => {
         return false;
       }
 
+      // The calling form explains it and offers to sign in.
+      if (structuredError === "account_exists") return "account_exists" as const;
+
       if (structuredError === "guest_email_required") {
         toast.error("Email invalide. Vérifie l'orthographe.");
         return false;
