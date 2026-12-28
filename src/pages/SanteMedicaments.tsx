@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import SectionBlock from "@/components/SectionBlock";
 import { ArrowLeft, Plus, Trash2, Save, Pill, Clock, X } from "lucide-react";
 import { toast } from "sonner";
+import MemberPicker, { type OwnMember } from "@/components/famille/MemberPicker";
 
 interface Medication {
   id: string;
@@ -14,9 +15,10 @@ interface Medication {
   schedule_times: string[];
   active: boolean;
   notes: string;
+  profile_id: string | null;
 }
 
-const empty = { name: "", dosage: "", frequency: "", schedule_times: [] as string[], notes: "" };
+const empty = { name: "", dosage: "", frequency: "", schedule_times: [] as string[], notes: "", profile_id: null as string | null };
 
 const SanteMedicaments = () => {
   const { user } = useAuth();
@@ -25,18 +27,39 @@ const SanteMedicaments = () => {
   const [editing, setEditing] = useState<typeof empty | null>(null);
   const [newTime, setNewTime] = useState("08:00");
   const [saving, setSaving] = useState(false);
+  const [members, setMembers] = useState<OwnMember[]>([]);
+  const [filter, setFilter] = useState<string | null>(null);
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
+  const [params, setParams] = useSearchParams();
 
   const load = async () => {
     if (!user) return;
-    const { data } = await supabase
-      .from("medications")
-      .select("id, name, dosage, frequency, schedule_times, active, notes")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false });
-    if (data) setItems(data as any);
+    const [list, family] = await Promise.all([
+      supabase
+        .from("medications")
+        .select("id, name, dosage, frequency, schedule_times, active, notes, profile_id")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
+      supabase.from("family_medical_profiles").select("id, first_name").eq("user_id", user.id).order("created_at"),
+    ]);
+    if (list.error || family.error) return setLoadState("error");
+    setItems((list.data ?? []) as any);
+    setMembers((family.data ?? []) as OwnMember[]);
+    setLoadState("ready");
   };
 
   useEffect(() => { load(); }, [user]);
+
+  // Depuis la fiche d'un membre : le formulaire s'ouvre déjà à son nom.
+  const wanted = params.get("pour");
+  useEffect(() => {
+    if (!wanted || !members.some((m) => m.id === wanted)) return;
+    setEditing({ ...empty, profile_id: wanted });
+    setParams({}, { replace: true });
+  }, [wanted, members, setParams]);
+
+  const nameOf = (id: string | null) => members.find((m) => m.id === id)?.first_name;
+  const shown = filter ? items.filter((i) => i.profile_id === filter) : items;
 
   const save = async () => {
     if (!user || !editing || !editing.name) return;
@@ -48,6 +71,7 @@ const SanteMedicaments = () => {
       frequency: editing.frequency,
       schedule_times: editing.schedule_times,
       notes: editing.notes,
+      profile_id: editing.profile_id,
     });
     if (error) toast.error("Erreur lors de l'enregistrement");
     else {
@@ -59,7 +83,8 @@ const SanteMedicaments = () => {
   };
 
   const remove = async (id: string) => {
-    await supabase.from("medications").delete().eq("id", id);
+    const { error } = await supabase.from("medications").delete().eq("id", id);
+    if (error) return toast.error("Suppression impossible.");
     setItems((p) => p.filter((i) => i.id !== id));
   };
 
@@ -98,6 +123,14 @@ const SanteMedicaments = () => {
 
         {editing && (
           <div className="mb-4 space-y-3 rounded-2xl bg-card p-4 shadow-sm">
+            <MemberPicker
+              members={members}
+              value={editing.profile_id}
+              onChange={(id) => setEditing({ ...editing, profile_id: id })}
+              label="Pour qui ?"
+              emptyLabel="Non précisé"
+              hint="Ce choix ne se modifie plus ensuite. Les proches autorisés à voir la santé de ce membre verront ce traitement."
+            />
             <input
               type="text"
               value={editing.name}
@@ -166,16 +199,28 @@ const SanteMedicaments = () => {
         )}
 
         <div className="space-y-3">
-          {items.length === 0 && !editing && (
+          {items.some((i) => i.profile_id) && (
+            <MemberPicker members={members} value={filter} onChange={setFilter} label="Voir" emptyLabel="Tout le monde" />
+          )}
+          {loadState === "error" && (
+            <p role="alert" className="py-4 text-center text-sm">
+              Impossible de charger les traitements.
+              <button type="button" onClick={load} className="ml-2 font-semibold underline">Réessayer</button>
+            </p>
+          )}
+          {loadState === "ready" && shown.length === 0 && !editing && (
             <p className="py-8 text-center text-sm text-muted-foreground">Aucun médicament enregistré.</p>
           )}
-          {items.map((m) => (
+          {shown.map((m) => (
             <div key={m.id} className="rounded-2xl bg-card p-4 shadow-sm">
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
                     <Pill className="h-4 w-4 text-primary" />
                     <p className="text-sm font-semibold">{m.name}</p>
+                    {nameOf(m.profile_id) && (
+                      <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold text-secondary-foreground">{nameOf(m.profile_id)}</span>
+                    )}
                   </div>
                   {m.dosage && <p className="mt-1 text-xs text-muted-foreground">{m.dosage} — {m.frequency}</p>}
                   {m.schedule_times.length > 0 && (

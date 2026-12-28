@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { celebrate } from "@/lib/gentleBadges";
 import {
   Users, Plus, Syringe, FileText, Heart, AlertTriangle, Pill, Stethoscope,
-  Trash2, Pencil, ChevronRight, Calendar, Phone, PlusCircle, ExternalLink, HeartPulse,
+  Trash2, Pencil, ChevronRight, Phone, PlusCircle, ExternalLink, HeartPulse, Search,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { openPrivateFileInNewTab } from "@/lib/privateFiles";
@@ -21,6 +21,9 @@ import { toast } from "sonner";
 import { format, differenceInDays, differenceInYears } from "date-fns";
 import { fr } from "date-fns/locale";
 import { listSharedFamilyProfiles } from "@/lib/familyProfiles";
+import { useFamilyData } from "@/hooks/useFamilyData";
+import { searchFamily, upcomingItems } from "@/lib/familyOverview";
+import { SearchResults, UpcomingList } from "@/components/famille/FamilyCards";
 
 interface Profile {
   id: string;
@@ -86,6 +89,15 @@ export default function Famille() {
   const [detailFor, setDetailFor] = useState<Profile | null>(null);
   const [sharedProfiles, setSharedProfiles] = useState<Profile[]>([]);
 
+  const overview = useFamilyData();
+  const upcoming = useMemo(() => (overview.data ? upcomingItems(overview.data) : []), [overview.data]);
+
+  /** Après un changement : la liste et la vue d'ensemble sont relues. */
+  const reloadAll = () => {
+    load();
+    overview.refetch();
+  };
+
   const load = async () => {
     if (!user) return;
     setLoading(true);
@@ -109,8 +121,22 @@ export default function Famille() {
     // eslint-disable-next-line
   }, [user?.id]);
 
-  // Depuis le « + » : « Ajouter un membre » ouvre directement le formulaire.
   const [params, setParams] = useSearchParams();
+  const query = params.get("q") ?? "";
+  const searching = query.trim().length >= 2;
+  const results = useMemo(
+    () => (overview.data && searching ? searchFamily(overview.data, query) : []),
+    [overview.data, query, searching],
+  );
+  const setQuery = (value: string) =>
+    setParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (value) next.set("q", value);
+      else next.delete("q");
+      return next;
+    }, { replace: true });
+
+  // Depuis le « + » : « Ajouter un membre » ouvre directement le formulaire.
   useEffect(() => {
     if (params.get("nouveau") === "1") {
       setNewProfileOpen(true);
@@ -118,16 +144,6 @@ export default function Famille() {
       setParams(params, { replace: true });
     }
   }, [params, setParams]);
-
-  // Rappels vaccinaux à venir
-  const upcomingVaccines = useMemo(() => {
-    const today = new Date();
-    return vaccinations
-      .filter((v) => v.next_due_date)
-      .map((v) => ({ v, days: differenceInDays(new Date(v.next_due_date!), today) }))
-      .filter((x) => x.days <= 60)
-      .sort((a, b) => a.days - b.days);
-  }, [vaccinations]);
 
   const removeProfile = async (id: string) => {
     if (!confirm("Supprimer ce profil et toutes ses données associées ?")) return;
@@ -137,6 +153,7 @@ export default function Famille() {
       return;
     }
     setProfiles((p) => p.filter((x) => x.id !== id));
+    overview.refetch();
     toast.success("Profil supprimé");
   };
 
@@ -150,23 +167,57 @@ export default function Famille() {
           </p>
         </motion.header>
 
-        {/* Alertes vaccins */}
-        {upcomingVaccines.length > 0 && (
-          <div className="mb-4 flex items-start gap-3 rounded-[20px] border border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-900/40 dark:bg-amber-950/30">
-            <Syringe className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-            <div className="text-sm">
-              <p className="font-semibold text-amber-900 dark:text-amber-200">
-                {upcomingVaccines.length} rappel{upcomingVaccines.length > 1 ? "s" : ""} de vaccin à prévoir
-              </p>
-              <p className="text-xs text-amber-800/80 dark:text-amber-300/80">
-                {upcomingVaccines.slice(0, 3).map((x) => {
-                  const p = profiles.find((pp) => pp.id === x.v.profile_id);
-                  const label = x.days < 0 ? `à prévoir depuis ${Math.abs(x.days)}j` : `dans ${x.days}j`;
-                  return `${p?.first_name || "?"} · ${x.v.vaccine_name} (${label})`;
-                }).join(" · ")}
-              </p>
-            </div>
+        <div className="relative mb-5">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Document, traitement, contact…"
+            aria-label="Rechercher dans ma famille"
+            className="h-11 rounded-full bg-card pl-11"
+          />
+        </div>
+
+        {overview.isError && (
+          <div role="alert" className="mb-4 rounded-[20px] border border-border bg-card px-5 py-4 text-sm text-foreground">
+            Impossible de charger les échéances et la recherche.
+            <button type="button" onClick={() => overview.refetch()} className="ml-2 font-semibold underline">Réessayer</button>
           </div>
+        )}
+        {overview.data?.sharedUnavailable && (
+          <p role="status" className="mb-4 text-xs text-muted-foreground">Les fiches partagées avec toi n'ont pas pu être chargées.</p>
+        )}
+
+        {searching ? (
+          overview.data ? <SearchResults results={results} /> : !overview.isError && <p className="text-sm text-muted-foreground">Recherche…</p>
+        ) : (
+        <>
+        {/* L'urgence à part du reste */}
+        <section aria-label="Urgence" className="mb-4 rounded-[20px] border-2 border-destructive/30 bg-card px-5 py-4">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+            <AlertTriangle className="h-4 w-4 text-destructive" /> Urgence
+          </h2>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {[
+              ["Ma fiche d'urgence", "/sante/fiche-medicale"],
+              ["Numéros utiles", "/sante/ressources"],
+            ].map(([label, to]) => (
+              <Link key={to} to={to} className="inline-flex min-h-10 items-center rounded-full border border-border bg-background px-4 text-xs font-semibold text-foreground">
+                {label}
+              </Link>
+            ))}
+            <a href="tel:112" className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-background px-4 text-xs font-semibold text-foreground">
+              <Phone className="h-3.5 w-3.5" /> 112
+            </a>
+          </div>
+        </section>
+
+        {upcoming.length > 0 && (
+          <section className="mb-4">
+            <h2 className="pb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Prochaines échéances</h2>
+            <UpcomingList items={upcoming} />
+          </section>
         )}
 
         {/* Santé de la famille : un seul centre, rattaché à chaque membre */}
@@ -187,7 +238,7 @@ export default function Famille() {
             {[
               ["Rendez-vous", "/sante/rendez-vous"],
               ["Traitements", "/sante/medicaments"],
-              ["Fiche d'urgence", "/sante/fiche-medicale"],
+              ["Agenda familial", "/organisation"],
             ].map(([label, to]) => (
               <Link
                 key={to}
@@ -319,6 +370,8 @@ export default function Famille() {
             </div>
           </section>
         )}
+        </>
+        )}
       </div>
 
 
@@ -328,7 +381,7 @@ export default function Famille() {
         profile={openProfile}
         onClose={() => { setNewProfileOpen(false); setOpenProfile(null); }}
         userId={user?.id}
-        onSaved={load}
+        onSaved={reloadAll}
       />
 
       {/* Détail profil */}
@@ -339,7 +392,7 @@ export default function Famille() {
         onDelete={async (p) => { await removeProfile(p.id); setDetailFor(null); }}
         vaccinations={vaccinations.filter((v) => v.profile_id === detailFor?.id)}
         documents={documents.filter((d) => d.profile_id === detailFor?.id)}
-        onVaccineChanged={load}
+        onVaccineChanged={reloadAll}
         userId={user?.id}
       />
     </div>

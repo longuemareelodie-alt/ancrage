@@ -24,7 +24,10 @@ import ChildCommSettings from "@/components/child/ChildCommSettings";
 import ChildSituations from "@/components/child/ChildSituations";
 import ChildEvolution from "@/components/child/ChildEvolution";
 import type { ChildComm } from "@/lib/childAdapt";
-import { getOwnedOrSharedFamilyProfile, listSharedFamilyProfiles } from "@/lib/familyProfiles";
+import { getOwnedOrSharedFamilyProfile } from "@/lib/familyProfiles";
+import { useFamilyData } from "@/hooks/useFamilyData";
+import { toMember, upcomingItems } from "@/lib/familyOverview";
+import { MemberUrgent, UpcomingList } from "@/components/famille/FamilyCards";
 import { useAuth } from "@/contexts/AuthContext";
 
 type Profile = {
@@ -75,7 +78,7 @@ const textToList = (v: string) =>
  * Fiche unique d'un membre : un parent pense « Léa », pas « ordonnances ».
  * Tout ce qui concerne une personne vit ici, en onglets, sans re-navigation.
  */
-const FicheMembre = () => {
+const FicheContent = () => {
   const { profileId } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -83,7 +86,8 @@ const FicheMembre = () => {
   const tab = params.get("onglet") ?? "apercu";
 
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [siblings, setSiblings] = useState<{ id: string; first_name: string }[]>([]);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const overview = useFamilyData();
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [supports, setSupports] = useState<Support[]>([]);
   const [docCount, setDocCount] = useState(0);
@@ -100,23 +104,30 @@ const FicheMembre = () => {
 
   const load = async () => {
     if (!user || !profileId) return;
-    const [access, { data: c }, { data: s }, { count }] = await Promise.all([
-      getOwnedOrSharedFamilyProfile<Profile>(user.id, profileId),
-      supabase
-        .from("child_contacts")
-        .select("id, name, role, phone, email, is_trusted")
-        .eq("profile_id", profileId)
-        .order("created_at"),
-      supabase
-        .from("autonomy_supports")
-        .select("id, title, support_type")
-        .eq("profile_id", profileId)
-        .order("updated_at", { ascending: false }),
-      supabase
-        .from("family_medical_documents")
-        .select("id", { count: "exact", head: true })
-        .eq("profile_id", profileId),
-    ]);
+    let access: { profile: Profile | null; isShared: boolean };
+    let c, s, count;
+    try {
+      [access, { data: c }, { data: s }, { count }] = await Promise.all([
+        getOwnedOrSharedFamilyProfile<Profile>(user.id, profileId),
+        supabase
+          .from("child_contacts")
+          .select("id, name, role, phone, email, is_trusted")
+          .eq("profile_id", profileId)
+          .order("created_at"),
+        supabase
+          .from("autonomy_supports")
+          .select("id, title, support_type")
+          .eq("profile_id", profileId)
+          .order("updated_at", { ascending: false }),
+        supabase
+          .from("family_medical_documents")
+          .select("id", { count: "exact", head: true })
+          .eq("profile_id", profileId),
+      ]);
+    } catch {
+      setStatus("error");
+      return;
+    }
     const prof = access.profile;
     setProfile(prof);
     setIsShared(access.isShared);
@@ -128,23 +139,11 @@ const FicheMembre = () => {
         soothers: listToText(prof.soothers ?? []),
         preferences: prof.preferences ?? "",
       });
-      if (access.isShared) {
-        const shared = await listSharedFamilyProfiles();
-        setSiblings(shared.filter((item) => item.user_id === prof.user_id));
-      } else {
-        const { data: all } = await supabase
-          .from("family_medical_profiles")
-          .select("id, first_name, user_id")
-          .eq("user_id", user.id)
-          .order("created_at");
-        setSiblings(all ?? []);
-      }
-    } else {
-      setSiblings([]);
     }
     setContacts(c ?? []);
     setSupports(s ?? []);
     setDocCount(count ?? 0);
+    setStatus("ready");
   };
 
   useEffect(() => {
@@ -194,7 +193,33 @@ const FicheMembre = () => {
     load();
   };
 
-  if (!profile) return <HubShell title="Fiche">{null}</HubShell>;
+  if (!profile) {
+    return (
+      <HubShell title="Fiche">
+        {status === "loading" ? (
+          <p className="text-sm text-muted-foreground">Chargement…</p>
+        ) : status === "error" ? (
+          <div role="alert" className="text-sm text-foreground">
+            Impossible de charger cette fiche.
+            <button type="button" onClick={load} className="ml-2 font-semibold underline">Réessayer</button>
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">Cette fiche n'est pas accessible avec ton compte.</p>
+        )}
+        <Link to="/famille" className="text-xs font-medium underline">Retour à ma famille</Link>
+      </HubShell>
+    );
+  }
+
+  const data = overview.data;
+  const members = data?.members ?? [];
+  // L'urgence vient de la fiche elle-même : visible même si le reste ne se charge pas.
+  const member = toMember(profile, isShared);
+  const upcoming = data ? upcomingItems(data, new Date(), profile.id) : [];
+  const medications = data?.medications.filter((m) => m.profile_id === profile.id) ?? [];
+  const appointments = upcoming.filter((i) => i.kind === "rdv");
+  const vaccines = upcoming.filter((i) => i.kind === "vaccin");
+  const carnet = data?.medicalEvents.filter((e) => e.profile_id === profile.id).slice(0, 3) ?? [];
 
   const chips = (label: string, values: string[]) =>
     values.length > 0 && (
@@ -232,22 +257,25 @@ const FicheMembre = () => {
         </p>
       )}
 
-      {siblings.length > 1 && (
-        <div className="-mx-1 flex gap-2 overflow-x-auto pb-1">
-          {siblings.map((s) => (
+      {members.length > 1 && (
+        <nav aria-label="Changer de membre" className="-mx-1 flex gap-2 overflow-x-auto pb-1">
+          {members.map((m) => (
             <Link
-              key={s.id}
-              to={"/famille/" + s.id}
-              className={`shrink-0 rounded-full border px-4 py-1.5 text-xs font-medium ${
-                s.id === profile.id
+              key={m.id}
+              to={`/famille/${m.id}?onglet=${tab}`}
+              replace
+              aria-current={m.id === profile.id ? "page" : undefined}
+              className={`inline-flex min-h-9 shrink-0 items-center rounded-full border px-4 text-xs font-medium ${
+                m.id === profile.id
                   ? "border-primary/50 bg-secondary/60 text-foreground"
                   : "border-border/70 text-muted-foreground"
               }`}
             >
-              {s.first_name}
+              {m.name}
+              {m.shared ? " · partagé" : ""}
             </Link>
           ))}
-        </div>
+        </nav>
       )}
 
       <div className="-mx-1 flex gap-1 overflow-x-auto border-b border-border/60 pb-0">
@@ -266,8 +294,22 @@ const FicheMembre = () => {
         ))}
       </div>
 
+      {overview.isError && (tab === "apercu" || tab === "sante") && (
+        <div role="alert" className="text-sm text-foreground">
+          Impossible de charger les échéances et les traitements.
+          <button type="button" onClick={() => overview.refetch()} className="ml-2 font-semibold underline">Réessayer</button>
+        </div>
+      )}
+
       {tab === "apercu" && (
         <div className="space-y-4 pt-2">
+          <MemberUrgent member={member} />
+          {upcoming.length > 0 && (
+            <section>
+              <h2 className="pb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">À venir</h2>
+              <UpcomingList items={upcoming} limit={3} showWho={false} />
+            </section>
+          )}
           <button
             onClick={() => setParams({ onglet: "jour" })}
             className="flex w-full items-center gap-4 rounded-[20px] border border-border/70 bg-card px-5 py-4 text-left"
@@ -288,7 +330,12 @@ const FicheMembre = () => {
             {chips("Centres d'intérêt", profile.interests ?? [])}
             {!profile.diagnosis_tags?.length &&
               !profile.sensitivities?.length &&
-              !profile.soothers?.length && (
+              !profile.soothers?.length && isShared && (
+                <p className="text-sm text-muted-foreground">Aucune information de ce type n'est partagée avec toi.</p>
+              )}
+            {!profile.diagnosis_tags?.length &&
+              !profile.sensitivities?.length &&
+              !profile.soothers?.length && !isShared && (
                 <p className="text-sm leading-relaxed text-muted-foreground">
                   Cette fiche est encore vide. Remplis l'onglet Profil : c'est ce qui te fera gagner
                   du temps le jour où quelqu'un d'autre devra s'occuper de {profile.first_name}.
@@ -308,7 +355,7 @@ const FicheMembre = () => {
               className="rounded-[20px] border border-border/70 bg-card px-3 py-4 text-center"
             >
               <FileText className="mx-auto h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
-              <span className="mt-2 block text-[11px] font-medium text-foreground">{docCount} docs</span>
+              <span className="mt-2 block text-[11px] font-medium text-foreground">{isShared && !docCount ? "Documents" : `${docCount} docs`}</span>
             </Link>
             <Link
               to={`/famille/${profile.id}/carnet`}
@@ -376,19 +423,84 @@ const FicheMembre = () => {
       )}
 
       {tab === "sante" && (
-        <div className="space-y-2 pt-2">
-          {[
-            { label: "Allergies", value: profile.allergies },
-            { label: "Traitements en cours", value: profile.current_treatments },
-            { label: "Diagnostics médicaux", value: profile.diagnoses },
-          ].map((b) => (
-            <div key={b.label} className="rounded-[20px] border border-border/70 bg-card px-5 py-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                {b.label}
+        <div className="space-y-4 pt-2">
+          <MemberUrgent member={member} />
+
+          {!data ? (
+            !overview.isError && <p className="text-sm text-muted-foreground">Chargement…</p>
+          ) : (
+          <>
+          {!member.healthShared ? null : (
+            <>
+              <section>
+                <h2 className="pb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Traitements suivis</h2>
+                {medications.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">Aucun traitement suivi rattaché à {profile.first_name}.</p>
+                ) : (
+                  <ul className="divide-y divide-border/60 rounded-[20px] border border-border/70 bg-card">
+                    {medications.map((m) => (
+                      <li key={m.id} className="px-4 py-3">
+                        <p className="text-sm font-medium text-foreground">{m.name}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {[m.dosage, m.frequency, (m.schedule_times ?? []).join(", ")].filter(Boolean).join(" · ")}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {!isShared && (
+                  <Link to={`/sante/medicaments?pour=${profile.id}`} className="inline-flex min-h-10 items-center gap-1 text-xs font-semibold text-foreground">
+                    <Plus className="h-3.5 w-3.5" /> Ajouter un traitement
+                  </Link>
+                )}
+              </section>
+
+              {vaccines.length > 0 && (
+                <section>
+                  <h2 className="pb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Rappels de vaccin</h2>
+                  <UpcomingList items={vaccines} showWho={false} />
+                </section>
+              )}
+            </>
+          )}
+
+          <section>
+            <h2 className="pb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Rendez-vous à venir</h2>
+            {appointments.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                {isShared ? "Aucun rendez-vous partagé avec toi." : `Aucun rendez-vous noté pour ${profile.first_name} sur 30 jours.`}
               </p>
-              <p className="mt-1.5 whitespace-pre-wrap text-sm text-foreground">{b.value || "—"}</p>
-            </div>
-          ))}
+            ) : (
+              <UpcomingList items={appointments} showWho={false} />
+            )}
+            {!isShared && (
+              <Link to={`/sante/rendez-vous?pour=${profile.id}`} className="inline-flex min-h-10 items-center gap-1 text-xs font-semibold text-foreground">
+                <Plus className="h-3.5 w-3.5" /> Ajouter un rendez-vous
+              </Link>
+            )}
+          </section>
+
+          </>
+          )}
+
+          {member.healthShared && (
+            <section>
+              <h2 className="pb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Autres informations médicales</h2>
+              <div className="divide-y divide-border/60 rounded-[20px] border border-border/70 bg-card">
+                {[
+                  { label: "Diagnostics médicaux", value: profile.diagnoses },
+                  { label: "Antécédents", value: member.history },
+                  ...(data ? [{ label: "Derniers événements du carnet", value: carnet.map((e) => `${new Date(e.event_date + "T12:00:00").toLocaleDateString("fr-FR")} · ${e.title}`).join("\n") }] : []),
+                ].map((b) => (
+                  <div key={b.label} className="px-4 py-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{b.label}</p>
+                    <p className="mt-1 whitespace-pre-wrap text-sm text-foreground">{b.value || "Non renseigné"}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
           <Link
             to={`/famille/${profile.id}/carnet`}
             className="flex items-center gap-4 rounded-[20px] border border-border/70 bg-card px-5 py-4"
@@ -568,6 +680,13 @@ const FicheMembre = () => {
       )}
     </HubShell>
   );
+};
+
+/** Une fiche par membre : en changeant de personne, rien de la précédente ne reste à l'écran. */
+const FicheMembre = () => {
+  const { profileId } = useParams();
+  const { user } = useAuth();
+  return <FicheContent key={`${user?.id}:${profileId}`} />;
 };
 
 export default FicheMembre;

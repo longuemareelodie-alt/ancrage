@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Fragment, useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import SectionBlock from "@/components/SectionBlock";
@@ -7,6 +7,8 @@ import { ArrowLeft, Plus, Trash2, Calendar, MapPin, Bell, Save, CalendarPlus, Do
 import { toast } from "sonner";
 import { buildGoogleCalendarUrl, downloadICS } from "@/lib/calendarExport";
 import VoiceDictationButton from "@/components/VoiceDictationButton";
+import MemberPicker, { type OwnMember } from "@/components/famille/MemberPicker";
+import { format } from "date-fns";
 
 interface Appointment {
   id: string;
@@ -14,9 +16,10 @@ interface Appointment {
   appointment_at: string;
   location: string;
   notes: string;
+  profile_id: string | null;
 }
 
-const empty = { title: "", date: "", time: "", location: "", notes: "" };
+const empty = { title: "", date: "", time: "", location: "", notes: "", profile_id: null as string | null };
 
 const SanteRendezVous = () => {
   const { user } = useAuth();
@@ -25,17 +28,54 @@ const SanteRendezVous = () => {
   const [editing, setEditing] = useState<typeof empty | null>(null);
   const [saving, setSaving] = useState(false);
 
+  const [members, setMembers] = useState<OwnMember[]>([]);
+  const [agenda, setAgenda] = useState<{ id: string; title: string; event_date: string }[]>([]);
+  const [filter, setFilter] = useState<string | null>(null);
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
+  const [params, setParams] = useSearchParams();
+
   const load = async () => {
     if (!user) return;
-    const { data } = await supabase
-      .from("appointments")
-      .select("id, title, appointment_at, location, notes")
-      .eq("user_id", user.id)
-      .order("appointment_at", { ascending: true });
-    if (data) setItems(data as any);
+    const [list, family, events] = await Promise.all([
+      supabase
+        .from("appointments")
+        .select("id, title, appointment_at, location, notes, profile_id")
+        .eq("user_id", user.id)
+        .order("appointment_at", { ascending: true }),
+      supabase.from("family_medical_profiles").select("id, first_name").eq("user_id", user.id).order("created_at"),
+      supabase.from("agenda_events").select("id, title, event_date").eq("user_id", user.id)
+        .gte("event_date", format(new Date(), "yyyy-MM-dd")).order("event_date"),
+    ]);
+    if (list.error || family.error) return setLoadState("error");
+    setItems((list.data ?? []) as any);
+    setMembers((family.data ?? []) as OwnMember[]);
+    setAgenda(events.data ?? []);
+    setLoadState("ready");
   };
 
   useEffect(() => { load(); }, [user]);
+
+  // Depuis la fiche d'un membre : le formulaire s'ouvre déjà à son nom.
+  const wanted = params.get("pour");
+  useEffect(() => {
+    if (!wanted || !members.some((m) => m.id === wanted)) return;
+    setEditing({ ...empty, profile_id: wanted });
+    setParams({}, { replace: true });
+  }, [wanted, members, setParams]);
+
+  const nameOf = (id: string | null) => members.find((m) => m.id === id)?.first_name;
+  /** Ce qui est déjà noté le jour choisi, pour ne pas le saisir deux fois. */
+  const sameDay = editing?.date
+    ? [
+        ...items.filter((a) => format(new Date(a.appointment_at), "yyyy-MM-dd") === editing.date),
+        ...agenda.filter((e) => e.event_date === editing.date),
+      ]
+    : [];
+
+  const visible = filter ? items.filter((i) => i.profile_id === filter) : items;
+  const now = Date.now();
+  const next = visible.filter((i) => new Date(i.appointment_at).getTime() >= now);
+  const done = visible.filter((i) => new Date(i.appointment_at).getTime() < now).reverse();
 
   const save = async () => {
     if (!user || !editing || !editing.title || !editing.date || !editing.time) return;
@@ -47,6 +87,7 @@ const SanteRendezVous = () => {
       appointment_at: iso,
       location: editing.location,
       notes: editing.notes,
+      profile_id: editing.profile_id,
     });
     if (error) toast.error("Erreur lors de l'enregistrement");
     else {
@@ -58,7 +99,8 @@ const SanteRendezVous = () => {
   };
 
   const remove = async (id: string) => {
-    await supabase.from("appointments").delete().eq("id", id);
+    const { error } = await supabase.from("appointments").delete().eq("id", id);
+    if (error) return toast.error("Suppression impossible.");
     setItems((p) => p.filter((i) => i.id !== id));
   };
 
@@ -86,6 +128,14 @@ const SanteRendezVous = () => {
 
         {editing && (
           <div className="mb-4 space-y-3 rounded-2xl bg-card p-4 shadow-sm">
+            <MemberPicker
+              members={members}
+              value={editing.profile_id}
+              onChange={(id) => setEditing({ ...editing, profile_id: id })}
+              label="Pour qui ?"
+              emptyLabel="Non précisé"
+              hint="Ce choix ne se modifie plus ensuite. Les proches autorisés à voir l'agenda de ce membre verront ce rendez-vous."
+            />
             <div className="flex items-center gap-2">
               <input
                 type="text"
@@ -113,6 +163,11 @@ const SanteRendezVous = () => {
                 className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/30"
               />
             </div>
+            {sameDay.length > 0 && (
+              <p role="status" className="rounded-lg bg-secondary px-3 py-2 text-xs text-secondary-foreground">
+                Déjà noté ce jour-là : {sameDay.map((e) => e.title).join(", ")}
+              </p>
+            )}
             <input
               type="text"
               value={editing.location}
@@ -149,17 +204,29 @@ const SanteRendezVous = () => {
         )}
 
         <div className="space-y-3">
-          {items.length === 0 && !editing && (
-            <p className="py-8 text-center text-sm text-muted-foreground">Aucun rendez-vous prévu.</p>
+          {items.some((i) => i.profile_id) && (
+            <MemberPicker members={members} value={filter} onChange={setFilter} label="Voir" emptyLabel="Tout le monde" />
           )}
-          {items.map((a) => {
+          {loadState === "error" && (
+            <p role="alert" className="py-4 text-center text-sm">
+              Impossible de charger les rendez-vous.
+              <button type="button" onClick={load} className="ml-2 font-semibold underline">Réessayer</button>
+            </p>
+          )}
+          {loadState === "ready" && next.length === 0 && !editing && (
+            <p className="py-6 text-center text-sm text-muted-foreground">Aucun rendez-vous prévu.</p>
+          )}
+          {[...next, ...done].map((a, index) => {
             const d = new Date(a.appointment_at);
             const past = d.getTime() < Date.now();
             return (
-              <div key={a.id} className={`rounded-2xl bg-card p-4 shadow-sm ${past ? "opacity-50" : ""}`}>
+              <Fragment key={a.id}>
+              {index === next.length && <h2 className="pt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Passés</h2>}
+              <div className={`rounded-2xl bg-card p-4 shadow-sm ${past ? "opacity-60" : ""}`}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1">
                     <p className="text-sm font-semibold">{a.title}</p>
+                    {nameOf(a.profile_id) && <p className="text-xs font-medium text-muted-foreground">Pour {nameOf(a.profile_id)}</p>}
                     <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
                       <Calendar className="h-3 w-3" />
                       {d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })} à{" "}
@@ -218,6 +285,7 @@ const SanteRendezVous = () => {
                   </button>
                 </div>
               </div>
+              </Fragment>
             );
           })}
         </div>

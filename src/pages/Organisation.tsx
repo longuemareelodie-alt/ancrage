@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import MemberPicker, { type OwnMember } from "@/components/famille/MemberPicker";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -261,6 +262,12 @@ function AgendaTab({ userId, onChange }: { userId: string; onChange: () => void 
   const [description, setDescription] = useState("");
   const [reminderOffset, setReminderOffset] = useState<number>(24);
   const [more, setMore] = useState(false);
+  const [members, setMembers] = useState<OwnMember[]>([]);
+  const [forMember, setForMember] = useState<string | null>(null);
+  useEffect(() => {
+    supabase.from("family_medical_profiles").select("id, first_name").eq("user_id", userId).order("created_at")
+      .then(({ data }) => setMembers((data ?? []) as OwnMember[]));
+  }, [userId]);
 
   const load = async () => {
     const { data } = await supabase.from("agenda_events").select("*").eq("user_id", userId).order("event_date").order("event_time", { nullsFirst: true });
@@ -271,10 +278,10 @@ function AgendaTab({ userId, onChange }: { userId: string; onChange: () => void 
 
   const add = async () => {
     if (!title || !date) return toast.error("Ajoute un titre et une date");
-    const { error } = await supabase.from("agenda_events").insert({ user_id: userId, title, event_date: date, event_time: time || null, location: location || null, category, description: description || null, reminder_offset_hours: reminderOffset });
+    const { error } = await supabase.from("agenda_events").insert({ user_id: userId, title, event_date: date, event_time: time || null, location: location || null, category, description: description || null, reminder_offset_hours: reminderOffset, profile_id: forMember });
     if (error) return toast.error(error.message);
     toast.success("Rendez-vous ajouté");
-    setTitle(""); setDate(""); setTime(""); setLocation(""); setDescription(""); setReminderOffset(24);
+    setTitle(""); setDate(""); setTime(""); setLocation(""); setDescription(""); setReminderOffset(24); setForMember(null);
     load();
   };
   const updateOffset = async (id: string, value: number) => {
@@ -311,6 +318,14 @@ function AgendaTab({ userId, onChange }: { userId: string; onChange: () => void 
         {more && (
           <div className="space-y-2">
             <Input placeholder="Lieu (optionnel)" value={location} onChange={(e) => setLocation(e.target.value)} className="rounded-full bg-background" />
+            <MemberPicker
+              members={members}
+              value={forMember}
+              onChange={setForMember}
+              label="Pour qui ?"
+              emptyLabel="Non précisé"
+              hint="Ce choix ne se modifie plus ensuite. Les proches autorisés à voir l'agenda de ce membre verront ce rendez-vous."
+            />
             <div className="flex flex-wrap gap-1.5">
               {EVENT_CATS.map((c) => (
                 <button

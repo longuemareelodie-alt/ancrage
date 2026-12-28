@@ -81,3 +81,9 @@
 ## Continuité de « Moi » (sans publication, sans migration)
 - [x] Chronologie réelle (chemin, frise), même jour sous les émotions, dates des petits moments, relectures dans le livre, Copilote sans « Moi » masqué ; tests ciblés.
 - [ ] Publication, sur accord.
+
+## Famille intelligente (sans migration, sans publication)
+- [x] Urgence à part, échéances, recherche familiale, fiches et passage entre membres, « Pour qui ? » sur rendez-vous et traitements, Copilote limité aux accès et espaces actifs ; tests d'isolation.
+- [ ] Publication, sur accord.
+- [ ] Rappels de traitement calculés en heure universelle (décalage possible en France) : correction proposée, attend l'accord.
+- [ ] Hors périmètre : un ancien message du module « Comment tu te sens » parle encore d'essai gratuit ; des tests de la page d'achat échouent.

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   ArrowLeft, FileText, Upload, Star, StarOff, Search, Trash2, Eye,
@@ -57,7 +57,8 @@ export default function DocumentsProfil() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [docs, setDocs] = useState<Doc[]>([]);
   const [loading, setLoading] = useState(true);
-  const [query, setQuery] = useState("");
+  const [searchParams] = useSearchParams();
+  const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
   const [filterType, setFilterType] = useState<string>("all");
   const [uploadOpen, setUploadOpen] = useState(false);
   const [editing, setEditing] = useState<Doc | null>(null);

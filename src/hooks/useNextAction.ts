@@ -18,7 +18,10 @@ import {
 import { isHighPriority, nextDayKey } from "@/lib/dayPlan";
 import { isOverloadedReview, matchesReviewTomorrow, readPreviousDayReview } from "@/lib/dayReview";
 import { heavyFeelingToday, nextGoalSteps } from "@/lib/personalContext";
-import { format, subDays } from "date-fns";
+import { addDays, format, parseISO, subDays } from "date-fns";
+import { fr } from "date-fns/locale";
+import { listSharedFamilyProfiles, type SharedFamilyProfile } from "@/lib/familyProfiles";
+import { scopeRows } from "@/lib/familyOverview";
 
 /**
  * ⚡ Prochaine action — le cœur de PULSE.
@@ -89,8 +92,17 @@ export function useNextAction(brainState: BrainState | null) {
       await loadSpaces();
       const moi = isSpaceActive("moi");
       const none = Promise.resolve({ data: [] as never[] });
+      // Espaces masqués : aucune suggestion familiale (ou santé), rien n'est lu pour elles.
+      const famille = isSpaceActive("famille");
+      const familySante = famille && isSpaceActive("sante");
+      // Ce qui m'est partagé, membre par membre ; en cas d'échec, seules mes données comptent.
+      const shared = famille
+        ? await listSharedFamilyProfiles().catch(() => [] as SharedFamilyProfile[])
+        : [];
+      const owners = [uid, ...new Set(shared.map((p) => p.user_id))];
+      const expiryFrom = format(subDays(new Date(), 30), "yyyy-MM-dd");
 
-      const [todos, appts, events, samples, profiles, vaccins, medEvents, skips, relances, habits, checks, planner, review, checkins, moods, goals] =
+      const [todos, rawAppts, rawEvents, samples, profiles, rawVaccins, rawMedEvents, skips, relances, habits, checks, planner, review, checkins, moods, goals, rawDocs] =
         await Promise.all([
           supabase
             .from("todo_items")
@@ -100,35 +112,39 @@ export function useNextAction(brainState: BrainState | null) {
             .limit(30),
           supabase
             .from("appointments")
-            .select("id, title, appointment_at, domain, profile_id")
+            .select("id, title, appointment_at, domain, profile_id, user_id")
+            .in("user_id", owners)
             .gte("appointment_at", new Date().toISOString())
             .lte("appointment_at", dayEnd)
             .order("appointment_at")
-            .limit(5),
+            .limit(20),
           supabase
             .from("agenda_events")
-            .select("id, title, event_time, domain")
+            .select("id, title, event_time, domain, profile_id, user_id")
+            .in("user_id", owners)
             .eq("event_date", iso)
             .order("event_time")
-            .limit(5),
+            .limit(20),
           supabase
             .from("pulse_action_durations")
             .select("source, domain, length_bucket, minutes")
             .order("created_at", { ascending: false })
             .limit(200),
           supabase.from("family_medical_profiles").select("id, first_name").limit(20),
-          supabase
+          familySante ? supabase
             .from("family_vaccinations")
-            .select("id, vaccine_name, next_due_date, profile_id")
+            .select("id, vaccine_name, next_due_date, profile_id, user_id")
+            .in("user_id", owners)
             .not("next_due_date", "is", null)
             .lte("next_due_date", horizon)
             .order("next_due_date")
-            .limit(10),
-          supabase
+            .limit(10) : none,
+          familySante ? supabase
             .from("family_medical_events")
-            .select("id, title, event_date, profile_id")
+            .select("id, title, event_date, profile_id, user_id")
+            .in("user_id", owners)
             .eq("event_date", iso)
-            .limit(10),
+            .limit(10) : none,
           // « Plus tard » : ce qui a été reporté aujourd'hui ne revient pas en tête.
           supabase
             .from("pulse_action_skips")
@@ -154,14 +170,29 @@ export function useNextAction(brainState: BrainState | null) {
             .eq("user_id", uid).order("updated_at", { ascending: false }).limit(1) : none,
           moi ? supabase.from("personal_goals").select("id, title, done, steps")
             .eq("user_id", uid).eq("done", false).order("updated_at", { ascending: false }).limit(10) : none,
+          famille ? supabase.from("family_medical_documents").select("id, file_name, expiry_date, profile_id, user_id")
+            .in("user_id", owners).gte("expiry_date", expiryFrom).lte("expiry_date", format(addDays(new Date(), 30), "yyyy-MM-dd"))
+            .order("expiry_date").limit(5) : none,
         ]);
 
       if (cancelled) return;
 
+      // Second filtre après les règles d'accès : mes lignes, ou celles d'un membre partagé.
+      const mineOrShared = <T extends { user_id?: string; profile_id?: string | null }>(rows: T[] | null) =>
+        scopeRows(rows, uid, shared);
+      const appts = { data: mineOrShared(rawAppts.data) };
+      const events = { data: mineOrShared(rawEvents.data) };
+      const vaccins = { data: mineOrShared(rawVaccins.data) };
+      const medEvents = { data: mineOrShared(rawMedEvents.data) };
+      const documents = mineOrShared(rawDocs.data);
+      const isForeign = (row: { user_id?: string }) => row.user_id !== uid;
+      const sharedIds = new Set<string>();
+
       const learn = (samples.data ?? []) as DurationSample[];
       const nameOf = new Map(
-        (profiles.data ?? []).map((p) => [p.id as string, (p.first_name as string) || null]),
+        [...shared, ...(profiles.data ?? [])].map((p) => [p.id as string, (p.first_name as string) || null]),
       );
+      const fiche = (profileId: string | null) => (profileId ? `/famille/${profileId}?onglet=sante` : "/famille");
 
       const items: (NextAction & { weight: number })[] = [];
 
@@ -194,62 +225,44 @@ export function useNextAction(brainState: BrainState | null) {
         });
       };
 
+      // Un élément partagé renvoie vers la fiche du membre, jamais vers mon agenda.
+      const calendar = (row: { user_id?: string; profile_id?: string | null }, id: string) => {
+        if (!isForeign(row)) return "/plus/organisation";
+        sharedIds.add(id);
+        return fiche(row.profile_id ?? null);
+      };
+
       (appts.data ?? []).forEach((a) =>
-        push(
-          "a",
-          "rdv",
-          a.id,
-          a.title,
-          (a.domain as PulseDomain) ?? guessDomain(a.title),
-          (a.profile_id as string | null) ?? null,
-          "/plus/organisation",
-          false,
-          0,
-        ),
+        push("a", "rdv", a.id, a.title, (a.domain as PulseDomain) ?? guessDomain(a.title),
+          (a.profile_id as string | null) ?? null, calendar(a, "a" + a.id), false, 0),
       );
 
       (events.data ?? []).forEach((e) =>
-        push(
-          "e",
-          "rdv",
-          e.id,
-          e.title,
-          (e.domain as PulseDomain) ?? guessDomain(e.title),
-          null,
-          "/plus/organisation",
-          false,
-          0,
-        ),
+        push("e", "rdv", e.id, e.title, (e.domain as PulseDomain) ?? guessDomain(e.title),
+          (e.profile_id as string | null) ?? null, calendar(e, "e" + e.id), false, 0),
       );
 
       // 👨‍👩‍👧 Parcours familial : ce qui arrive pour un enfant compte aussi.
-      (medEvents.data ?? []).forEach((m) =>
-        push(
-          "m",
-          "famille",
-          m.id,
-          m.title,
-          "sante",
-          (m.profile_id as string | null) ?? null,
-          "/famille",
-          false,
-          1,
-        ),
-      );
+      (medEvents.data ?? []).forEach((m) => {
+        if (isForeign(m)) sharedIds.add("m" + m.id);
+        push("m", "famille", m.id, m.title, "sante", (m.profile_id as string | null) ?? null,
+          fiche(m.profile_id as string | null), false, 1);
+      });
 
       (vaccins.data ?? []).forEach((v) => {
         const late = !!v.next_due_date && (v.next_due_date as string) < iso;
-        push(
-          "v",
-          "famille",
-          v.id,
-          `Vaccin ${v.vaccine_name} à prévoir`,
-          "sante",
-          (v.profile_id as string | null) ?? null,
-          "/famille",
-          false,
-          late ? 1 : 3,
-        );
+        if (isForeign(v)) sharedIds.add("v" + v.id);
+        push("v", "famille", v.id, `Vaccin ${v.vaccine_name} à prévoir`, "sante",
+          (v.profile_id as string | null) ?? null, fiche(v.profile_id as string | null), false, late ? 1 : 3);
+      });
+
+      documents.forEach((d) => {
+        const date = d.expiry_date as string;
+        if (isForeign(d)) sharedIds.add("d" + d.id);
+        push("d", "famille", d.id,
+          `Document « ${d.file_name} » : ${date < iso ? "expiré" : "expire"} le ${format(parseISO(date), "d MMMM", { locale: fr })}`,
+          null, (d.profile_id as string | null) ?? null,
+          d.profile_id ? `/famille/${d.profile_id}/documents` : "/famille", false, date < iso ? 1 : 3);
       });
 
       const dayPriorities = readDayPriorities(planner.data?.priorities);
@@ -300,7 +313,9 @@ export function useNextAction(brainState: BrainState | null) {
       });
 
       // 🌿 Habitudes : seulement quand la tête et la journée ont de la place.
-      const scheduledCount = (appts.data?.length ?? 0) + (events.data?.length ?? 0) + (medEvents.data?.length ?? 0);
+      // La charge du jour ne compte que mes propres rendez-vous.
+      const scheduledCount = [appts.data, events.data, medEvents.data]
+        .reduce((n, rows) => n + rows.filter((r) => !isForeign(r)).length, 0);
       if (canSuggestHabits(brainState, scheduledCount, dayPriorities.length)) {
         const done = new Set((checks.data ?? []).map((c) => c.habit_id as string));
         (habits.data ?? [])
@@ -340,7 +355,9 @@ export function useNextAction(brainState: BrainState | null) {
       });
       setQueue(pool.map(({ weight: _w, ...rest }) => ({
         ...rest,
-        reason: matchesReviewTomorrow(rest, previousReview)
+        reason: sharedIds.has(rest.id)
+          ? "Partagé avec toi"
+          : matchesReviewTomorrow(rest, previousReview)
           ? "En lien avec ton bilan d’hier"
           : scheduledCount >= 3 && _w > 2
             ? "Un petit pas pour une journée déjà remplie"

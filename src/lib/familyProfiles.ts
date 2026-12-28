@@ -29,6 +29,8 @@ export interface SharedFamilyProfile {
   picto_mode: string;
   picto_show_text: boolean;
   max_choices: number | null;
+  /** Vrai seulement si la catégorie santé m'est ouverte pour ce membre. */
+  health_shared: boolean;
 }
 
 const TEXT_FIELDS = [
@@ -60,6 +62,8 @@ export function normalizeSharedFamilyProfile(value: unknown): SharedFamilyProfil
     picto_mode: typeof row.picto_mode === "string" ? row.picto_mode : "parfois",
     picto_show_text: row.picto_show_text !== false,
     max_choices: typeof row.max_choices === "number" ? row.max_choices : null,
+    // La RPC n'envoie les champs santé que si l'accès est accordé.
+    health_shared: "allergies" in row,
   } as SharedFamilyProfile;
   for (const key of TEXT_FIELDS) {
     if (typeof row[key] === "string") result[key] = row[key] as never;
