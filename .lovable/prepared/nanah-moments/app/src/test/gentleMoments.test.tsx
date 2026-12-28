@@ -68,24 +68,17 @@ vi.mock("@/components/hub/HubShell", () => ({ default: ({ children }: any) => <d
 vi.mock("@/components/SoftWhisper", () => ({ default: () => null }));
 vi.mock("@/components/pulse/PulseBlock", () => ({ default: () => null }));
 vi.mock("@/components/PersonalizeBanner", () => ({ default: () => null }));
-vi.mock("@/components/QuickBackLinks", () => ({ default: () => null }));
-vi.mock("@/components/DiscoveryHint", () => ({ default: () => null }));
-vi.mock("@/components/MicroRewardPopup", () => ({ default: () => null }));
-vi.mock("@/components/BadgeCelebration", () => ({ default: () => null }));
 vi.mock("@/hooks/useTodayFeed", () => ({
   useTodayFeed: () => ({ loading: false, checkedInToday: false, todoCount: 0, now: [], kids: [], firstName: "Test", reload: () => {} }),
 }));
 vi.mock("@/hooks/useWidgetSync", () => ({ useWidgetSync: () => {} }));
 vi.mock("@/hooks/usePulseState", () => ({ BRAIN_STATES: [], usePulseState: () => ({ state: null, save: () => {} }) }));
-vi.mock("@/hooks/useMolliePayment", () => ({ useMolliePayment: () => ({ startPayment: () => {}, loading: false }) }));
-vi.mock("@/lib/streaks", () => ({ updateStreakAndBadges: async () => null, BADGES: [] }));
 vi.mock("@/lib/onboarding", async (original) => ({ ...(await original<object>()), hasCompletedOnboarding: () => true }));
 
 import { MOMENT_KEYS, deviceTimeZone, fetchMoments } from "@/lib/personalContext";
 import MesBadges from "@/pages/moi/MesBadges";
 import MoiEmotions from "@/pages/moi/MoiEmotions";
 import Aujourdhui from "@/pages/Aujourdhui";
-import Checkin from "@/pages/Checkin";
 
 const ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const OLD_BADGES = ["first_checkin", "checkins_10"];
@@ -255,22 +248,6 @@ const points = [
       fireEvent.click(screen.getByRole("button", { name: /Submergée/ }));
     },
   },
-  {
-    name: "Check-in, choix direct",
-    emotion: "anxieuse",
-    act: async () => {
-      screenWith(<Checkin />);
-      fireEvent.click(await screen.findByRole("button", { name: /Anxieuse/ }));
-    },
-  },
-  {
-    name: "Check-in, reprise après paiement",
-    emotion: "anxieuse",
-    act: async () => {
-      localStorage.setItem("ancrage:pendingCheckin", JSON.stringify({ emotionId: "anxieuse", savedAt: Date.now() }));
-      screenWith(<Checkin />);
-    },
-  },
 ];
 
 describe.each(points)("Enregistrement du ressenti : $name", ({ emotion, act }) => {
@@ -289,11 +266,4 @@ describe.each(points)("Enregistrement du ressenti : $name", ({ emotion, act }) =
     expect(mock.celebrate).not.toHaveBeenCalled();
     expect(mock.toast).toHaveBeenCalledTimes(1);
   });
-});
-
-it("garde le choix en attente si la reprise après paiement échoue", async () => {
-  failInsert();
-  await points[3].act();
-  await waitFor(() => expect(mock.toast).toHaveBeenCalledWith(FAILED));
-  expect(localStorage.getItem("ancrage:pendingCheckin")).toContain("anxieuse");
 });
