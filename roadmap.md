@@ -58,5 +58,7 @@
 
 ## Évolution 1 — Espace Moi connecté
 - [x] Portrait (faits séparés de l’IA), Copilote (émotion du jour, étapes d’objectifs, aide immédiate) et petits moments liés au compte ; 28 tests ciblés et essai téléphone réussis, sans migration ni déploiement.
-- [ ] Validation finale : contrôler les lectures privées et les écrans avec les deux comptes réels autorisés, sans données fictives ni modification des accès.
-- [ ] Conservation des petits moments : disparition après suppression de la source confirmée dans la logique ; correction côté Cloud suspendue en attente d’autorisation.
+- [x] Validation finale : 13 tables contrôlées avec les deux comptes réels autorisés ; lectures croisées vides, portraits conformes aux données disponibles, moments distincts (1 / 3), déconnexion et nouvelle session d’Élodie vérifiées ; aucune donnée fictive, migration ou déploiement.
+- [x] Conservation des petits moments : correction décrite seulement, conformément au choix de la propriétaire ; aucune modification des moments.
+- [ ] Validation complémentaire : objectifs et étapes, émotion du jour et portrait rempli attendent des données réellement renseignées par les comptes autorisés ; aucun de ces cas n’a été remplacé par une simulation.
+- [ ] Conservation durable des moments : recalcul après suppression et ancien stockage local non attribué au compte ; correction Cloud explicitement non autorisée, proposition uniquement.
