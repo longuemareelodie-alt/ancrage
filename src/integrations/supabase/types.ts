@@ -1349,6 +1349,7 @@ export type Database = {
       emotion_checkins: {
         Row: {
           created_at: string
+          device_timezone: string | null
           emotion: string
           emotion_type: string
           id: string
@@ -1357,6 +1358,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          device_timezone?: string | null
           emotion: string
           emotion_type?: string
           id?: string
@@ -1364,6 +1366,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          device_timezone?: string | null
           emotion?: string
           emotion_type?: string
           id?: string
@@ -3608,10 +3611,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _record_gentle_moments: {
+        Args: { _timezone?: string; _uid: string }
+        Returns: undefined
+      }
       _trigger_monthly_portraits: {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      _valid_timezone: { Args: { _tz: string }; Returns: boolean }
       accept_ambassador_contract: {
         Args: {
           _contract_hash?: string
@@ -3826,6 +3834,13 @@ export type Database = {
       set_my_iban: {
         Args: { _holder_name: string; _iban: string }
         Returns: Json
+      }
+      sync_gentle_moments: {
+        Args: { _timezone: string }
+        Returns: {
+          badge_key: string
+          earned_at: string
+        }[]
       }
       upsert_user_progress: {
         Args: { _completed_phases: number[] }

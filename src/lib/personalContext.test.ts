@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
-import { buildPortraitFacts, heavyFeelingToday, nextGoalSteps, unlockedMoments, type PortraitData } from "./personalContext";
+import { buildPortraitFacts, heavyFeelingToday, nextGoalSteps, type PortraitData } from "./personalContext";
 import { EMPTY_COPILOT_PROFILE, selectCopilotActions } from "./copilotProfile";
 import { helpNow } from "./helpNow";
 
@@ -61,13 +61,5 @@ describe("Copilote : contexte réel, rythme respecté", () => {
   it("ne redemande pas une émotion déjà notée aujourd'hui", () => {
     const result = helpNow("je suis fatigue", { family: [], contacts: [], supports: [], next: null, feelingNoted: true });
     expect(result.type === "answer" && result.others.map((o) => o.label)).toEqual(["Écrire dans mon journal"]);
-  });
-});
-
-describe("Mes petits moments", () => {
-  it("se déduisent des données du compte", () => {
-    const none = { journal: 0, emotions: 0, emotionDays: 0, supports: 0, children: 0, appointments: 0, goalsReached: 0 };
-    expect(unlockedMoments(none)).toEqual([]);
-    expect(unlockedMoments({ ...none, emotions: 3, emotionDays: 2 })).toEqual(["first_emotion"]);
   });
 });

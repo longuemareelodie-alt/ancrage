@@ -6,6 +6,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { emotions } from "@/data/emotions";
+import { GENTLE_BADGES } from "@/lib/gentleBadges";
 import { CHALLENGES } from "@/lib/onboarding";
 import { DIFFICULTY_OPTIONS, GOAL_OPTIONS, PLACE_OPTIONS } from "@/lib/spaces";
 
@@ -92,55 +93,40 @@ export function nextGoalSteps(goals: Pick<GoalRow, "id" | "title" | "done" | "st
 
 /* ─────────── Petits moments ─────────── */
 
-export type MomentCounts = {
-  journal: number;
-  emotions: number;
-  emotionDays: number;
-  supports: number;
-  children: number;
-  appointments: number;
-  goalsReached: number;
-};
+/** Les dix clés des petits moments. Les autres badges du compte n'en font pas partie. */
+export const MOMENT_KEYS = GENTLE_BADGES.map((b) => b.key);
 
-/** Les petits moments se déduisent des données du compte, pas de l'appareil. */
-export function unlockedMoments(c: MomentCounts): string[] {
-  const rules: [string, boolean][] = [
-    ["first_journal", c.journal > 0],
-    ["first_emotion", c.emotions > 0],
-    ["week_emotions", c.emotionDays >= 7],
-    ["first_routine", c.supports > 0],
-    ["ten_routines", c.supports >= 10],
-    ["first_child", c.children > 0],
-    ["first_appointment", c.appointments > 0],
-    ["first_goal", c.goalsReached > 0],
-  ];
-  return rules.filter(([, ok]) => ok).map(([key]) => key);
+/** Fuseau réellement déclaré par l'appareil ; `null` plutôt qu'une valeur inventée. */
+export function deviceTimeZone(): string | null {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+  } catch {
+    return null;
+  }
 }
 
-export async function fetchMomentCounts(uid: string): Promise<MomentCounts> {
-  const count = (table: "private_journal_entries" | "autonomy_supports" | "family_medical_profiles" | "appointments") =>
-    supabase.from(table).select("id", { count: "exact", head: true }).eq("user_id", uid);
-  const [journal, supports, children, appointments, goals, checkins] = await Promise.all([
-    count("private_journal_entries"),
-    count("autonomy_supports"),
-    count("family_medical_profiles"),
-    count("appointments"),
-    supabase.from("personal_goals").select("id", { count: "exact", head: true })
-      .eq("user_id", uid).eq("kind", "objectif").eq("done", true),
-    supabase.from("emotion_checkins").select("created_at", { count: "exact" })
-      .eq("user_id", uid).order("created_at").limit(1000),
-  ]);
-  const failed = [journal, supports, children, appointments, goals, checkins].find((r) => r.error);
-  if (failed) throw failed.error;
-  return {
-    journal: journal.count ?? 0,
-    supports: supports.count ?? 0,
-    children: children.count ?? 0,
-    appointments: appointments.count ?? 0,
-    goalsReached: goals.count ?? 0,
-    emotions: checkins.count ?? 0,
-    emotionDays: new Set((checkins.data ?? []).map((r) => new Date(r.created_at).toDateString())).size,
-  };
+/** La session doit être celle du compte demandé : sinon une liste vide passerait pour « aucun moment ». */
+async function assertSignedInAs(uid: string) {
+  const { data, error } = await supabase.auth.getSession();
+  if (error) throw error;
+  if (data.session?.user.id !== uid) throw new Error("Le compte connecté a changé");
+}
+
+export type Moments = { keys: string[]; syncPending: boolean };
+
+/**
+ * Seul l'historique enregistré par le serveur est affiché : aucun recalcul sur l'appareil.
+ * La synchronisation le complète ; son échec ne le masque jamais.
+ */
+export async function fetchMoments(uid: string): Promise<Moments> {
+  await assertSignedInAs(uid);
+  const timeZone = deviceTimeZone();
+  const syncPending = !timeZone || !!(await supabase.rpc("sync_gentle_moments", { _timezone: timeZone })).error;
+  const { data, error } = await supabase.from("user_badges").select("badge_key")
+    .eq("user_id", uid).in("badge_key", MOMENT_KEYS);
+  if (error) throw error;
+  await assertSignedInAs(uid);
+  return { keys: (data ?? []).map((row) => row.badge_key), syncPending };
 }
 
 /* ─────────── Mon portrait ─────────── */

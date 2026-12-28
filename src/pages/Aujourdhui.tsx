@@ -27,6 +27,7 @@ import rabbit from "@/assets/nanah/reference-rabbit.asset.json";
 import { celebrate } from "@/lib/gentleBadges";
 
 import { toast } from "@/hooks/use-toast";
+import { deviceTimeZone } from "@/lib/personalContext";
 import { getCachedAddressLabel, hasCompletedOnboarding, markOnboardingDone } from "@/lib/onboarding";
 
 /**
@@ -114,12 +115,19 @@ const Aujourdhui = () => {
     navigator.vibrate?.(12);
     const { data: auth } = await supabase.auth.getUser();
     const uid = auth.user?.id;
-    if (!uid) return;
-    await supabase.from("emotion_checkins").insert({
-      user_id: uid,
-      emotion: mood.id,
-      emotion_type: mood.type,
-    });
+    const { error } = uid
+      ? await supabase.from("emotion_checkins").insert({
+          user_id: uid,
+          emotion: mood.id,
+          emotion_type: mood.type,
+          device_timezone: deviceTimeZone(),
+        })
+      : { error: new Error("signed out") };
+    if (error) {
+      setSavedMood(null);
+      toast({ description: "Je n'ai pas pu enregistrer. Réessaie dans un instant." });
+      return;
+    }
     await supabase
       .from("profiles")
       .update({ last_emotion: mood.id, last_checkin_date: new Date().toISOString().slice(0, 10) })

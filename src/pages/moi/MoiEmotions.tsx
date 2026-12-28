@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import HubShell from "@/components/hub/HubShell";
 import { emotions } from "@/data/emotions";
+import { deviceTimeZone } from "@/lib/personalContext";
 import { ChevronRight } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
@@ -40,7 +41,13 @@ const MoiEmotions = () => {
     const uid = auth.user?.id;
     if (!uid) return;
     const type = emotions.find((e) => e.id === id)?.type ?? "positive";
-    await supabase.from("emotion_checkins").insert({ user_id: uid, emotion: id, emotion_type: type });
+    const { error } = await supabase
+      .from("emotion_checkins")
+      .insert({ user_id: uid, emotion: id, emotion_type: type, device_timezone: deviceTimeZone() });
+    if (error) {
+      toast({ description: "Je n'ai pas pu enregistrer. Réessaie dans un instant." });
+      return;
+    }
     await supabase
       .from("profiles")
       .update({ last_emotion: id, last_checkin_date: new Date().toISOString().slice(0, 10) })

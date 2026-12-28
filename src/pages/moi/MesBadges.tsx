@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { GENTLE_BADGES } from "@/lib/gentleBadges";
-import { fetchMomentCounts, unlockedMoments } from "@/lib/personalContext";
+import { fetchMoments } from "@/lib/personalContext";
 
 /**
  * « Mes petits moments » — les badges émotionnels.
@@ -17,9 +17,11 @@ const MesBadges = () => {
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ["moments", user?.id],
     enabled: !!user,
-    queryFn: async () => unlockedMoments(await fetchMomentCounts(user!.id)),
+    queryFn: () => fetchMoments(user!.id),
   });
-  const unlocked = data ?? [];
+  const unlocked = data?.keys ?? [];
+  // Historique affiché mais peut-être incomplet : ne rien conclure d'une liste vide.
+  const notUpToDate = isError || !!data?.syncPending;
   const done = GENTLE_BADGES.filter((b) => unlocked.includes(b.key));
   const upcoming = GENTLE_BADGES.filter((b) => !unlocked.includes(b.key));
 
@@ -40,7 +42,7 @@ const MesBadges = () => {
           </p>
         </header>
 
-        {isError ? (
+        {isError && !data ? (
           <p className="mt-5 rounded-2xl bg-primary/5 px-4 py-3 text-center text-sm text-muted-foreground">
             Je n'ai pas pu retrouver tes moments.{" "}
             <button type="button" onClick={() => void refetch()} className="font-medium text-foreground underline">
@@ -51,11 +53,21 @@ const MesBadges = () => {
           <p className="mt-5 text-center text-sm text-muted-foreground">Chargement…</p>
         ) : (
         <>
-        <p className="mt-5 rounded-2xl bg-primary/5 px-4 py-3 text-center font-serif text-sm text-primary/90">
-          {done.length === 0
-            ? "Ton premier moment arrive bientôt, sans rien forcer."
-            : `${done.length} moment${done.length > 1 ? "s" : ""} déjà traversé${done.length > 1 ? "s" : ""}.`}
-        </p>
+        {notUpToDate && (
+          <p role="status" className="mt-5 rounded-2xl bg-primary/5 px-4 py-3 text-center text-sm text-muted-foreground">
+            Tes derniers moments ne sont peut-être pas encore là.{" "}
+            <button type="button" onClick={() => void refetch()} className="font-medium text-foreground underline">
+              Réessayer
+            </button>
+          </p>
+        )}
+        {(done.length > 0 || !notUpToDate) && (
+          <p className="mt-5 rounded-2xl bg-primary/5 px-4 py-3 text-center font-serif text-sm text-primary/90">
+            {done.length === 0
+              ? "Ton premier moment arrive bientôt, sans rien forcer."
+              : `${done.length} moment${done.length > 1 ? "s" : ""} déjà traversé${done.length > 1 ? "s" : ""}.`}
+          </p>
+        )}
 
         {done.length > 0 && (
           <ul className="mt-5 space-y-2">
