@@ -5,6 +5,7 @@ import { Lock, Check, Infinity as InfinityIcon, ArrowRight, AlertCircle, Tag, X,
 import { useTranslation, Trans } from "react-i18next";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
+import { useSyncPaidAccess } from "@/hooks/useSyncPaidAccess";
 import { useMolliePayment } from "@/hooks/useMolliePayment";
 import { supabase } from "@/integrations/supabase/client";
 import { withRetry } from "@/lib/supabaseRetry";
@@ -24,6 +25,7 @@ const Paywall = () => {
   const { t } = useTranslation();
   const { startPayment, loading: paymentLoading } = useMolliePayment();
   const [isPaid, setIsPaid] = useState(false);
+  useSyncPaidAccess(isPaid);
   const [statusLoading, setStatusLoading] = useState<boolean>(!!user);
   const [profileCreatedAt, setProfileCreatedAt] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);

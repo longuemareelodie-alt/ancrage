@@ -38,7 +38,9 @@ Deno.serve(async (req) => {
       .from("premium_activation_log")
       .select("payment_id")
       .eq("payment_id", paymentId)
-      .eq("source", "create-mollie-payment")
+      // La ligne du devis change de « source » quand la confirmation la reprend :
+      // on la reconnaît à son devis, sinon un paiement confirmé devient introuvable.
+      .eq("raw->>quote_version", "1")
       .limit(1);
     if (knownError) return json({ error: "lookup_unavailable" }, 503);
     if (!known?.length) return json({ error: "payment_not_found" }, 404);

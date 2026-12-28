@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { CheckCircle, Sparkles, ArrowRight, Download, Loader2, BookOpen, Compass } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useSyncPaidAccess } from "@/hooks/useSyncPaidAccess";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import logo from "@/assets/logo-ancrage.png";
@@ -19,6 +20,7 @@ const PaymentSuccess = () => {
   const [latestPaymentId, setLatestPaymentId] = useState<string | null>(paymentIdFromUrl);
   
   const [downloadingInvoice, setDownloadingInvoice] = useState(false);
+  useSyncPaidAccess(accessConfirmed);
 
   useEffect(() => {
     // Célébration discrète : une vibration douce, jamais de confettis.

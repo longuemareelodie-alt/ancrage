@@ -68,14 +68,14 @@ Deno.serve(async (req) => {
   // 1. Get premium user ids.
   const { data: premiumProfiles, error: profErr } = await supabase
     .from("profiles")
-    .select("id")
+    .select("user_id")
     .eq("is_premium", true);
   if (profErr) {
     return new Response(JSON.stringify({ error: "profiles_query_failed", detail: profErr.message }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-  const premiumIds = new Set((premiumProfiles ?? []).map((p) => p.id));
+  const premiumIds = new Set((premiumProfiles ?? []).map((p) => p.user_id));
 
   // 2. Page through auth users (admin API).
   const candidates: Array<{ id: string; email: string; hasPassword: boolean; providers: string[] }> = [];
