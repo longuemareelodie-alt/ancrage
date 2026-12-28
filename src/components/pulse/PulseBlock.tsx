@@ -22,7 +22,7 @@ const PulseBlock = ({ onChange }: { onChange?: () => void }) => {
   const copilotFocused = useRef(false);
   const navigate = useNavigate();
   const { state, save } = usePulseState();
-  const { next, others, remaining, complete, skip, rename } = useNextAction(state);
+  const { next, others, remaining, loading, partial, complete, skip, rename, reload } = useNextAction(state);
   const { profile, savePreferences, saving } = useCopilotProfile();
   const direct = profile.preferences.tone === "direct";
   const [changing, setChanging] = useState(false);
@@ -40,7 +40,10 @@ const PulseBlock = ({ onChange }: { onChange?: () => void }) => {
 
   const handleDone = async () => {
     if (!next) return;
-    await complete(next);
+    if (!(await complete(next))) {
+      toast({ description: "Ça n'a pas pu être enregistré. Rien n'est coché." });
+      return;
+    }
     toast({ description: direct ? "C'est fait." : "C'est fait. Tu peux respirer." });
     onChange?.();
   };
@@ -53,7 +56,7 @@ const PulseBlock = ({ onChange }: { onChange?: () => void }) => {
         ? next.source === "tache"
           ? "C'est reporté à demain. Rien n'est perdu."
           : "C'est noté pour plus tard."
-        : "Je n'ai pas pu reporter cette tâche. Réessaie dans un instant.",
+        : "Je n'ai pas pu l'enregistrer. Réessaie dans un instant.",
     });
     if (saved) onChange?.();
   };
@@ -125,6 +128,13 @@ const PulseBlock = ({ onChange }: { onChange?: () => void }) => {
           ⚡ Prochaine action
         </p>
 
+        {partial && !loading && (
+          <p role="alert" className="mt-2 text-xs text-muted-foreground">
+            Je n'ai pas pu tout lire : cette suggestion peut être incomplète.{" "}
+            <button type="button" onClick={reload} className="min-h-9 font-semibold text-primary-dark underline">Réessayer</button>
+          </p>
+        )}
+
         {state === "ko" ? (
           <>
             <p className="mt-3 text-sm leading-relaxed text-foreground">
@@ -159,7 +169,7 @@ const PulseBlock = ({ onChange }: { onChange?: () => void }) => {
                 )}
                 <p className="mt-1 text-xs text-muted-foreground">
                   {next.minutes} min
-                  {next.learned ? " (d'après tes habitudes)" : ""}
+                  {next.learned ? " (d'après tes habitudes)" : " (estimation)"}
                   {remaining > 1 ? ` · ${remaining - 1} autre${remaining > 2 ? "s" : ""} ensuite` : ""}
                 </p>
                 {profile.preferences.guidance === "contexte" && next.reason && (
@@ -221,7 +231,9 @@ const PulseBlock = ({ onChange }: { onChange?: () => void }) => {
               </details>
             )}
           </>
-        ) : (
+        ) : loading ? (
+          <p role="status" className="mt-3 text-sm text-muted-foreground">Je regarde ta journée…</p>
+        ) : partial ? null : (
           <>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
               {profile.preferences.availableMinutes

@@ -1,5 +1,7 @@
 /**
  * « Éclosia m'aide maintenant » — moteur de correspondance fiable, sans IA.
+ * La réponse distingue ce qui est enregistré (`known`), ce qui manque
+ * (`missing`) et ce qui n'est qu'une proposition (`basis`, `steps`).
  * Lit uniquement les données du compte connecté (passées en contexte) et
  * renvoie UNE première aide, quelques options secondaires, ou UNE question.
  * Extensible : chaque règle est une fonction indépendante, testée dans l'ordre.
@@ -7,6 +9,8 @@
 import { isSpaceActive, type SpaceId } from "@/lib/spaces";
 import { matchSituation } from "@/data/situationTemplates";
 import { ficheMentioned } from "@/data/fiches";
+import { dayLoad, isHighPriority } from "@/lib/dayPlan";
+import { BRAIN_STATES, type BrainState } from "@/hooks/usePulseState";
 
 const SOCIAL_SITUATIONS = ["pousse", "frappe", "insulte", "objet-pris", "pas-jouer", "dispute", "calin-non", "secret", "non-pas-respecte"];
 
@@ -21,7 +25,21 @@ export type HelpContext = {
   feelingNoted?: boolean;
   /** Démarches en cours, avec la prochaine étape écrite par la personne. */
   demarches?: { id: string; title: string; step: string | null }[];
+  /** Jour local au format AAAA-MM-JJ. */
+  today?: string;
+  /** Tâches ouvertes et tâches cochées récemment. */
+  tasks?: { id: string; title: string; done: boolean; due_date: string | null; priority?: string | null }[];
+  /** Rendez-vous et événements à partir d'aujourd'hui. */
+  commitments?: { title: string; date: string; time: string | null }[];
+  /** `null` : pas notée aujourd'hui. Absent : non lue. */
+  energy?: BrainState | null;
+  /** Cartes rangées hors du Menu : on n'y renvoie pas de soi-même. */
+  hiddenMenu?: string[];
+  /** Faux si les rappels par e-mail sont coupés dans les Réglages. */
+  emailReminders?: boolean;
 };
+
+export type Known = { label: string; to: string };
 
 export type HelpAction =
   | { kind: "go"; label: string; to: string }
@@ -29,6 +47,8 @@ export type HelpAction =
   | { kind: "note"; label: string }
   | { kind: "task"; label: string }
   | { kind: "need"; label: string };
+
+export type FlexibleTask = { id: string; title: string };
 
 export type HelpResult =
   | { type: "question"; question: string; choices: { label: string; append: string }[] }
@@ -46,6 +66,14 @@ export type HelpResult =
       /** espace concerné mais masqué : on le signale, on ne l'active pas */
       hiddenSpace?: { id: SpaceId; label: string };
       caution?: string;
+      /** Faits lus dans les informations de la personne. */
+      known?: Known[];
+      /** Ce qui manque ou reste incertain. */
+      missing?: string[];
+      /** « notes » : la première action vient de ce qu'elle a écrit. */
+      basis?: "notes";
+      /** Tâches souples d'aujourd'hui qu'on peut proposer de reporter. */
+      lighten?: FlexibleTask[];
     };
 
 const norm = (v: string) =>
@@ -58,7 +86,7 @@ const fmt = (d: string | null) =>
 
 const W = {
   business: ["relanc", "activite", "client", "prospect", "business", "devis", "commande", "vente", "partenaire"],
-  overwhelm: ["trop de choses", "tete pleine", "perdue?", "sais pas par quoi", "sais plus quoi", "sais pas quoi faire", "quoi faire aujourd", "deborde", "submerge", "par ou commencer"],
+  overwhelm: ["trop de choses", "allege", "reorganis", "journee chargee", "tete pleine", "perdue?", "sais pas par quoi", "sais plus quoi", "sais pas quoi faire", "quoi faire aujourd", "deborde", "submerge", "par ou commencer"],
   dump: ["trop de choses en tete", "tete pleine", "plein la tete"],
   transition: ["refuse", "habiller", "chaussure", "partir", "depart", "crise", "colere", "hurle", "pleure", "bloque", "transition", "veut pas", "s oppose", "dents", "bain", "coucher", "ecran"],
   sante: ["medecin", "docteur", "pediatre", "dentiste", "ordonnance", "vaccin", "pharmacie", "traitement", "medicament", "orthophon", "psy", "kine", "hopital", "sante", "fievre", "malade"],
@@ -89,7 +117,99 @@ const FALLBACK_OTHERS: HelpAction[] = [
   { kind: "need", label: "Ajouter cette situation à mes besoins" },
 ];
 
+const frDay = (date: string) =>
+  new Date(`${date}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
+
+/** La charge du jour, en faits, et les tâches qu'on pourrait reporter. */
+function dayFacts(ctx: HelpContext): { known: Known[]; missing: string[]; lighten?: FlexibleTask[] } {
+  const known: Known[] = [];
+  const missing: string[] = [];
+  if (!ctx.today || !ctx.tasks || !ctx.commitments) return { known, missing };
+  const today = ctx.today;
+  const due = ctx.tasks.filter((x) => !x.done && x.due_date && x.due_date <= today);
+  const fixed = ctx.commitments.filter((x) => x.date === today).length;
+  known.push({ label: `${plural(fixed, "rendez-vous ou événement", "rendez-vous ou événements")} aujourd'hui`, to: "/organisation" });
+  known.push({ label: `${plural(due.length, "tâche", "tâches")} pour aujourd'hui ou en retard`, to: "/organisation" });
+  const energy = BRAIN_STATES.find((s) => s.id === ctx.energy);
+  if (energy) known.push({ label: `Énergie notée aujourd'hui : ${energy.label}`, to: "/aujourdhui" });
+  else if (ctx.energy === null) missing.push("Ton énergie du jour n'est pas notée.");
+
+  // L'urgent ne bouge pas : seules les tâches datées d'aujourd'hui, sans priorité haute.
+  const flexible = due.filter((x) => x.due_date === today && !isHighPriority(x.priority ?? null));
+  const heavy = ctx.energy === "sature" || ctx.energy === "ko" || dayLoad(ctx.energy ?? null, due.length, 0, fixed).crowded;
+  return { known, missing, lighten: heavy && flexible.length ? flexible.map(({ id, title }) => ({ id, title })) : undefined };
+}
+
+/** Mots qui ne disent rien du sujet d'une tâche ou d'un rendez-vous. */
+const FILLER = new Set([
+  "les", "des", "une", "mon", "mes", "son", "ses", "aux", "pour", "par", "avec", "sans", "sur", "dans", "chez", "que", "qui", "quoi",
+  "est", "suis", "pas", "plus", "moi", "toi", "elle", "lui", "faut", "dois", "veux", "besoin", "faire", "fais", "penser", "prevoir",
+  "prendre", "appeler", "rappeler", "envoyer", "demander", "preparer", "noter", "rendez", "vous", "rdv", "demain", "aujourd", "hui",
+  "semaine", "mois", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche", "tout", "trop", "tres", "bien", "encore",
+  "aussi", "chose", "choses", "cette", "cet", "ces", "enfant", "enfants", "fils", "fille", "petit", "petite", "sais", "avoir", "etre",
+]);
+const subject = (text: string, names: Set<string>) =>
+  norm(text).split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && !FILLER.has(w) && !names.has(w)).map((w) => w.replace(/s$/, ""));
+
+/** Ce qui est déjà noté sur le même sujet : pour ne pas le redemander ni le créer deux fois. */
+function alreadyNoted(input: string, ctx: HelpContext): Known[] {
+  const names = new Set([...ctx.family, ...ctx.contacts].map((p) => norm(p.first_name)));
+  const said = new Set(subject(input, names));
+  if (!said.size) return [];
+  const t = norm(input);
+  const person = ctx.family.find((p) => nameIn(t, p.first_name));
+  const same = (title: string) =>
+    subject(title, names).some((w) => said.has(w)) &&
+    // Le même sujet pour un autre membre de la famille n'est pas le même.
+    !(person && ctx.family.some((o) => o.id !== person.id && nameIn(norm(title), o.first_name)));
+
+  const appointments = (ctx.commitments ?? []).filter((x) => same(x.title)).map((x) => ({
+    label: `Déjà prévu : « ${x.title} » le ${frDay(x.date)}${x.time ? ` à ${x.time}` : ""}`,
+    to: "/organisation",
+  }));
+  const matching = (ctx.tasks ?? []).filter((x) => same(x.title));
+  const open = matching.filter((x) => !x.done).map((x) => ({
+    label: `Déjà dans tes tâches : « ${x.title} »${x.due_date ? `, pour le ${frDay(x.due_date)}` : ", sans date"}`,
+    to: "/organisation",
+  }));
+  const done = matching.filter((x) => x.done).map((x) => ({ label: `Déjà cochée : « ${x.title} »`, to: "/organisation" }));
+  return [...appointments, ...open, ...done].slice(0, 3);
+}
+
+const MODULE_PATHS: [string, string][] = [
+  ["/famille/coffre", "coffre"], ["/budget", "budget"], ["/ressources", "ressources"], ["/lies-autrement", "lies"],
+  ["/sante", "sante"], ["/autonomie", "autonomie"], ["/business", "business"], ["/organisation", "organisation"],
+];
+const SPACE_PATHS: [string, SpaceId][] = [
+  ["/famille/coffre", "organisation"], ["/moi", "moi"], ["/famille", "famille"], ["/sante", "sante"],
+  ["/organisation", "organisation"], ["/autonomie", "autonomie"], ["/business", "business"],
+];
+const under = (path: string, root: string) => path === root || path.startsWith(`${root}/`) || path.startsWith(`${root}?`);
+
+/** Aucun renvoi spontané vers un module rangé ou un espace masqué. */
+function respectHidden(result: Extract<HelpResult, { type: "answer" }>, hidden: string[]) {
+  const ranged = (a: HelpAction) => a.kind === "go" && MODULE_PATHS.some(([root, id]) => under(a.to, root) && hidden.includes(id));
+  const masked = (a: HelpAction) => {
+    if (a.kind !== "go") return false;
+    const space = SPACE_PATHS.find(([root]) => under(a.to, root))?.[1];
+    // L'espace dont elle parle elle-même reste ouvrable, avec la mention « masqué ».
+    return !!space && space !== result.hiddenSpace?.id && !isSpaceActive(space);
+  };
+  const others = result.others.filter((a) => !ranged(a) && !masked(a));
+  if (result.hiddenSpace || !(ranged(result.primary) || masked(result.primary))) return { ...result, others };
+  const primary: HelpAction = others.find((a) => a.kind === "task") ?? { kind: "task", label: "En faire une tâche" };
+  return { ...result, primary, others: others.filter((a) => a !== primary), resource: undefined, firstAction: "Le poser dans tes tâches" };
+}
+
 export function helpNow(input: string, ctx: HelpContext): HelpResult {
+  const result = match(input, ctx);
+  if (result.type !== "answer") return result;
+  const known = [...alreadyNoted(input, ctx), ...(result.known ?? [])];
+  return respectHidden({ ...result, ...(known.length ? { known } : {}) }, ctx.hiddenMenu ?? []);
+}
+
+function match(input: string, ctx: HelpContext): HelpResult {
   const t = norm(input.trim());
   const person = ctx.family.find((p) => nameIn(t, p.first_name));
   const childWords = /\b(mon fils|ma fille|mon enfant|mes enfants|le petit|la petite|mon bebe)\b/.test(t);
@@ -104,10 +224,12 @@ export function helpNow(input: string, ctx: HelpContext): HelpResult {
       lead: `${contact.first_name} est dans tes contacts Business.`,
       situation: "Relance Business",
       person: contact.first_name,
-      details: [
-        last ? `Dernier échange : ${last}` : "Pas encore d'échange noté",
-        contact.next_action ? `Prochaine action : ${contact.next_action}` : "",
-      ].filter(Boolean),
+      known: [
+        ...(last ? [{ label: `Dernier échange : ${last}`, to: "/business/contacts" }] : []),
+        ...(contact.next_action ? [{ label: `Prochaine action notée : ${contact.next_action}`, to: "/business/contacts" }] : []),
+      ],
+      ...(last ? {} : { missing: ["Aucun échange n'est encore noté pour ce contact."] }),
+      steps: ["Relire ce que vous vous êtes dit", "Écrire un message court", "Noter la suite"],
       firstAction: `Relancer ${contact.first_name}`,
       resource: "Fiche contact Business",
       primary: { kind: "relance", label: `Relancer ${contact.first_name}`, contactId: contact.id },
@@ -118,11 +240,14 @@ export function helpNow(input: string, ctx: HelpContext): HelpResult {
 
   // 2 — « Je ne sais plus quoi faire » / trop de choses en tête.
   if (has(t, W.overwhelm)) {
+    const facts = dayFacts(ctx);
     if (has(t, W.dump) || !ctx.next) {
       return {
         type: "answer",
         lead: "On fait simple aujourd'hui. ❤️",
         situation: "Tête trop pleine",
+        ...facts,
+        steps: ["Tout écrire, sans trier", "Choisir une seule chose", "Laisser le reste pour plus tard"],
         firstAction: "Tout sortir de ta tête, sans trier",
         resource: "Vider ma tête",
         primary: { kind: "go", label: "Vider ma tête", to: "/pulse/vider-ma-tete" },
@@ -136,6 +261,9 @@ export function helpNow(input: string, ctx: HelpContext): HelpResult {
       type: "answer",
       lead: "On fait simple aujourd'hui. ❤️",
       situation: "Besoin d'une seule priorité",
+      ...facts,
+      basis: "notes",
+      steps: ["Faire seulement celle-ci", "En commencer la plus petite partie", "Laisser le reste pour plus tard"],
       firstAction: `Ta prochaine action : ${ctx.next.title}`,
       primary: { kind: "go", label: "Commencer", to: ctx.next.to },
       others: [
@@ -208,6 +336,7 @@ export function helpNow(input: string, ctx: HelpContext): HelpResult {
       type: "answer",
       lead: "Tu suis déjà une démarche à ce sujet.",
       situation: demarche.title,
+      ...(demarche.step ? { basis: "notes" as const } : { missing: ["Aucune prochaine étape n'est notée pour cette démarche."] }),
       firstAction: demarche.step ?? "Ouvrir la démarche et noter la prochaine étape, si tu veux",
       resource: "Mes démarches",
       primary: { kind: "go", label: "Ouvrir ma démarche", to: `/ressources/demarches?ouvrir=${demarche.id}` },
@@ -222,6 +351,9 @@ export function helpNow(input: string, ctx: HelpContext): HelpResult {
       lead: "Je pense que ceci peut t'aider.",
       situation: "Rendez-vous / Santé",
       person: personLabel,
+      steps: has(t, W.call)
+        ? ["Choisir qui appeler", "Préparer tes questions", "Noter la date dès qu'elle est fixée"]
+        : ["Ouvrir la fiche concernée", "Noter ce qui manque"],
       firstAction: has(t, W.call) ? "Noter le rendez-vous ou le rappel" : "Retrouver les informations de santé",
       resource: person ? `Fiche de ${person.first_name}` : "Espace santé",
       primary: has(t, W.call)
@@ -254,6 +386,7 @@ export function helpNow(input: string, ctx: HelpContext): HelpResult {
       type: "answer",
       lead: "Je pense que ceci peut t'aider.",
       situation: "Ton activité",
+      steps: ["Choisir un contact", "Préparer un message court", "Noter la prochaine relance"],
       firstAction: "Retrouver tes contacts et relances",
       primary: { kind: "go", label: "Ouvrir Business", to: "/business" },
       others: [{ kind: "task", label: "En faire une tâche" }],
@@ -268,6 +401,7 @@ export function helpNow(input: string, ctx: HelpContext): HelpResult {
       lead: "Je pense que ceci peut t'aider.",
       situation: "Papiers / administratif",
       person: personLabel,
+      steps: ["Retrouver le document utile", "Repérer la date limite écrite dessus, s'il y en a une", "Choisir quand t'en occuper"],
       firstAction: "Retrouver ou déposer le document",
       resource: "Coffre-fort",
       primary: { kind: "go", label: "Ouvrir", to: "/famille/coffre" },
@@ -286,6 +420,7 @@ export function helpNow(input: string, ctx: HelpContext): HelpResult {
       lead: "Je pense que ceci peut t'aider.",
       situation: has(t, W.ecole) ? "École" : "Maison",
       person: personLabel,
+      steps: ["Écrire la chose en une phrase", "Choisir un jour, si tu veux", "La retrouver dans tes tâches"],
       firstAction: "Le poser dans ton organisation",
       primary: { kind: "task", label: "En faire une tâche" },
       others: [{ kind: "go", label: "Calendrier & tâches", to: "/organisation" }],
@@ -315,6 +450,7 @@ export function helpNow(input: string, ctx: HelpContext): HelpResult {
       type: "answer",
       lead: "Ça rejoint un objectif que tu as noté.",
       situation: goal.title,
+      ...(goal.step ? { basis: "notes" as const } : { missing: ["Aucune prochaine étape n'est notée pour cet objectif."] }),
       firstAction: goal.step ?? "Revoir cet objectif, sans rien t'imposer",
       resource: "Mes objectifs",
       primary: { kind: "go", label: "Ouvrir mes objectifs", to: "/moi/objectifs" },

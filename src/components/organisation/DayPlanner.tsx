@@ -55,6 +55,7 @@ export default function DayPlanner({ userId, onChange, onEditEvent, revision = 0
   const [timer, setTimer] = useState<number | null>(null);
   const [movingId, setMovingId] = useState<string | null>(null);
   const [recalculating, setRecalculating] = useState(false);
+  const [confirmingLighten, setConfirmingLighten] = useState(false);
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const saveRef = useRef<number>();
   const pRef = useRef(p);
@@ -122,6 +123,7 @@ export default function DayPlanner({ userId, onChange, onEditEvent, revision = 0
   }, [writePlanner]);
 
   const goToDay = async (next: Date) => {
+    setConfirmingLighten(false);
     await flushPlanner();
     setDay(next);
   };
@@ -188,6 +190,7 @@ export default function DayPlanner({ userId, onChange, onEditEvent, revision = 0
   const recalculateAfterDisruption = async () => {
     const flexible = postponableAfterDisruption(todos, key);
     if (!flexible.length || recalculating) return;
+    setConfirmingLighten(false);
     setRecalculating(true);
     const tomorrow = nextDayKey(key);
     const results = await Promise.all(flexible.map((task) =>
@@ -310,12 +313,27 @@ export default function DayPlanner({ userId, onChange, onEditEvent, revision = 0
             {plan.plannedMinutes > 0 ? ` · environ ${plan.plannedMinutes} min` : ""}
             {plan.later.length > 0 ? ` · ${plan.later.length} gardée${plan.later.length > 1 ? "s" : ""} pour plus tard` : ""}
           </p>
-          <button type="button" disabled={!flexibleCount || recalculating} onClick={() => void recalculateAfterDisruption()}
-            className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-primary/40 bg-card px-4 text-sm font-semibold text-foreground disabled:opacity-50">
-            <RefreshCw className={`h-4 w-4 ${recalculating ? "animate-spin" : ""}`} />
-            {recalculating ? "Recalcul…" : "Alléger après un imprévu"}
-          </button>
-          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">En un geste, les tâches souples passent au lendemain. Les rendez-vous et l'urgent ne bougent pas.</p>
+          {confirmingLighten ? (
+            <div role="group" aria-label="Confirmer le report" className="mt-3 rounded-2xl border border-primary/40 bg-card p-3">
+              <p className="text-sm font-semibold text-foreground">
+                Reporter {flexibleCount} tâche{flexibleCount > 1 ? "s" : ""} au lendemain ?
+              </p>
+              <ul className="mt-2 list-disc pl-5 text-sm text-foreground">
+                {postponableAfterDisruption(todos, key).map((task) => <li key={task.id} className="break-words">{task.title}</li>)}
+              </ul>
+              <div className="mt-3 flex gap-2">
+                <button type="button" onClick={() => void recalculateAfterDisruption()} className="min-h-[44px] flex-1 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">Confirmer</button>
+                <button type="button" onClick={() => setConfirmingLighten(false)} className="min-h-[44px] rounded-full border border-border px-4 text-sm font-semibold text-foreground">Annuler</button>
+              </div>
+            </div>
+          ) : (
+            <button type="button" disabled={!flexibleCount || recalculating} onClick={() => setConfirmingLighten(true)}
+              className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-primary/40 bg-card px-4 text-sm font-semibold text-foreground disabled:opacity-50">
+              <RefreshCw className={`h-4 w-4 ${recalculating ? "animate-spin" : ""}`} />
+              {recalculating ? "Recalcul…" : "Alléger après un imprévu"}
+            </button>
+          )}
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Les tâches souples passent au lendemain, après ta confirmation. Les rendez-vous et l'urgent ne bougent pas.</p>
         </div>
         <p role="status" className="mt-3 min-h-4 text-xs text-muted-foreground">
           {saveStatus === "saving" || savingPreferences ? "Enregistrement…" : saveStatus === "error" ? "Modification non enregistrée" : saveStatus === "saved" ? "Modifications enregistrées" : ""}

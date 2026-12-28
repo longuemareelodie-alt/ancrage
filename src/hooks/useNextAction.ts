@@ -16,6 +16,7 @@ import {
   selectCopilotActions,
 } from "@/lib/copilotProfile";
 import { isHighPriority, nextDayKey } from "@/lib/dayPlan";
+import { rescheduleFields } from "@/lib/organisation";
 import { isOverloadedReview, matchesReviewTomorrow, readPreviousDayReview } from "@/lib/dayReview";
 import { heavyFeelingToday, nextGoalSteps } from "@/lib/personalContext";
 import { addDays, format, parseISO, subDays } from "date-fns";
@@ -62,6 +63,8 @@ export function useNextAction(brainState: BrainState | null) {
   const { profile: copilotProfile } = useCopilotProfile();
   const [queue, setQueue] = useState<NextAction[]>([]);
   const [loading, setLoading] = useState(true);
+  /** Une lecture a échoué : la suggestion peut être incomplète. */
+  const [partial, setPartial] = useState(false);
   const [tick, setTick] = useState(0);
   /** Heure à laquelle chaque action a été présentée — sert à mesurer la durée réelle. */
   const shownAt = useRef<Record<string, number>>({});
@@ -176,6 +179,8 @@ export function useNextAction(brainState: BrainState | null) {
         ]);
 
       if (cancelled) return;
+      setPartial([todos, rawAppts, rawEvents, profiles, rawVaccins, rawMedEvents, skips, relances, habits, checks, planner, review, checkins, moods, goals, rawDocs]
+        .some((r) => !!(r as { error?: unknown }).error));
 
       // Second filtre après les règles d'accès : mes lignes, ou celles d'un membre partagé.
       const mineOrShared = <T extends { user_id?: string; profile_id?: string | null }>(rows: T[] | null) =>
@@ -387,78 +392,91 @@ export function useNextAction(brainState: BrainState | null) {
     if (head && !shownAt.current[head.id]) shownAt.current[head.id] = Date.now();
   }, [head]);
 
-  /** Action terminée → on enchaîne, et on retient combien de temps ça a pris. */
+  /**
+   * Action terminée → on enchaîne, et on retient combien de temps ça a pris.
+   * Renvoie `false`, sans rien retirer, si l'enregistrement n'a pas réussi.
+   */
   const complete = useCallback(async (action: NextAction) => {
-    setQueue((q) => q.filter((a) => a.id !== action.id));
-    navigator.vibrate?.(12);
+    const { data: auth } = await supabase.auth.getUser();
+    const uid = auth.user?.id;
+    if (!uid) return false;
+    // Jour local, comme les habitudes et les tâches.
+    const today = format(new Date(), "yyyy-MM-dd");
 
-    const started = shownAt.current[action.id];
-    delete shownAt.current[action.id];
-
-    if (action.source === "tache") {
-      await supabase.from("todo_items").update({ done: true }).eq("id", action.rowId);
-    } else if (action.source === "business" || action.source === "habitude") {
-      const { data: auth } = await supabase.auth.getUser();
-      const uid = auth.user?.id;
-      const today = new Date().toISOString().slice(0, 10);
-      if (uid && action.source === "business") {
-        await supabase
+    try {
+      if (action.source === "tache") {
+        const { data, error } = await supabase.from("todo_items").update({ done: true }).eq("id", action.rowId).select("id");
+        if (error || !data?.length) return false;
+      } else if (action.source === "business") {
+        const { data, error } = await supabase
           .from("business_contacts")
           .update({ last_exchange_date: today, followup_date: null, next_action: null })
-          .eq("id", action.rowId);
+          .eq("id", action.rowId)
+          .select("id");
+        if (error || !data?.length) return false;
+        // L'historique est secondaire : la relance, elle, est bien enregistrée.
         await supabase
           .from("business_interactions")
           .insert({ user_id: uid, contact_id: action.rowId, type: "relance" });
-      } else if (uid) {
-        await supabase
+      } else if (action.source === "habitude") {
+        const { error } = await supabase
           .from("habit_checks")
           .upsert({ user_id: uid, habit_id: action.rowId, day: today }, { onConflict: "habit_id,day" });
+        if (error) return false;
+      } else {
+        return false;
       }
+    } catch {
+      return false;
     }
+
+    setQueue((q) => q.filter((a) => a.id !== action.id));
+    navigator.vibrate?.(12);
+    const started = shownAt.current[action.id];
+    delete shownAt.current[action.id];
 
     // Mesure crédible seulement : entre 20 secondes et 1 h 30.
     if (started) {
       const minutes = (Date.now() - started) / 60000;
       if (minutes >= 0.33 && minutes <= 90) {
-        const { data: auth } = await supabase.auth.getUser();
-        if (auth.user) {
-          await supabase.from("pulse_action_durations").insert({
-            user_id: auth.user.id,
-            source: action.source,
-            domain: action.domain,
-            length_bucket: bucketOf(action.label),
-            minutes: Math.round(minutes * 10) / 10,
-          });
-        }
+        await supabase.from("pulse_action_durations").insert({
+          user_id: uid,
+          source: action.source,
+          domain: action.domain,
+          length_bucket: bucketOf(action.label),
+          minutes: Math.round(minutes * 10) / 10,
+        });
       }
     }
     emitPulseChange();
+    return true;
   }, []);
 
   /** Une tâche reportée change de date ; les autres actions passent simplement plus tard dans la file. */
   const skip = useCallback(
     async (action: NextAction) => {
-      const today = new Date().toISOString().slice(0, 10);
       if (action.source === "tache") {
-        const { error } = await supabase
+        const { data, error } = await supabase
           .from("todo_items")
-          .update({ due_date: nextDayKey(today) })
-          .eq("id", action.rowId);
-        if (error) return false;
+          .update(rescheduleFields(nextDayKey(format(new Date(), "yyyy-MM-dd"))))
+          .eq("id", action.rowId)
+          .select("id");
+        if (error || !data?.length) return false;
       }
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) return action.source === "tache";
+      const { error } = await supabase.from("pulse_action_skips").insert({
+        user_id: auth.user.id,
+        action_key: action.id,
+        source: action.source,
+        domain: action.domain,
+        length_bucket: bucketOf(action.label),
+        brain_state: brainState,
+      });
+      // Pour une tâche, la nouvelle date suffit ; sinon c'est ce repère qui compte.
+      if (error && action.source !== "tache") return false;
       setQueue((q) => [...q.filter((a) => a.id !== action.id), action]);
       navigator.vibrate?.(8);
-      const { data: auth } = await supabase.auth.getUser();
-      if (auth.user) {
-        await supabase.from("pulse_action_skips").insert({
-          user_id: auth.user.id,
-          action_key: action.id,
-          source: action.source,
-          domain: action.domain,
-          length_bucket: bucketOf(action.label),
-          brain_state: brainState,
-        });
-      }
       emitPulseChange();
       return true;
     },
@@ -472,11 +490,12 @@ export function useNextAction(brainState: BrainState | null) {
   const rename = useCallback(async (action: NextAction, label: string) => {
     const title = label.trim();
     if (!title || action.source !== "tache") return false;
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from("todo_items")
       .update({ title })
-      .eq("id", action.rowId);
-    if (error) return false;
+      .eq("id", action.rowId)
+      .select("id");
+    if (error || !data?.length) return false;
     setQueue((q) => q.map((a) => (a.id === action.id ? { ...a, label: title } : a)));
     navigator.vibrate?.(10);
     emitPulseChange();
@@ -492,6 +511,7 @@ export function useNextAction(brainState: BrainState | null) {
     others: queue.slice(1, 3),
     remaining: queue.length,
     loading,
+    partial,
     complete,
     skip,
     rename,
