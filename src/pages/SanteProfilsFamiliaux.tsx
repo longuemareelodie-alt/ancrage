@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { openPrivateFile } from "@/lib/privateFiles";
 import SectionBlock from "@/components/SectionBlock";
 import {
   ArrowLeft,
@@ -77,6 +78,8 @@ const SanteProfilsFamiliaux = () => {
   const [openId, setOpenId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [preview, setPreview] = useState<{ doc: DocItem; url: string } | null>(null);
+  // Libère l'aperçu dès qu'il est remplacé ou que l'écran se ferme.
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview.url); }, [preview]);
 
   useEffect(() => {
     if (!user) return;
@@ -220,8 +223,7 @@ const SanteProfilsFamiliaux = () => {
             <div className="flex items-center gap-2">
               <a
                 href={preview.url}
-                target="_blank"
-                rel="noopener noreferrer"
+                download={preview.doc.file_name}
                 onClick={(e) => e.stopPropagation()}
                 className="rounded-lg bg-white/10 p-2 hover:bg-white/20"
                 aria-label="Télécharger"
@@ -262,8 +264,7 @@ const SanteProfilsFamiliaux = () => {
                 <p className="mb-3">Aperçu non disponible pour ce type de fichier.</p>
                 <a
                   href={preview.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  download={preview.doc.file_name}
                   className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground"
                 >
                   <Download className="h-3.5 w-3.5" /> Télécharger
@@ -350,15 +351,12 @@ const ProfileCard = ({
   };
 
   const openDoc = async (doc: DocItem) => {
-    const { data, error } = await supabase.storage
-      .from("family-medical-docs")
-      .createSignedUrl(doc.storage_path, 300);
-    if (error || !data?.signedUrl) {
-      console.error("openDoc error", error);
-      toast.error("Lien indisponible");
+    const url = await openPrivateFile("family-medical-docs", doc.storage_path);
+    if (!url) {
+      toast.error("Document indisponible");
       return;
     }
-    onPreview(doc, data.signedUrl);
+    onPreview(doc, url);
   };
 
   const title =

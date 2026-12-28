@@ -3,9 +3,13 @@ import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { z } from 'zod';
 import { canSendFamilyInvitation } from '../../supabase/functions/send-family-invitation/invitationSendGate';
+import * as invitationText from '../../supabase/functions/send-family-invitation/invitationText';
+import * as redirectUrl from '../../supabase/functions/_shared/redirectUrl';
 let handler: (req: Request) => Promise<Response>;
 const getCaller = vi.fn(); const sendAppEmail = vi.fn(); const eq = vi.fn(); const maybeSingle = vi.fn();
 const chain = { select: vi.fn().mockReturnThis(), eq: eq.mockReturnThis(), maybeSingle };
+let inviterName = 'Camille';
+const profileChain = { select: () => profileChain, eq: () => profileChain, maybeSingle: async () => ({ data: { first_name: inviterName }, error: null }) };
 const cors = { 'Access-Control-Allow-Origin': '*' };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 const source = readFileSync('supabase/functions/send-family-invitation/index.ts', 'utf8');
@@ -15,7 +19,9 @@ new Function('require', 'exports', 'Deno', compiled)((name: string) => {
   if (name === 'zod') return { z };
   if (name.endsWith('/invitationSendGate.ts')) return { canSendFamilyInvitation };
   if (name.endsWith('/send-app-email.ts')) return { sendAppEmail };
-  if (name.endsWith('/caller.ts')) return { cors, json, getCaller, admin: () => ({ from: () => chain }), str: (v: unknown) => typeof v === 'string' ? v : null };
+  if (name.endsWith('/invitationText.ts')) return invitationText;
+  if (name.endsWith('/redirectUrl.ts')) return redirectUrl;
+  if (name.endsWith('/caller.ts')) return { cors, json, getCaller, admin: () => ({ from: (table: string) => table === 'profiles' ? profileChain : chain }) };
   throw new Error(`Dépendance non simulée : ${name}`);
 }, {}, { serve: (fn: typeof handler) => { handler = fn; } });
 const token = 'a'.repeat(48);
@@ -23,6 +29,7 @@ let inv: { email: string; personal_note: string; status: string; expires_at: str
 beforeEach(() => {
   vi.clearAllMocks(); eq.mockReturnValue(chain);
   getCaller.mockResolvedValue({ id: 'owner-test' });
+  inviterName = 'Camille';
   inv = { email: 'proche@example.invalid', personal_note: 'Mot fictif', status: 'pending', expires_at: '2099-01-01T00:00:00Z', revoked_at: null };
   maybeSingle.mockImplementation(async () => ({ data: inv, error: null }));
   sendAppEmail.mockResolvedValue({ error: null, sent: true });
@@ -67,7 +74,17 @@ describe('Nana — service d’envoi local, aucun e-mail réel', () => {
   it('conserve le résultat non envoyé et un lien sur le domaine autorisé', async () => {
     sendAppEmail.mockResolvedValue({ error: null, sent: false });
     expect(await (await handler(request({ token }, 'https://intrus.example'))).json()).toEqual({ success: true, sent: false });
-    expect(sendAppEmail).toHaveBeenCalledWith(expect.objectContaining({ templateData: expect.objectContaining({ inviteUrl: `https://www.digitalmamanlibre.com/invitation?token=${token}` }) }));
+    expect(sendAppEmail).toHaveBeenCalledWith(expect.objectContaining({ templateData: expect.objectContaining({ inviteUrl: `https://avecnanah.app/invitation?token=${token}` }) }));
+  });
+  it('compose le texte côté serveur et retire les liens', async () => {
+    inv.personal_note = 'Viens voir https://piege.example/x et piege.example ou ecris a moi@piege.example';
+    inviterName = 'Camille www.piege.example';
+    await handler(request({ token, inviterFirstName: 'Service client', roleLabel: 'Clique ici' }));
+    const data = sendAppEmail.mock.calls[0][0].templateData;
+    expect(data.personalNote).not.toMatch(/piege\.example|https?:|@/);
+    expect(data.inviterFirstName).not.toContain('.');
+    expect(data.inviterFirstName).not.toContain('Service');
+    expect(data.roleLabel).toBe('Proche');
   });
   it('ne confirme pas un échec d’envoi', async () => {
     sendAppEmail.mockResolvedValue({ error: new Error('échec fictif'), sent: false });

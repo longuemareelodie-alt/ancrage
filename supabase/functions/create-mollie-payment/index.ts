@@ -6,6 +6,8 @@ import {
   type ProductKey,
 } from "../_shared/productCatalog.ts";
 import { buildPaymentQuote } from "../_shared/paymentQuote.ts";
+import { redactEmails } from "../_shared/redact.ts";
+import { safeRedirectUrl } from "../_shared/redirectUrl.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -76,7 +78,7 @@ Deno.serve(async (req) => {
     }
 
     // Parse body: redirectUrl, promoCode, product, and (for guests) guestEmail
-    let redirectUrl = "https://ancrage.lovable.app/dashboard?payment=success";
+    let redirectUrl = safeRedirectUrl(null);
     // Mollie must always call our own webhook. Never let a checkout caller
     // choose an outbound destination.
     const webhookUrl = `${supabaseUrl}/functions/v1/mollie-webhook`;
@@ -88,7 +90,7 @@ Deno.serve(async (req) => {
 
     try {
       const body = await req.json();
-      if (body?.redirectUrl) redirectUrl = body.redirectUrl;
+      redirectUrl = safeRedirectUrl(body?.redirectUrl);
       if (typeof body?.promoCode === "string") rawPromoCode = body.promoCode;
       if (typeof body?.product === "string") rawProduct = body.product;
       if (typeof body?.guestEmail === "string") guestEmail = body.guestEmail.trim().toLowerCase();
@@ -278,10 +280,7 @@ Deno.serve(async (req) => {
 
     console.log("Creating Mollie payment:", JSON.stringify({
       user_id: authedUser?.id ?? null,
-      email: effectiveEmail,
       is_guest: isGuest,
-      redirectUrl,
-      webhookUrl,
       promo_code: promo ? normalizedPromo : null,
       final_cents: finalCents,
     }));
@@ -298,14 +297,14 @@ Deno.serve(async (req) => {
     const mollieData = await mollieRes.json();
 
     if (!mollieRes.ok) {
-      console.error("Mollie create payment error:", mollieRes.status, JSON.stringify(mollieData));
+      console.error("Mollie create payment error:", mollieRes.status, redactEmails(JSON.stringify(mollieData)));
       return jsonResponse({ error: "Failed to create payment", details: mollieData }, 502);
     }
 
     const checkoutUrl = mollieData._links?.checkout?.href;
 
     if (!checkoutUrl) {
-      console.error("No checkout URL in Mollie response:", JSON.stringify(mollieData));
+      console.error("No checkout URL in Mollie response:", redactEmails(JSON.stringify(mollieData)));
       return jsonResponse({ error: "No checkout URL returned" }, 502);
     }
 
@@ -351,7 +350,7 @@ Deno.serve(async (req) => {
       });
       if (!patchRes.ok) {
         const errBody = await patchRes.text();
-        console.warn("Mollie PATCH redirectUrl failed:", patchRes.status, errBody);
+        console.warn("Mollie PATCH redirectUrl failed:", patchRes.status, redactEmails(errBody));
       }
     } catch (e) {
       console.warn("Mollie PATCH redirectUrl error:", (e as Error)?.message);

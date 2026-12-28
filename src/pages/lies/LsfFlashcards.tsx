@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Brain, Check, RotateCcw, Shuffle, ChevronLeft, ChevronRight, PlayCircle, Eye, EyeOff } from "lucide-react";
 import LiesShell from "@/components/lies/LiesShell";
 import { LSF_THEMES } from "@/data/lsfCatalog";
-import { LSF_NEW_SIGNS, LSF_NEW_THEMES } from "@/data/lsfNewSigns";
+import { LSF_NEW_THEMES } from "@/data/lsfNewSigns";
+import { useLsfSigns } from "@/lib/lsfSigns";
+import LsfLoadState from "@/components/lies/LsfLoadState";
 import { lsfVideoUrl, elixSearchUrl } from "@/lib/lsfVideoUrl";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -20,36 +22,6 @@ type Card = {
 
 type Scope = "all" | "todo" | "learned";
 type ThemeFilter = "all" | string;
-
-const ALL_CARDS: Card[] = (() => {
-  const out: Card[] = [];
-  for (const t of LSF_THEMES) {
-    for (const s of t.signs) {
-      out.push({
-        key: s.key,
-        label: s.label,
-        gesture: s.gesture,
-        emoji: s.emoji,
-        themeSlug: t.slug,
-        themeTitle: t.title,
-        themeEmoji: t.emoji,
-      });
-    }
-  }
-  for (const s of LSF_NEW_SIGNS) {
-    const meta = LSF_NEW_THEMES.find((m) => m.slug === s.themeSlug)!;
-    out.push({
-      key: s.key,
-      label: s.label,
-      gesture: s.gesture,
-      emoji: s.emoji,
-      themeSlug: s.themeSlug,
-      themeTitle: meta.title,
-      themeEmoji: meta.emoji,
-    });
-  }
-  return out;
-})();
 
 const THEME_OPTIONS: { value: ThemeFilter; label: string; emoji: string }[] = [
   { value: "all", label: "Tous", emoji: "✨" },
@@ -74,6 +46,23 @@ const LsfFlashcards = () => {
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const catalog = useLsfSigns();
+  const allCards = useMemo<Card[]>(
+    () =>
+      catalog.signs.map((s) => {
+        const meta = LSF_THEMES.find((t) => t.slug === s.themeSlug);
+        return {
+          key: s.key,
+          label: s.label,
+          gesture: s.gesture,
+          emoji: s.emoji,
+          themeSlug: s.themeSlug,
+          themeTitle: meta?.title ?? "",
+          themeEmoji: meta?.emoji ?? "",
+        };
+      }),
+    [catalog.signs],
+  );
 
   // Charger la progression
   useEffect(() => {
@@ -89,13 +78,13 @@ const LsfFlashcards = () => {
 
   // Pool filtré
   const pool = useMemo(() => {
-    return ALL_CARDS.filter((c) => {
+    return allCards.filter((c) => {
       if (themeFilter !== "all" && c.themeSlug !== themeFilter) return false;
       if (scope === "todo" && learned.has(c.key)) return false;
       if (scope === "learned" && !learned.has(c.key)) return false;
       return true;
     });
-  }, [themeFilter, scope, learned]);
+  }, [allCards, themeFilter, scope, learned]);
 
   // Recalculer l'ordre quand le pool change de composition (taille ou clés)
   const poolSignature = useMemo(() => pool.map((c) => c.key).join("|"), [pool]);
@@ -108,9 +97,9 @@ const LsfFlashcards = () => {
 
   const cardsByKey = useMemo(() => {
     const m = new Map<string, Card>();
-    for (const c of ALL_CARDS) m.set(c.key, c);
+    for (const c of allCards) m.set(c.key, c);
     return m;
-  }, []);
+  }, [allCards]);
 
   const current = order.length > 0 ? cardsByKey.get(order[index]) : undefined;
   const total = order.length;
@@ -168,9 +157,9 @@ const LsfFlashcards = () => {
     setBusy(false);
   };
 
-  const totalAll = ALL_CARDS.length;
-  const learnedAll = ALL_CARDS.filter((c) => learned.has(c.key)).length;
-  const pctAll = Math.round((learnedAll / totalAll) * 100);
+  const totalAll = allCards.length;
+  const learnedAll = allCards.filter((c) => learned.has(c.key)).length;
+  const pctAll = totalAll ? Math.round((learnedAll / totalAll) * 100) : 0;
 
   return (
     <LiesShell
@@ -245,8 +234,10 @@ const LsfFlashcards = () => {
           </div>
         </div>
 
+        <LsfLoadState isLoading={catalog.isLoading} isError={catalog.isError} onRetry={catalog.retry} />
+
         {/* Carte */}
-        {!current ? (
+        {!allCards.length ? null : !current ? (
           <div className="rounded-2xl border border-dashed border-border p-8 text-center">
             <p className="text-sm text-muted-foreground">
               {scope === "todo"

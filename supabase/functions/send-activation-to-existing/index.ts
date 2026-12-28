@@ -12,6 +12,7 @@ import { sendAppEmail } from "../_shared/transactional-email-templates/send-app-
 //   - includeAll: include premium users even if they already have a password
 //                 (use with care — overrides their existing password flow)
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
+import { redactEmailsAndUrls } from '../_shared/redact.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -136,7 +137,7 @@ Deno.serve(async (req) => {
       results.push({ email: c.email, status: "sent" });
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
-      console.error("send-activation-to-existing failed", c.email, message);
+      console.error("send-activation-to-existing failed", c.id, redactEmailsAndUrls(message));
       results.push({ email: c.email, status: "error", error: message });
     }
   }

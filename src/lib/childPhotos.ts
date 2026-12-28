@@ -1,13 +1,14 @@
 import { supabase } from "@/integrations/supabase/client";
+import { openPrivateFile } from "@/lib/privateFiles";
 
-/** Photos personnalisées par enfant → { picto_key: signedUrl }. Bucket privé, URLs temporaires. */
+/** Photos personnalisées par enfant → { picto_key: adresse locale }. Droits revérifiés à chaque chargement. */
 export async function loadChildPhotos(profileId: string): Promise<Record<string, string>> {
   const { data } = await supabase.from("child_picto_photos").select("picto_key, storage_path").eq("profile_id", profileId);
   if (!data?.length) return {};
-  const { data: signed } = await supabase.storage.from("child-photos").createSignedUrls(data.map((d) => d.storage_path), 3600);
+  const urls = await Promise.all(data.map((d) => openPrivateFile("child-photos", d.storage_path)));
   const out: Record<string, string> = {};
   data.forEach((d, i) => {
-    const url = signed?.[i]?.signedUrl;
+    const url = urls[i];
     if (url) out[d.picto_key] = url;
   });
   return out;

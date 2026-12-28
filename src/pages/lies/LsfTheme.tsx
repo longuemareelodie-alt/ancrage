@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, Navigate } from "react-router-dom";
 import { Check, BookOpen, PlayCircle, Lock } from "lucide-react";
 import { lsfVideoUrl, elixSearchUrl } from "@/lib/lsfVideoUrl";
 import LiesShell from "@/components/lies/LiesShell";
 import { getThemeBySlug } from "@/data/lsfCatalog";
+import { useLsfSigns } from "@/lib/lsfSigns";
+import LsfLoadState from "@/components/lies/LsfLoadState";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
@@ -23,10 +25,15 @@ const LsfTheme = () => {
   const [unlockOpen, setUnlockOpen] = useState(false);
   const tier = useAccessTier();
   const limited = isFreemiumLimited(tier);
+  const catalog = useLsfSigns();
+  const signs = useMemo(
+    () => catalog.signs.filter((s) => s.collection === "base" && s.themeSlug === theme?.slug),
+    [catalog.signs, theme?.slug],
+  );
 
   useEffect(() => {
-    if (!user || !theme) return;
-    const keys = theme.signs.map((s) => s.key);
+    if (!user || !signs.length) return;
+    const keys = signs.map((s) => s.key);
     supabase
       .from("lsf_progress")
       .select("sign_key")
@@ -35,7 +42,7 @@ const LsfTheme = () => {
       .then(({ data }) => {
         if (data) setLearned(new Set(data.map((r) => r.sign_key)));
       });
-  }, [user, theme]);
+  }, [user, signs]);
 
   if (!theme) return <Navigate to="/lies-autrement/lsf" replace />;
 
@@ -73,8 +80,9 @@ const LsfTheme = () => {
       backTo="/lies-autrement/lsf"
       icon={<BookOpen className="h-6 w-6" />}
     >
+      <LsfLoadState isLoading={catalog.isLoading} isError={catalog.isError} onRetry={catalog.retry} />
       <div className="grid gap-3 sm:grid-cols-2">
-        {theme.signs.map((sign) => {
+        {signs.map((sign) => {
           const isLearned = learned.has(sign.key);
           const locked = limited && !FREEMIUM_FREE_LSF_KEYS.has(sign.key);
           return (

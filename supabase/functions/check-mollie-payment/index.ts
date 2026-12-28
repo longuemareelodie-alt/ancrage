@@ -1,3 +1,5 @@
+import { createClient } from "npm:@supabase/supabase-js@2.49.4";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -30,21 +32,29 @@ Deno.serve(async (req) => {
       return json({ error: "invalid_payment_id" }, 400);
     }
 
+    // Seuls les paiements créés par cette appli peuvent être consultés.
+    const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const { data: known, error: knownError } = await db
+      .from("premium_activation_log")
+      .select("payment_id")
+      .eq("payment_id", paymentId)
+      .eq("source", "create-mollie-payment")
+      .limit(1);
+    if (knownError) return json({ error: "lookup_unavailable" }, 503);
+    if (!known?.length) return json({ error: "payment_not_found" }, 404);
+
     const res = await fetch(`https://api.mollie.com/v2/payments/${paymentId}`, {
       headers: { Authorization: `Bearer ${mollieKey}` },
     });
     const data = await res.json();
     if (!res.ok) {
-      console.error("Mollie GET payment failed:", res.status, JSON.stringify(data));
-      return json({ error: "mollie_lookup_failed", details: data }, 502);
+      console.error("Mollie GET payment failed:", res.status);
+      return json({ error: "mollie_lookup_failed" }, 502);
     }
 
-    return json({
-      id: data.id,
-      status: data.status, // open | pending | paid | canceled | failed | expired | authorized
-      amount: data.amount,
-      metadata: data.metadata ?? null,
-    });
+    // L'écran de retour n'a besoin que de l'état : ni montant ni email.
+    // open | pending | paid | canceled | failed | expired | authorized
+    return json({ id: data.id, status: data.status });
   } catch (e) {
     console.error("check-mollie-payment error:", (e as Error)?.message);
     return json({ error: "internal_error" }, 500);

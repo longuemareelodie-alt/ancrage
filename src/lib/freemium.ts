@@ -16,7 +16,6 @@
  */
 
 import { useAuth } from "@/contexts/AuthContext";
-import { ALL_LSF_SIGNS } from "@/data/lsfCatalog";
 
 export type AccessTier = "guest" | "freemium" | "paid";
 
@@ -32,9 +31,7 @@ export const FREEMIUM_LIMITS = {
 export const FREEMIUM_FREE_EMOTION_KEYS = new Set<string>(["panique"]);
 
 /** Clés de signes LSF accessibles en freemium (2 / catalogue). */
-export const FREEMIUM_FREE_LSF_KEYS = new Set<string>(
-  ALL_LSF_SIGNS.slice(0, FREEMIUM_LIMITS.lsfSigns).map((s) => s.key),
-);
+export const FREEMIUM_FREE_LSF_KEYS = new Set<string>(["bebe-manger", "bebe-boire"]);
 
 /**
  * Hook central — renvoie le niveau d'accès courant.

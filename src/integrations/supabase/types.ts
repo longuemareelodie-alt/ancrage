@@ -1164,6 +1164,45 @@ export type Database = {
         }
         Relationships: []
       }
+      document_share_links: {
+        Row: {
+          created_at: string
+          document_id: string
+          expires_at: string
+          id: string
+          revoked_at: string | null
+          token_hash: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          document_id: string
+          expires_at: string
+          id?: string
+          revoked_at?: string | null
+          token_hash: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          document_id?: string
+          expires_at?: string
+          id?: string
+          revoked_at?: string | null
+          token_hash?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_share_links_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "family_medical_documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       email_send_log: {
         Row: {
           created_at: string
@@ -1298,6 +1337,25 @@ export type Database = {
           emotion_type?: string
           id?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      emotion_locked_steps: {
+        Row: {
+          copy_key: string
+          steps: NonNullable<Json>
+          variant: string
+        }
+        ComputedFields: never
+        Insert: {
+          copy_key: string
+          steps: NonNullable<Json>
+          variant: string
+        }
+        Update: {
+          copy_key?: string
+          steps?: NonNullable<Json>
+          variant?: string
         }
         Relationships: []
       }
@@ -2039,6 +2097,43 @@ export type Database = {
           learned_at?: string
           sign_key?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      lsf_signs: {
+        Row: {
+          collection: string
+          emoji: string
+          gesture: string
+          image_data: string | null
+          is_free: boolean
+          key: string
+          label: string
+          position: number
+          theme_slug: string
+        }
+        ComputedFields: never
+        Insert: {
+          collection: string
+          emoji: string
+          gesture: string
+          image_data?: string | null
+          is_free?: boolean
+          key: string
+          label: string
+          position: number
+          theme_slug: string
+        }
+        Update: {
+          collection?: string
+          emoji?: string
+          gesture?: string
+          image_data?: string | null
+          is_free?: boolean
+          key?: string
+          label?: string
+          position?: number
+          theme_slug?: string
         }
         Relationships: []
       }
@@ -3651,6 +3746,7 @@ export type Database = {
         Args: { _batch_id: string }
         Returns: Json
       }
+      other_admin_exists: { Args: Record<PropertyKey, never>; Returns: boolean }
       regenerate_medical_token: {
         Args: Record<PropertyKey, never>
         Returns: Json

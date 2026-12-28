@@ -6,6 +6,7 @@ import {
   AlertTriangle, Calendar, Stethoscope, Filter, Download,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { downloadPrivateFile, openPrivateFile } from "@/lib/privateFiles";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -107,15 +108,17 @@ export default function DocumentsProfil() {
   const openPreview = async (doc: Doc) => {
     setPreviewDoc(doc);
     setPreviewUrl(null);
-    const { data, error } = await supabase.storage.from("family-medical-docs").createSignedUrl(doc.storage_path, 300);
-    if (error) { toast.error("Impossible d'ouvrir le document"); return; }
-    setPreviewUrl(data.signedUrl);
+    const url = await openPrivateFile("family-medical-docs", doc.storage_path);
+    if (!url) { toast.error("Impossible d'ouvrir le document"); return; }
+    setPreviewUrl(url);
   };
 
+  // Libère l'aperçu dès qu'il est remplacé ou que l'écran se ferme.
+  useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
+
   const downloadDoc = async (doc: Doc) => {
-    const { data, error } = await supabase.storage.from("family-medical-docs").createSignedUrl(doc.storage_path, 300, { download: doc.file_name });
-    if (error) { toast.error("Erreur"); return; }
-    window.open(data.signedUrl, "_blank");
+    const ok = await downloadPrivateFile("family-medical-docs", doc.storage_path, doc.file_name);
+    if (!ok) toast.error("Erreur");
   };
 
   const toggleFav = async (doc: Doc) => {

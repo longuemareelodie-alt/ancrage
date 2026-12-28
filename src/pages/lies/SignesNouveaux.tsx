@@ -3,11 +3,12 @@ import { Sparkles, Search, BookOpen, Check, PlayCircle } from "lucide-react";
 import { lsfVideoUrl, elixSearchUrl } from "@/lib/lsfVideoUrl";
 import LiesShell from "@/components/lies/LiesShell";
 import {
-  LSF_NEW_SIGNS,
   LSF_NEW_THEMES,
   filterNewSigns,
   type LsfNewSign,
 } from "@/data/lsfNewSigns";
+import { useLsfSigns } from "@/lib/lsfSigns";
+import LsfLoadState from "@/components/lies/LsfLoadState";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
@@ -20,10 +21,15 @@ const SignesNouveaux = () => {
   const [query, setQuery] = useState("");
   const [learned, setLearned] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState<string | null>(null);
+  const catalog = useLsfSigns();
+  const newSigns = useMemo(
+    () => catalog.signs.filter((s) => s.collection === "nouveaux") as (LsfNewSign & { collection: string })[],
+    [catalog.signs],
+  );
 
   useEffect(() => {
-    if (!user) return;
-    const keys = LSF_NEW_SIGNS.map((s) => s.key);
+    if (!user || !newSigns.length) return;
+    const keys = newSigns.map((s) => s.key);
     supabase
       .from("lsf_progress")
       .select("sign_key")
@@ -32,9 +38,9 @@ const SignesNouveaux = () => {
       .then(({ data }) => {
         if (data) setLearned(new Set(data.map((r) => r.sign_key)));
       });
-  }, [user]);
+  }, [user, newSigns]);
 
-  const visible = useMemo(() => filterNewSigns(theme, query), [theme, query]);
+  const visible = useMemo(() => filterNewSigns(newSigns, theme, query), [newSigns, theme, query]);
 
   const toggle = async (key: string) => {
     if (!user || busy) return;
@@ -73,9 +79,9 @@ const SignesNouveaux = () => {
   ];
 
   // Compteur global de progression sur les nouveaux signes
-  const learnedCount = LSF_NEW_SIGNS.filter((s) => learned.has(s.key)).length;
-  const totalCount = LSF_NEW_SIGNS.length;
-  const pct = Math.round((learnedCount / totalCount) * 100);
+  const learnedCount = newSigns.filter((s) => learned.has(s.key)).length;
+  const totalCount = newSigns.length;
+  const pct = totalCount ? Math.round((learnedCount / totalCount) * 100) : 0;
 
   return (
     <LiesShell
@@ -142,8 +148,10 @@ const SignesNouveaux = () => {
           {visible.length > 1 ? "s" : ""} sur {totalCount}
         </p>
 
+        <LsfLoadState isLoading={catalog.isLoading} isError={catalog.isError} onRetry={catalog.retry} />
+
         {/* Grille de fiches */}
-        {visible.length === 0 ? (
+        {!newSigns.length ? null : visible.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
             Aucun signe ne correspond à « {query} ». Essaie un autre mot.
           </div>

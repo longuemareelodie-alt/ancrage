@@ -21,6 +21,7 @@ import {
   EMOTION_STYLE_VARIANTS,
   type Step,
 } from "@/data/emotionStyleVariants";
+import { useEmotionLockedSteps } from "@/lib/emotionLockedSteps";
 import { writeLastVisited } from "@/lib/lastVisited";
 import {
   resolveAutoStyleFromToday,
@@ -73,6 +74,7 @@ const EmotionDetail = () => {
   const useCopyKey =
     candidates.find((c) => i18n.exists(`emotion_detail.data.${c}.title`)) || key;
   const titleRef = useRef<string>("");
+  const lockedStepsFor = useEmotionLockedSteps();
 
   const [style, setStyle] = useState<ActionStyle>(() => getActionStyle());
   const [autoResolved, setAutoResolved] = useState<ResolvedStyle | null>(null);
@@ -177,9 +179,7 @@ const EmotionDetail = () => {
   const i18nFreeRaw = (t(`emotion_detail.data.${useCopyKey}.free`, {
     returnObjects: true,
   }) as string[]).map(px);
-  const i18nLockedRaw = (t(`emotion_detail.data.${useCopyKey}.locked`, {
-    returnObjects: true,
-  }) as string[]).map(px);
+  const i18nLockedRaw = lockedStepsFor(useCopyKey, "texte").map((s) => px(s.text));
 
   const toSteps = (arr: string[]): Step[] => arr.map((text) => ({ text }));
 
@@ -227,11 +227,17 @@ const EmotionDetail = () => {
 
   if (variants && style === "any" && autoResolved) {
     freeSteps = buildAlternating(pxSteps(variants.breathing.free), pxSteps(variants.sensory.free), autoResolved);
-    lockedSteps = buildAlternating(pxSteps(variants.breathing.locked), pxSteps(variants.sensory.locked), autoResolved);
+    lockedSteps = buildAlternating(
+      pxSteps(lockedStepsFor(key, "breathing")),
+      pxSteps(lockedStepsFor(key, "sensory")),
+      autoResolved,
+    );
   } else {
     const variant = getStyleVariant(key, effectiveStyle);
     freeSteps = variant ? tag(pxSteps(variant.free), effectiveStyle as "breathing" | "sensory") : toSteps(i18nFreeRaw);
-    lockedSteps = variant ? tag(pxSteps(variant.locked), effectiveStyle as "breathing" | "sensory") : toSteps(i18nLockedRaw);
+    lockedSteps = variant
+      ? tag(pxSteps(lockedStepsFor(key, effectiveStyle as "breathing" | "sensory")), effectiveStyle as "breathing" | "sensory")
+      : toSteps(i18nLockedRaw);
   }
 
   // Record the resolved style as the last one used (only when it's a real

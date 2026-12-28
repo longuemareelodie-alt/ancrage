@@ -53,3 +53,5 @@
 - [x] Partage social : aperçu animé de cinq secondes créé, publié en asset et rattaché aux métadonnées avec image fixe de repli ; affichage Messages/WhatsApp à vérifier après publication.
 - [ ] Adresse web : adresses autour de Nanãh proposées ; choix et achat en attente, digitalmamanlibre.com reste en service.
 - [x] Page de vente : refaite au style Nanãh (lapin, ivoire, pastels, boutons roses), écran Aujourd’hui à jour, sections « soin de toi » et « après l’achat » ; vérifiée sur téléphone et ordinateur, achat inchangé. Non publiée.
+- [x] Sécurité (28/12) : 33 constats sélectionnés corrigés (fichiers familiaux, contenus réservés, paiement, journaux, communauté, badges, invitations), base mise à jour et services déployés.
+- [ ] Sécurité : publication à faire par la propriétaire ; sans elle, les proches ne peuvent plus ouvrir les fichiers partagés sur le site en ligne.

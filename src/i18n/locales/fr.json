@@ -614,11 +614,6 @@
         "free": [
           "Regarde autour de toi",
           "Nomme 5 objets"
-        ],
-        "locked": [
-          "Pose une main sur ton cœur",
-          "Inspire lentement",
-          "Expire plus longtemps"
         ]
       },
       "panique_maman": {
@@ -627,11 +622,6 @@
         "free": [
           "Pose une main sur ton ventre, l'autre sur ton cœur",
           "Nomme tout bas 5 choses que tu vois — sans les juger"
-        ],
-        "locked": [
-          "Inspire 4 secondes par le nez, doucement",
-          "Expire 6 secondes par la bouche, comme si tu soufflais sur une bougie",
-          "Recommence 3 fois — tu n'as rien d'autre à gérer pendant ces 30 secondes"
         ]
       },
       "panique_papa": {
@@ -640,11 +630,6 @@
         "free": [
           "Pose les yeux sur un point fixe devant toi",
           "Nomme 5 trucs concrets autour de toi"
-        ],
-        "locked": [
-          "Pose une main à plat sur le sternum",
-          "Inspire 4 secondes par le nez",
-          "Expire 6 secondes par la bouche, mâchoire relâchée"
         ]
       },
       "hypervigilance": {
@@ -653,11 +638,6 @@
         "free": [
           "Regarde 3 choses",
           "Écoute 2 sons"
-        ],
-        "locked": [
-          "Touche un objet",
-          "Relâche tes épaules",
-          "Respire lentement"
         ]
       },
       "hypervigilance_maman": {
@@ -666,11 +646,6 @@
         "free": [
           "Regarde 3 choses autour de toi — leur couleur, leur forme",
           "Écoute 2 sons en arrière-plan, sans chercher à savoir si c'est un enfant"
-        ],
-        "locked": [
-          "Touche une matière douce (un pull, un coussin, ta peau)",
-          "Décolle tes épaules de tes oreilles, juste un peu",
-          "Pose une main sur ton ventre et laisse-le se détendre"
         ]
       },
       "hypervigilance_papa": {
@@ -679,11 +654,6 @@
         "free": [
           "Repère 3 objets devant toi",
           "Repère 2 sons en fond — la rue, le frigo, ton souffle"
-        ],
-        "locked": [
-          "Empoigne un objet ferme (mug, clé, volant)",
-          "Décolle les épaules des oreilles, lentement",
-          "Respire bas dans le ventre, sans forcer"
         ]
       },
       "rumination": {
@@ -692,9 +662,6 @@
         "free": [
           "Regarde un point fixe",
           "Respire lentement"
-        ],
-        "locked": [
-          "Dis « stop » intérieurement"
         ]
       },
       "rumination_maman": {
@@ -703,9 +670,6 @@
         "free": [
           "Pose les yeux sur un point fixe — un mur, le ciel, tes mains",
           "Respire lentement, sans rien corriger"
-        ],
-        "locked": [
-          "Dis-toi tout bas : « ça suffit, je ne suis pas une mauvaise mère pour ça »"
         ]
       },
       "rumination_papa": {
@@ -714,9 +678,6 @@
         "free": [
           "Fixe un point devant toi, 10 secondes",
           "Inspire / expire lentement, sans corriger ta posture"
-        ],
-        "locked": [
-          "Dis-toi intérieurement : « pas maintenant, je m'en occupe plus tard »"
         ]
       },
       "explosion": {
@@ -725,10 +686,6 @@
         "free": [
           "Serre tes poings",
           "Relâche"
-        ],
-        "locked": [
-          "Appuie tes pieds",
-          "Respire profondément"
         ]
       },
       "explosion_maman": {
@@ -737,10 +694,6 @@
         "free": [
           "Serre tes poings 5 secondes, fort",
           "Relâche d'un coup, expire en silence"
-        ],
-        "locked": [
-          "Pose tes deux pieds bien à plat, sens le sol qui te porte",
-          "Respire profondément, sans te juger pendant l'inspiration"
         ]
       },
       "explosion_papa": {
@@ -749,10 +702,6 @@
         "free": [
           "Serre les poings 5 secondes",
           "Relâche d'un coup, expire fort"
-        ],
-        "locked": [
-          "Plante les pieds dans le sol, pousse comme si tu voulais le décoller",
-          "Inspire court, expire long et bruyant"
         ]
       },
       "vide": {
@@ -761,10 +710,6 @@
         "free": [
           "Bouge tes mains",
           "Touche une surface"
-        ],
-        "locked": [
-          "Bois de l'eau",
-          "Respire"
         ]
       },
       "epuisee": {
@@ -773,11 +718,6 @@
         "free": [
           "Pose ta main sur ton cœur",
           "Sens ta respiration"
-        ],
-        "locked": [
-          "Ferme les yeux",
-          "Relâche chaque muscle",
-          "Reste 1 minute"
         ]
       },
       "calme": {
@@ -786,10 +726,6 @@
         "free": [
           "Ferme les yeux",
           "Respire 3 fois lentement"
-        ],
-        "locked": [
-          "Souris légèrement",
-          "Savoure ce moment"
         ]
       },
       "apaisee": {
@@ -798,10 +734,6 @@
         "free": [
           "Inspire profondément",
           "Pense à une chose positive"
-        ],
-        "locked": [
-          "Expire avec gratitude",
-          "Reste dans ce moment"
         ]
       },
       "fiere": {
@@ -810,10 +742,6 @@
         "free": [
           "Souris",
           "Pose ta main sur ton cœur"
-        ],
-        "locked": [
-          "Dis « bravo »",
-          "Célèbre en silence"
         ]
       },
       "anxieuse": {
@@ -822,11 +750,6 @@
         "free": [
           "Inspire 4 secondes",
           "Expire 6 secondes"
-        ],
-        "locked": [
-          "Répète 5 fois",
-          "Pose tes pieds au sol",
-          "Sens le contact"
         ]
       },
       "oppressee": {
@@ -835,10 +758,6 @@
         "free": [
           "Ouvre grand les bras",
           "Étire-toi"
-        ],
-        "locked": [
-          "Respire profondément 5 fois",
-          "Relâche les épaules"
         ]
       },
       "submergee": {
@@ -847,10 +766,6 @@
         "free": [
           "Pose tes deux pieds au sol",
           "Nomme 3 choses que tu vois"
-        ],
-        "locked": [
-          "Respire lentement",
-          "Ferme les yeux 30 secondes"
         ]
       },
       "triste": {
@@ -859,10 +774,6 @@
         "free": [
           "Croise tes bras sur ta poitrine",
           "Serre doucement"
-        ],
-        "locked": [
-          "Respire",
-          "Laisse l'émotion passer"
         ]
       },
       "colere": {
@@ -871,10 +782,6 @@
         "free": [
           "Serre fort tes poings 5 secondes",
           "Relâche"
-        ],
-        "locked": [
-          "Répète 5 fois",
-          "Expire longuement"
         ]
       },
       "perdue": {
@@ -883,10 +790,6 @@
         "free": [
           "Regarde un point fixe",
           "Respire lentement"
-        ],
-        "locked": [
-          "Écris une seule pensée",
-          "Pose le téléphone"
         ]
       },
       "surmenage": {
@@ -895,10 +798,6 @@
         "free": [
           "Note 3 pensées qui tournent",
           "Pose le téléphone"
-        ],
-        "locked": [
-          "Respire 5 fois",
-          "Ferme les yeux"
         ]
       },
       "survie": {
@@ -907,10 +806,6 @@
         "free": [
           "Inspire 3 secondes",
           "Expire 8 secondes"
-        ],
-        "locked": [
-          "Répète 4 fois",
-          "Relâche tout ton corps"
         ]
       },
       "stable": {
@@ -919,10 +814,6 @@
         "free": [
           "Pose tes pieds au sol",
           "Sens ton corps"
-        ],
-        "locked": [
-          "Dis « je suis là »",
-          "Reste un instant"
         ]
       },
       "mieux": {
@@ -931,10 +822,6 @@
         "free": [
           "Dis-toi « je vais mieux »",
           "Respire"
-        ],
-        "locked": [
-          "Note ce progrès",
-          "Souris"
         ]
       },
       "soulagee": {
@@ -943,10 +830,6 @@
         "free": [
           "Un grand soupir",
           "Laisse tout sortir"
-        ],
-        "locked": [
-          "Recommence",
-          "Respire profondément"
         ]
       },
       "claire": {
@@ -955,10 +838,6 @@
         "free": [
           "Note une chose à faire aujourd'hui",
           "Juste une"
-        ],
-        "locked": [
-          "Respire",
-          "Ancre cette clarté"
         ]
       },
       "securite": {
@@ -967,10 +846,6 @@
         "free": [
           "Ne fais rien",
           "Juste respire"
-        ],
-        "locked": [
-          "Profite",
-          "Reste ici un instant"
         ]
       },
       "connectee": {
@@ -979,10 +854,6 @@
         "free": [
           "Scanne ton corps de la tête aux pieds",
           "Où sens-tu du bien ?"
-        ],
-        "locked": [
-          "Reste avec cette sensation",
-          "Respire"
         ]
       },
       "presente": {
@@ -991,10 +862,6 @@
         "free": [
           "Nomme 3 choses belles autour de toi",
           "Souris"
-        ],
-        "locked": [
-          "Respire",
-          "Savoure l'instant"
         ]
       },
       "panique_school": {
@@ -1003,11 +870,6 @@
         "free": [
           "Arrête-toi 10 secondes, là, dans le couloir",
           "Pose les yeux sur un objet fixe — la porte, le manteau, un mur"
-        ],
-        "locked": [
-          "Pose une main sur ton ventre, l'autre sur le plan de travail",
-          "Inspire 4 secondes par le nez, sans bouger",
-          "Expire 6 secondes par la bouche — l'école attendra 30 secondes"
         ]
       },
       "hypervigilance_school": {
@@ -1016,11 +878,6 @@
         "free": [
           "Repère 3 choses qui sont déjà prêtes",
           "Écoute 2 sons concrets — la bouilloire, une voix"
-        ],
-        "locked": [
-          "Touche un objet stable — la table, ta tasse",
-          "Relâche les épaules d'un cran (juste un cran)",
-          "Une longue expiration — la liste tient toute seule pendant ce temps"
         ]
       },
       "rumination_school": {
@@ -1029,11 +886,6 @@
         "free": [
           "Note la phrase sur le téléphone, ou dis-la tout bas",
           "Donne-lui un titre court : « la phrase de 8h12 »"
-        ],
-        "locked": [
-          "Range-la dans une case mentale : « j'y reviens ce soir, pas maintenant »",
-          "Reviens à un geste concret du présent — clé, volant, café",
-          "Inspire courte, expire longue, deux fois"
         ]
       },
       "explosion_school": {
@@ -1042,11 +894,6 @@
         "free": [
           "Recule d'un pas, physiquement",
           "Dis tout bas : « pause, 30 secondes »"
-        ],
-        "locked": [
-          "Plante tes pieds dans le sol, sens le poids",
-          "Une longue expiration par la bouche, mâchoire relâchée",
-          "Reviens vers l'enfant et nomme : « j'ai crié, je redescends » — pas besoin d'autre chose"
         ]
       },
       "panique_work": {
@@ -1055,11 +902,6 @@
         "free": [
           "Arrête tout 10 secondes — tu n'es pas en retard sur ces 10 secondes",
           "Pose les yeux sur un point fixe : la tasse, l'écran noir, la porte"
-        ],
-        "locked": [
-          "Pose une main à plat sur le sternum, sens le contact",
-          "Inspire 4 secondes par le nez, sans bouger les épaules",
-          "Expire 6 secondes par la bouche — la réunion attendra 30 secondes"
         ]
       },
       "hypervigilance_work": {
@@ -1068,11 +910,6 @@
         "free": [
           "Repère 3 choses qui sont déjà prêtes ou OK",
           "Écoute 2 sons concrets : le café qui coule, un clavier"
-        ],
-        "locked": [
-          "Touche un objet stable — la table, ton mug",
-          "Relâche les épaules d'un cran, juste un cran",
-          "Une longue expiration — l'agenda tient tout seul pendant ce temps"
         ]
       },
       "rumination_work": {
@@ -1081,11 +918,6 @@
         "free": [
           "Note la phrase sur le téléphone, ou dis-la tout bas",
           "Donne-lui un titre court : « le mail de 6h47 »"
-        ],
-        "locked": [
-          "Range-la dans une case mentale : « j'y reviens à la réunion, pas avant »",
-          "Reviens à un geste concret : clé, volant, café",
-          "Inspire courte, expire longue, deux fois"
         ]
       },
       "explosion_work": {
@@ -1094,11 +926,6 @@
         "free": [
           "Recule d'un pas, physiquement",
           "Dis tout bas : « pause, 30 secondes »"
-        ],
-        "locked": [
-          "Plante tes pieds dans le sol, sens le poids",
-          "Une longue expiration par la bouche, mâchoire relâchée",
-          "Reprends ton mug et bois une gorgée — pas besoin d'autre chose maintenant"
         ]
       }
     }

@@ -7,6 +7,7 @@ import {
   Trash2, Pencil, ChevronRight, Calendar, Phone, PlusCircle, ExternalLink, HeartPulse,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { openPrivateFileInNewTab } from "@/lib/privateFiles";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -506,9 +507,8 @@ function ProfileDetail({
   const [addVacOpen, setAddVacOpen] = useState(false);
 
   const openDoc = async (d: Document) => {
-    const { data, error } = await supabase.storage.from("family-medical-docs").createSignedUrl(d.storage_path, 300);
-    if (error || !data) return toast.error("Impossible d'ouvrir");
-    window.open(data.signedUrl, "_blank", "noopener");
+    const ok = await openPrivateFileInNewTab("family-medical-docs", d.storage_path, d.file_name);
+    if (!ok) toast.error("Impossible d'ouvrir");
   };
 
   const removeVaccine = async (id: string) => {

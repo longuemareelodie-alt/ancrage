@@ -1,5 +1,6 @@
 import { isAllowedPushEndpoint } from "../_shared/pushEndpoint.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { redactEmailsAndUrls } from "../_shared/redact.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -629,7 +630,8 @@ Deno.serve(async (req) => {
           failed++;
         }
       } catch (err) {
-        console.error("Push failed for subscription of", sub.user_id, err instanceof Error ? err.message : err);
+        // Les erreurs réseau recopient l'adresse de l'appareil : on la masque.
+        console.error("Push failed for subscription of", sub.user_id, redactEmailsAndUrls(err instanceof Error ? err.message : String(err)));
         failed++;
 
       }

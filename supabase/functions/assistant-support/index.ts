@@ -71,6 +71,11 @@ Deno.serve(async (req) => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return json({ error: "Unauthorized" }, 401);
 
+    // Fonction réservée à l'accès complet : vérifié ici, pas seulement à l'écran.
+    const { data: paid, error: paidError } = await supabase.rpc("has_paid_access");
+    if (paidError) return json({ error: "access_check_failed", message: "Impossible de vérifier ton accès. Réessaie." }, 503);
+    if (paid !== true) return json({ error: "paid_required", message: "Cette aide fait partie de l'accès complet." }, 403);
+
     const { situation, childName, urgent, childId, personalisation } = await req.json();
     if (!situation || typeof situation !== "string" || situation.trim().length < 5) {
       return json({ error: "invalid_input", message: "Décris la situation en quelques mots." }, 400);

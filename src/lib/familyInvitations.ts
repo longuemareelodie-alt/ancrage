@@ -81,7 +81,6 @@ export async function sendInvitation(params: {
   email: string;
   role: InvitationRole;
   note?: string;
-  inviterFirstName?: string | null;
 }): Promise<{ token: string; url: string; sent: boolean }> {
   const { data, error } = await supabase.rpc("create_family_invitation", {
     _email: params.email,
@@ -115,11 +114,8 @@ export async function sendInvitation(params: {
   const { data: mailResult, error: mailError } = await supabase.functions.invoke(
     "send-family-invitation",
     {
-      body: {
-        token: result.token,
-        inviterFirstName: params.inviterFirstName ?? null,
-        roleLabel: roleLabel(result.role),
-      },
+      // Le prénom, le rôle et le mot personnel sont relus côté serveur.
+      body: { token: result.token },
     },
   );
 

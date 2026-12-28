@@ -7,7 +7,7 @@ export const BOTTOM_NAV_HIDDEN_ROUTES = [
   "/cgv", "/confidentialite", "/mentions-legales",
   "/unsubscribe", "/paywall", "/comparaison", "/aller-plus-loin",
   "/payment-success", "/post-flow", "/devenir-ambassadrice",
-  "/appli-organisation-familiale",
+  "/appli-organisation-familiale", "/document-partage",
 ];
 
 /** Une seule règle partagée : la barre du bas et le bouton jour/nuit flottant ne se chevauchent jamais. */

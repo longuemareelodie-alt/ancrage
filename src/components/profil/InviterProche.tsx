@@ -74,7 +74,6 @@ const InviterProche = ({ firstName }: { firstName?: string | null }) => {
         email,
         role,
         note: note.trim() || undefined,
-        inviterFirstName: firstName ?? undefined,
       });
       setLastLink(url);
       if (navigator.vibrate) navigator.vibrate(12);

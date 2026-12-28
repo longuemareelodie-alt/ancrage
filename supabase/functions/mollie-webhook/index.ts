@@ -8,6 +8,7 @@ import {
   validatePaymentAmount,
   type ProductKey,
 } from "../_shared/productCatalog.ts";
+import { redactEmails } from "../_shared/redact.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -28,15 +29,15 @@ const webhookAck = (payload: Record<string, unknown> = {}) =>
 
 const safeStringify = (value: unknown) => {
   try {
-    return JSON.stringify(value);
+    return redactEmails(JSON.stringify(value) ?? "undefined");
   } catch (error) {
-    return JSON.stringify({
+    return redactEmails(JSON.stringify({
       serializationError: true,
       error:
         error instanceof Error
           ? { name: error.name, message: error.message, stack: error.stack }
           : String(error),
-    });
+    }));
   }
 };
 
@@ -44,15 +45,15 @@ const serializeError = (error: unknown) => {
   if (error instanceof Error) {
     return {
       name: error.name,
-      message: error.message,
-      stack: error.stack,
+      message: redactEmails(error.message),
+      stack: error.stack ? redactEmails(error.stack) : error.stack,
       cause: error.cause ? safeStringify(error.cause) : null,
     };
   }
 
   return {
     name: "UnknownError",
-    message: typeof error === "string" ? error : safeStringify(error),
+    message: typeof error === "string" ? redactEmails(error) : safeStringify(error),
     stack: null,
     cause: null,
   };

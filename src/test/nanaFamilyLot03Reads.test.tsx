@@ -26,7 +26,9 @@ beforeEach(() => {
     chain.then = (resolve: (value: unknown) => unknown) => Promise.resolve(result).then(resolve);
     return chain;
   });
-  mocks.storage.from.mockReturnValue({ createSignedUrl: vi.fn().mockResolvedValue({ data: { signedUrl: "https://example.invalid/signed" }, error: null }) });
+  mocks.storage.from.mockReturnValue({ download: vi.fn().mockResolvedValue({ data: new Blob(["pdf"], { type: "application/pdf" }), error: null }) });
+  URL.createObjectURL = vi.fn(() => "blob:fictif");
+  URL.revokeObjectURL = vi.fn();
 });
 
 describe("Vues partagées du lot 03", () => {

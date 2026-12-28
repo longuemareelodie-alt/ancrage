@@ -14,6 +14,8 @@ import { format, differenceInDays, parseISO, formatDistanceToNow } from "date-fn
 import { fr } from "date-fns/locale";
 import { toast } from "sonner";
 import { getOwnedOrSharedFamilyProfile } from "@/lib/familyProfiles";
+import { downloadPrivateFile, openPrivateFile } from "@/lib/privateFiles";
+import { createShareLink, listActiveShareLinks, revokeShareLink, type ShareLink } from "@/lib/documentShare";
 
 interface Profile { id: string; first_name: string; relation: string }
 interface Ordonnance {
@@ -59,6 +61,7 @@ export default function OrdonnancesProfil() {
   const [shareLoading, setShareLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [isShared, setIsShared] = useState(false);
+  const [activeLinks, setActiveLinks] = useState<ShareLink[]>([]);
 
   const load = async () => {
     if (!user || !profileId) return;
@@ -93,30 +96,20 @@ export default function OrdonnancesProfil() {
   );
 
   const openPreview = async (o: Ordonnance) => {
-    const { data, error } = await supabase.storage
-      .from("family-medical-docs")
-      .createSignedUrl(o.storage_path, 300);
-    if (error || !data?.signedUrl) {
+    const url = await openPrivateFile("family-medical-docs", o.storage_path);
+    if (!url) {
       toast.error("Impossible d'ouvrir le document");
       return;
     }
-    setPreview({ url: data.signedUrl, mime: o.mime_type, name: o.file_name });
+    setPreview({ url, mime: o.mime_type, name: o.file_name });
   };
 
+  // Libère l'aperçu dès qu'il est remplacé ou que l'écran se ferme.
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview.url); }, [preview]);
+
   const downloadFile = async (o: Ordonnance) => {
-    const { data, error } = await supabase.storage
-      .from("family-medical-docs")
-      .createSignedUrl(o.storage_path, 60, { download: o.file_name });
-    if (error || !data?.signedUrl) {
-      toast.error("Téléchargement impossible");
-      return;
-    }
-    const a = document.createElement("a");
-    a.href = data.signedUrl;
-    a.download = o.file_name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    const ok = await downloadPrivateFile("family-medical-docs", o.storage_path, o.file_name);
+    if (!ok) toast.error("Téléchargement impossible");
   };
 
   const openShare = (o: Ordonnance) => {
@@ -125,23 +118,44 @@ export default function OrdonnancesProfil() {
     setShareExpiresAt(null);
     setShareDuration("3600");
     setCopied(false);
+    setActiveLinks([]);
+    void refreshLinks(o.id);
+  };
+
+  const refreshLinks = async (documentId: string) => {
+    try {
+      setActiveLinks(await listActiveShareLinks(documentId));
+    } catch {
+      toast.error("Impossible de lire les liens actifs");
+    }
+  };
+
+  const revokeLink = async (id: string) => {
+    if (!shareFor) return;
+    try {
+      await revokeShareLink(id);
+      setShareUrl(null);
+      toast.success("Lien désactivé");
+    } catch {
+      toast.error("Le lien n'a pas pu être désactivé. Réessaie.");
+    }
+    await refreshLinks(shareFor.id);
   };
 
   const generateShareLink = async () => {
-    if (!shareFor) return;
+    if (!shareFor || !user) return;
     setShareLoading(true);
-    const seconds = parseInt(shareDuration, 10);
-    const { data, error } = await supabase.storage
-      .from("family-medical-docs")
-      .createSignedUrl(shareFor.storage_path, seconds);
-    setShareLoading(false);
-    if (error || !data?.signedUrl) {
+    try {
+      const { url, expiresAt } = await createShareLink(user.id, shareFor.id, parseInt(shareDuration, 10));
+      setShareUrl(url);
+      setShareExpiresAt(expiresAt);
+      toast.success("Lien de partage généré");
+      await refreshLinks(shareFor.id);
+    } catch {
       toast.error("Impossible de générer le lien de partage");
-      return;
+    } finally {
+      setShareLoading(false);
     }
-    setShareUrl(data.signedUrl);
-    setShareExpiresAt(new Date(Date.now() + seconds * 1000));
-    toast.success("Lien de partage généré");
   };
 
   const copyShareUrl = async () => {
@@ -294,7 +308,7 @@ export default function OrdonnancesProfil() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2"><Share2 className="h-4 w-4" /> Partager l'ordonnance</DialogTitle>
             <DialogDescription className="text-xs">
-              Un lien sécurisé et limité dans le temps sera généré. Toute personne disposant du lien pourra consulter le fichier jusqu'à son expiration.
+              Un lien limité dans le temps sera généré. Toute personne qui a le lien peut consulter le fichier jusqu'à son expiration, ou jusqu'à ce que tu le désactives.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
@@ -328,6 +342,17 @@ export default function OrdonnancesProfil() {
                   <Clock className="h-3 w-3" /> Expire {formatDistanceToNow(shareExpiresAt, { locale: fr, addSuffix: true })}
                   {" · "}{format(shareExpiresAt, "d MMM yyyy 'à' HH:mm", { locale: fr })}
                 </p>
+              </div>
+            )}
+            {activeLinks.length > 0 && (
+              <div className="space-y-1">
+                <p className="text-xs font-medium text-muted-foreground">Liens actifs</p>
+                {activeLinks.map((l) => (
+                  <div key={l.id} className="flex items-center justify-between gap-2 text-xs">
+                    <span>Expire le {format(parseISO(l.expires_at), "d MMM 'à' HH:mm", { locale: fr })}</span>
+                    <Button variant="ghost" size="sm" onClick={() => revokeLink(l.id)}>Désactiver</Button>
+                  </div>
+                ))}
               </div>
             )}
           </div>

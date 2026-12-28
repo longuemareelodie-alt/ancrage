@@ -124,6 +124,10 @@ const CommunautePage = () => {
   }, [tab, activeThread, member]);
 
   const handleJoin = async () => {
+    if (readOnly) {
+      setUnlockOpen(true);
+      return;
+    }
     if (!user || !displayName.trim()) return;
     const { error } = await supabase
       .from("community_members")
@@ -235,7 +239,7 @@ const CommunautePage = () => {
             Tous les messages sont relus par notre équipe avant publication.
             {readOnly && (
               <span className="mt-2 block rounded-lg bg-muted/50 px-3 py-2 text-xs">
-                🔒 En version gratuite, tu peux lire les échanges. Pour poster ou commenter, déverrouille Nanãh complet.
+                🔒 La communauté fait partie de l'accès complet. Déverrouille Nanãh pour la rejoindre.
               </span>
             )}
           </p>
@@ -248,12 +252,18 @@ const CommunautePage = () => {
           />
           <Button
             onClick={handleJoin}
-            disabled={!displayName.trim()}
+            disabled={!readOnly && !displayName.trim()}
             className="bg-[hsl(var(--lies))] hover:bg-[hsl(var(--lies)/0.9)] text-[hsl(var(--lies-foreground))]"
           >
             Rejoindre la communauté
           </Button>
         </div>
+      <UnlockDialog
+        open={unlockOpen}
+        onOpenChange={setUnlockOpen}
+        title="La communauté t'attend de l'autre côté."
+        description={`Poster et commenter sont réservés à Nanãh complet — ${PREMIUM_PRICE_LONG} · accès à vie. Pas d'abonnement, jamais.`}
+      />
       </LiesShell>
     );
   }
