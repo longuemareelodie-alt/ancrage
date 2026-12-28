@@ -8,8 +8,8 @@ import { helpNow } from "./helpNow";
 
 const NOW = new Date(2026, 11, 28, 15, 0);
 const EMPTY: PortraitData = {
-  feelings: [], goals: [], habits: [], habitChecks: [], victories: [], timeline: null,
-  parcoursDone: 0, weekReviews: [], profile: null, energyDrains: [],
+  feelings: [], goals: [], habits: [], habitChecks: [], timeline: null,
+  parcoursDone: 0, weekReviews: [], profile: null, energyDrains: [], todayPriorities: [], activeSpaces: ["moi", "famille", "organisation"],
 };
 
 describe("Mon portrait : rien d'inventé", () => {
@@ -23,8 +23,10 @@ describe("Mon portrait : rien d'inventé", () => {
       goals: [{ id: "g1", title: "Marcher", kind: "reussite", done: true, achieved_at: "2026-12-20T10:00:00Z", steps: [] }],
       feelings: [{ id: "epuisee", at: "2026-12-27T10:00:00Z" }, { id: "epuisee", at: "2026-12-26T10:00:00Z" }],
     }, NOW);
-    expect(facts.resources.map((g) => g.lines)).toEqual([["Marcher"]]);
-    expect(facts.evolutions.map((g) => g.lines)).toEqual([["Épuisée · 2 fois"]]);
+    const texts = (groups: typeof facts.resources) => groups.map((g) => g.items.map((i) => i.text));
+    expect(texts(facts.resources)).toEqual([["Marcher"]]);
+    expect(texts(facts.evolutions)[0]).toEqual(["Épuisée · 2 fois"]);
+    expect(facts.functioning).toEqual([]);
     expect(facts.needs).toEqual([]);
   });
 });

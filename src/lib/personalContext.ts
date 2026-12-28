@@ -8,7 +8,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { emotions } from "@/data/emotions";
 import { GENTLE_BADGES } from "@/lib/gentleBadges";
 import { CHALLENGES } from "@/lib/onboarding";
-import { DIFFICULTY_OPTIONS, GOAL_OPTIONS, PLACE_OPTIONS } from "@/lib/spaces";
+import { readDayPriorities } from "@/lib/copilotProfile";
+import {
+  DIFFICULTY_OPTIONS, GOAL_MAP, GOAL_OPTIONS, LEGACY_SPACES, PLACE_MAP, PLACE_OPTIONS, type SpaceId,
+} from "@/lib/spaces";
+import { format } from "date-fns";
 
 const DAY = 86_400_000;
 
@@ -136,155 +140,201 @@ export type PortraitData = {
   goals: GoalRow[];
   habits: { id: string; name: string }[];
   habitChecks: { habit_id: string; day: string }[];
-  victories: { content: string; created_at: string }[];
   timeline: { before_text: string | null; today_text: string | null; updated_at: string } | null;
   parcoursDone: number;
   weekReviews: { week_number: number; answers: unknown; updated_at: string }[];
   profile: { challenges: string[] | null; organization_goal: string[] | null; preferred_needs: string[] | null; personalization_prefs: unknown } | null;
   energyDrains: string[];
+  todayPriorities: string[];
+  /** Espaces affichés sur le compte : les autres ne sont ni lus ni utilisés. */
+  activeSpaces: SpaceId[];
 };
 
-export type FactGroup = { heading: string; lines: string[]; to?: string };
-export type PortraitFacts = {
-  resources: FactGroup[];
-  evolutions: FactGroup[];
-  needs: FactGroup[];
-  milestones: { date: string; label: string }[];
-  isEmpty: boolean;
-};
+/** « declare » : indiqué par la personne. « releve » : compté à partir de ses notes. */
+export type Origin = "declare" | "releve";
+export type PortraitItem = { key: string; text: string };
+export type FactGroup = { heading: string; origin: Origin; items: PortraitItem[]; to?: string };
+export const PORTRAIT_SECTIONS = ["resources", "functioning", "evolutions", "needs"] as const;
+export type SectionId = (typeof PORTRAIT_SECTIONS)[number];
+export type PortraitFacts = Record<SectionId, FactGroup[]> & { isEmpty: boolean };
 
 const clip = (text: string, max = 160) => {
   const t = text.trim().replace(/\s+/g, " ");
   return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t;
 };
 
-const group = (heading: string, lines: string[], to?: string): FactGroup[] =>
-  lines.length ? [{ heading, lines, to }] : [];
+const group = (heading: string, origin: Origin, items: PortraitItem[], to?: string): FactGroup[] =>
+  items.length ? [{ heading, origin, items, to }] : [];
 
 const answersOf = (reviews: PortraitData["weekReviews"], keys: string[]) =>
   reviews.flatMap((r) => {
     const a = r.answers && typeof r.answers === "object" ? (r.answers as Record<string, unknown>) : {};
-    return keys.flatMap((k) => (typeof a[k] === "string" && (a[k] as string).trim() ? [clip(a[k] as string)] : []));
+    return keys.flatMap((k) =>
+      typeof a[k] === "string" && (a[k] as string).trim()
+        ? [{ key: `review:${r.week_number}:${k}`, text: clip(a[k] as string) }]
+        : [],
+    );
   });
 
-const topFeelings = (notes: FeelingNote[]) => {
+/** Texte libre : la clé suit le texte, pour qu'un nouveau texte ne reste jamais masqué. */
+const written = (prefix: string, texts: string[]): PortraitItem[] =>
+  [...new Set(texts.map((t) => clip(t)).filter(Boolean))].map((text) => ({ key: `${prefix}:${text}`, text }));
+
+const topFeelings = (notes: FeelingNote[], prefix: string): PortraitItem[] => {
   const counts = new Map<string, number>();
-  for (const n of notes) {
-    const label = feelingLabel(n.id);
-    counts.set(label, (counts.get(label) ?? 0) + 1);
-  }
-  return [...counts].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([label, n]) => `${label} · ${n} fois`);
+  for (const n of notes) counts.set(n.id, (counts.get(n.id) ?? 0) + 1);
+  return [...counts]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([id, n]) => ({ key: `${prefix}:${id}`, text: `${feelingLabel(id)} · ${n} fois` }));
 };
 
-const labelsFor = (ids: string[] | null | undefined, options: { id: string; label: string }[]) =>
-  (ids ?? []).flatMap((id) => options.find((o) => o.id === id)?.label ?? []);
+const choices = (prefix: string, ids: string[] | null | undefined, options: { id: string; label: string }[]) =>
+  (ids ?? []).flatMap((id) => {
+    const label = options.find((o) => o.id === id)?.label;
+    return label ? [{ key: `${prefix}:${id}`, text: label }] : [];
+  });
+
+const shortDate = (date: string) =>
+  new Date(date).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
 
 export function buildPortraitFacts(d: PortraitData, now = new Date()): PortraitFacts {
   const since = now.getTime() - 30 * DAY;
   const before = now.getTime() - 60 * DAY;
-  const recent = d.feelings.filter((f) => Date.parse(f.at) >= since);
-  const previous = d.feelings.filter((f) => Date.parse(f.at) >= before && Date.parse(f.at) < since);
   const sinceDay = new Date(since).toISOString().slice(0, 10);
+  const shows = (space: SpaceId | null | undefined) => !space || d.activeSpaces.includes(space);
 
-  const habitLines = d.habits
-    .map((h) => ({ name: h.name, days: d.habitChecks.filter((c) => c.habit_id === h.id && c.day >= sinceDay).length }))
+  // Espace masqué : rien de ce qu'il contient n'entre dans le portrait.
+  const moi = shows("moi");
+  const feelings = moi ? d.feelings : [];
+  const goals = moi ? d.goals : [];
+  const reviews = moi ? d.weekReviews : [];
+  const timeline = moi ? d.timeline : null;
+  const organisation = shows("organisation");
+
+  const recent = feelings.filter((f) => Date.parse(f.at) >= since);
+  const previous = feelings.filter((f) => Date.parse(f.at) >= before && Date.parse(f.at) < since);
+
+  const habitItems = (moi ? d.habits : [])
+    .map((h) => ({ ...h, days: d.habitChecks.filter((c) => c.habit_id === h.id && c.day >= sinceDay).length }))
     .filter((h) => h.days > 0)
     .sort((a, b) => b.days - a.days)
     .slice(0, 5)
-    .map((h) => `${h.name} · ${h.days} jour${h.days > 1 ? "s" : ""}`);
+    .map((h) => ({ key: `habit:${h.id}`, text: `${h.name} · ${h.days} jour${h.days > 1 ? "s" : ""}` }));
 
-  const stepLines = d.goals.flatMap((g) => {
+  const stepItems = goals.flatMap((g) => {
     const steps = readSteps(g.steps);
     const done = steps.filter((s) => s.done).length;
-    return !g.done && done > 0 ? [`${g.title} · ${done} étape${done > 1 ? "s" : ""} sur ${steps.length}`] : [];
+    return !g.done && done > 0
+      ? [{ key: `step:${g.id}`, text: `${g.title} · ${done} étape${done > 1 ? "s" : ""} sur ${steps.length}` }]
+      : [];
   });
 
   const resources = [
-    ...group("Tes réussites", d.goals.filter((g) => g.done).slice(0, 5).map((g) => g.title), "/moi/objectifs"),
-    ...group("Tes petites victoires écrites", d.victories.slice(0, 3).map((v) => clip(v.content)), "/lies-autrement/journal"),
-    ...group("Ce que tu as noté comme utile ou à garder", answersOf(d.weekReviews, ["utile", "garder"]).slice(0, 4), "/avancer"),
-    ...group("Habitudes cochées ces 30 jours", habitLines, "/moi/habitudes"),
-  ];
-
-  const frise = [
-    ...(d.timeline?.before_text?.trim() ? [`Avant : ${clip(d.timeline.before_text)}`] : []),
-    ...(d.timeline?.today_text?.trim() ? [`Aujourd'hui : ${clip(d.timeline.today_text)}`] : []),
-  ];
-  const evolutions = [
-    ...group("Ressentis les plus notés ces 30 jours", topFeelings(recent), "/moi/emotions"),
-    ...group("Les 30 jours d'avant", recent.length ? topFeelings(previous) : [], "/moi/emotions"),
-    ...group("Objectifs qui avancent", stepLines.slice(0, 5), "/moi/objectifs"),
-    ...group("Dans ta frise, avec tes mots", frise, "/frise-evolution"),
-    ...group(
-      "Mon chemin vers moi",
-      d.parcoursDone ? [`${d.parcoursDone} fiche${d.parcoursDone > 1 ? "s" : ""} terminée${d.parcoursDone > 1 ? "s" : ""}`] : [],
-      "/avancer",
-    ),
+    ...group("Tes réussites", "declare", goals.filter((g) => g.done).slice(0, 5).map((g) => ({ key: `goal:${g.id}`, text: g.title })), "/moi/objectifs"),
+    ...group("Ce que tu as noté comme utile ou à garder", "declare", answersOf(reviews, ["utile", "garder"]).slice(0, 4), "/avancer"),
+    ...group("Habitudes cochées ces 30 jours", "releve", habitItems, "/moi/habitudes"),
   ];
 
   const prefs = d.profile?.personalization_prefs && typeof d.profile.personalization_prefs === "object"
     ? (d.profile.personalization_prefs as { situations?: unknown; copilot?: { availableMinutes?: unknown; guidance?: unknown } })
     : {};
-  const support = [
-    ...(typeof prefs.copilot?.availableMinutes === "number" ? [`${prefs.copilot.availableMinutes} min disponibles`] : []),
-    ...(prefs.copilot?.guidance === "contexte" ? ["Des suggestions avec le pourquoi"] : []),
-    ...(prefs.copilot?.guidance === "essentiel" ? ["Juste l'action, sans explication"] : []),
+  const rhythm: PortraitItem[] = [
+    ...(typeof prefs.copilot?.availableMinutes === "number" ? [{ key: "pref:minutes", text: `${prefs.copilot.availableMinutes} min disponibles` }] : []),
+    ...(prefs.copilot?.guidance === "contexte" ? [{ key: "pref:guidance", text: "Des suggestions avec le pourquoi" }] : []),
+    ...(prefs.copilot?.guidance === "essentiel" ? [{ key: "pref:guidance", text: "Juste l'action, sans explication" }] : []),
   ];
+  const functioning = [
+    ...group("Ce que tu souhaites organiser", "declare", choices("wish", d.profile?.organization_goal?.filter((id) => shows(GOAL_MAP[id])), GOAL_OPTIONS)),
+    ...group("Ce qui compte pour toi", "declare", choices("place", d.profile?.preferred_needs?.filter((id) => shows(PLACE_MAP[id])), PLACE_OPTIONS)),
+    ...group("Ton rythme et l'accompagnement", "declare", rhythm, "/aujourdhui?copilote=1"),
+  ];
+
+  const frise: PortraitItem[] = [
+    ...(timeline?.before_text?.trim() ? [{ key: "frise:avant", text: `Avant : ${clip(timeline.before_text)}` }] : []),
+    ...(timeline?.today_text?.trim() ? [{ key: "frise:aujourdhui", text: `Aujourd'hui : ${clip(timeline.today_text)}` }] : []),
+  ];
+  const milestones = [
+    ...goals.filter((g) => g.done && g.achieved_at).map((g) => ({ key: `milestone:goal:${g.id}`, date: g.achieved_at!, label: `Réussite : ${g.title}` })),
+    ...reviews.map((r) => ({ key: `milestone:week:${r.week_number}`, date: r.updated_at, label: `Bilan de la semaine ${r.week_number}` })),
+    ...(frise.length && timeline ? [{ key: "milestone:frise", date: timeline.updated_at, label: "Ta frise d'évolution" }] : []),
+  ]
+    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
+    .slice(0, 6)
+    .map((m) => ({ key: m.key, text: `${m.label} · ${shortDate(m.date)}` }));
+  const parcoursDone = moi ? d.parcoursDone : 0;
+
+  const evolutions = [
+    ...group("Ressentis les plus notés ces 30 jours", "releve", topFeelings(recent, "feeling"), "/moi/emotions"),
+    ...group("Les 30 jours d'avant", "releve", recent.length ? topFeelings(previous, "feeling-before") : [], "/moi/emotions"),
+    ...group("Objectifs qui avancent", "releve", stepItems.slice(0, 5), "/moi/objectifs"),
+    ...group("Dans ta frise, avec tes mots", "declare", frise, "/frise-evolution"),
+    ...group(
+      "Mon chemin vers moi",
+      "releve",
+      parcoursDone ? [{ key: "parcours:done", text: `${parcoursDone} fiche${parcoursDone > 1 ? "s" : ""} terminée${parcoursDone > 1 ? "s" : ""}` }] : [],
+      "/avancer",
+    ),
+    ...group("Tes étapes datées", "releve", milestones),
+  ];
+
   const needs = [
-    ...group("Ce qui te pèse", [
-      ...labelsFor(d.profile?.challenges, [...DIFFICULTY_OPTIONS, ...CHALLENGES]),
-    ]),
-    ...group("Ce que tu souhaites", [
-      ...labelsFor(d.profile?.organization_goal, GOAL_OPTIONS),
-      ...labelsFor(d.profile?.preferred_needs, PLACE_OPTIONS),
-    ]),
+    ...group("Tes priorités du jour", "declare", organisation ? written("today", d.todayPriorities).slice(0, 3) : [], "/aujourdhui"),
+    ...group("Tes objectifs en cours", "declare", goals.filter((g) => !g.done).slice(0, 4).map((g) => ({ key: `open:${g.id}`, text: g.title })), "/moi/objectifs"),
+    ...group("Ce qui te pèse", "declare", choices("challenge", d.profile?.challenges, [...DIFFICULTY_OPTIONS, ...CHALLENGES])),
     ...group(
       "Situations que tu as ajoutées",
-      Array.isArray(prefs.situations) ? prefs.situations.filter((s): s is string => typeof s === "string").slice(-4).reverse().map((s) => clip(s)) : [],
+      "declare",
+      written("situation", Array.isArray(prefs.situations) ? prefs.situations.filter((s): s is string => typeof s === "string").slice(-4).reverse() : []),
     ),
     ...group(
       "Ce qui t'a demandé de l'énergie",
-      [...answersOf(d.weekReviews, ["energie"]), ...d.energyDrains.map((e) => clip(e))].slice(0, 4),
+      "declare",
+      [...answersOf(reviews, ["energie"]), ...written("energy", organisation ? d.energyDrains : [])].slice(0, 4),
     ),
-    ...group("Ta façon d'être accompagnée", support, "/aujourdhui?copilote=1"),
   ];
-
-  const milestones = [
-    ...d.goals.filter((g) => g.done && g.achieved_at).map((g) => ({ date: g.achieved_at!, label: `Réussite : ${g.title}` })),
-    ...d.weekReviews.map((r) => ({ date: r.updated_at, label: `Bilan de la semaine ${r.week_number}` })),
-    ...(frise.length && d.timeline ? [{ date: d.timeline.updated_at, label: "Ta frise d'évolution" }] : []),
-  ]
-    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
-    .slice(0, 6);
 
   return {
     resources,
+    functioning,
     evolutions,
     needs,
-    milestones,
-    isEmpty: !resources.length && !evolutions.length && !needs.length && !milestones.length,
+    isEmpty: !resources.length && !functioning.length && !evolutions.length && !needs.length,
   };
 }
 
-/** Lecture limitée au compte connecté (filtre explicite en plus des règles de la base). */
+/**
+ * Lecture limitée au compte connecté (filtre explicite en plus des règles de la base).
+ * Le journal privé n'est jamais lu, et les tables d'un espace masqué non plus.
+ */
 export async function fetchPortraitData(uid: string, now = new Date()): Promise<PortraitData> {
+  const profile = await supabase.from("profiles")
+    .select("challenges, organization_goal, preferred_needs, personalization_prefs, active_spaces, personalization_version")
+    .eq("user_id", uid).maybeSingle();
+  if (profile.error) throw profile.error;
+  const activeSpaces = (profile.data?.personalization_version ?? 0) > 0
+    ? ((profile.data?.active_spaces ?? []) as SpaceId[])
+    : LEGACY_SPACES;
+  const moi = activeSpaces.includes("moi");
+  const organisation = activeSpaces.includes("organisation");
+  const skipped = Promise.resolve({ data: null, error: null });
+
   const since60 = new Date(now.getTime() - 60 * DAY).toISOString();
   const day30 = new Date(now.getTime() - 30 * DAY).toISOString().slice(0, 10);
-  const [checkins, moods, goals, habits, checks, journal, timeline, days, reviews, profile, planner] = await Promise.all([
-    supabase.from("emotion_checkins").select("emotion, created_at").eq("user_id", uid).gte("created_at", since60).order("created_at", { ascending: false }).limit(1000),
-    supabase.from("mood_responses").select("mood, updated_at").eq("user_id", uid).gte("updated_at", since60).limit(200),
-    supabase.from("personal_goals").select("id, title, kind, done, achieved_at, steps").eq("user_id", uid).order("updated_at", { ascending: false }).limit(100),
-    supabase.from("habits").select("id, name").eq("user_id", uid).eq("archived", false).limit(30),
-    supabase.from("habit_checks").select("habit_id, day").eq("user_id", uid).gte("day", day30).order("day", { ascending: false }).limit(1000),
-    supabase.from("private_journal_entries").select("content, created_at").eq("user_id", uid).eq("prompt_key", "victoire").order("created_at", { ascending: false }).limit(3),
-    supabase.from("evolution_timelines").select("before_text, today_text, updated_at").eq("user_id", uid).maybeSingle(),
-    supabase.from("parcours_day_entries").select("day_number").eq("user_id", uid).eq("status", "done").limit(56),
-    supabase.from("parcours_week_reviews").select("week_number, answers, updated_at").eq("user_id", uid).order("updated_at", { ascending: false }).limit(8),
-    supabase.from("profiles").select("challenges, organization_goal, preferred_needs, personalization_prefs").eq("user_id", uid).maybeSingle(),
-    supabase.from("daily_planner").select("review_energy_drain").eq("user_id", uid).not("review_saved_at", "is", null).not("review_energy_drain", "is", null).order("day", { ascending: false }).limit(3),
+  const [checkins, moods, goals, habits, checks, timeline, days, reviews, planner, today] = await Promise.all([
+    moi ? supabase.from("emotion_checkins").select("emotion, created_at").eq("user_id", uid).gte("created_at", since60).order("created_at", { ascending: false }).limit(1000) : skipped,
+    moi ? supabase.from("mood_responses").select("mood, updated_at").eq("user_id", uid).gte("updated_at", since60).limit(200) : skipped,
+    moi ? supabase.from("personal_goals").select("id, title, kind, done, achieved_at, steps").eq("user_id", uid).order("updated_at", { ascending: false }).limit(100) : skipped,
+    moi ? supabase.from("habits").select("id, name").eq("user_id", uid).eq("archived", false).limit(30) : skipped,
+    moi ? supabase.from("habit_checks").select("habit_id, day").eq("user_id", uid).gte("day", day30).order("day", { ascending: false }).limit(1000) : skipped,
+    moi ? supabase.from("evolution_timelines").select("before_text, today_text, updated_at").eq("user_id", uid).maybeSingle() : skipped,
+    moi ? supabase.from("parcours_day_entries").select("day_number").eq("user_id", uid).eq("status", "done").limit(56) : skipped,
+    moi ? supabase.from("parcours_week_reviews").select("week_number, answers, updated_at").eq("user_id", uid).order("updated_at", { ascending: false }).limit(8) : skipped,
+    organisation ? supabase.from("daily_planner").select("review_energy_drain").eq("user_id", uid).not("review_saved_at", "is", null).not("review_energy_drain", "is", null).order("day", { ascending: false }).limit(3) : skipped,
+    organisation ? supabase.from("daily_planner").select("priorities").eq("user_id", uid).eq("day", format(now, "yyyy-MM-dd")).maybeSingle() : skipped,
   ]);
   // Une lecture en échec ne doit jamais passer pour « rien d'enregistré ».
-  const failed = [checkins, moods, goals, habits, checks, journal, timeline, days, reviews, profile, planner].find((r) => r.error);
+  const failed = [checkins, moods, goals, habits, checks, timeline, days, reviews, planner, today].find((r) => r.error);
   if (failed) throw failed.error;
   return {
     feelings: [
@@ -294,11 +344,12 @@ export async function fetchPortraitData(uid: string, now = new Date()): Promise<
     goals: (goals.data ?? []) as GoalRow[],
     habits: habits.data ?? [],
     habitChecks: checks.data ?? [],
-    victories: journal.data ?? [],
     timeline: timeline.data,
     parcoursDone: days.data?.length ?? 0,
     weekReviews: reviews.data ?? [],
     profile: profile.data,
     energyDrains: (planner.data ?? []).flatMap((p) => (p.review_energy_drain?.trim() ? [p.review_energy_drain] : [])),
+    todayPriorities: readDayPriorities(today.data?.priorities).map((p) => p.text),
+    activeSpaces,
   };
 }

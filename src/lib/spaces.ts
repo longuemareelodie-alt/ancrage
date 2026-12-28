@@ -62,11 +62,11 @@ export const GOAL_OPTIONS = [
   { id: "vider", emoji: "🧠", label: "Vider ma tête" },
 ];
 
-const PLACE_MAP: Record<string, SpaceId | null> = {
+export const PLACE_MAP: Record<string, SpaceId | null> = {
   famille: "famille", sante: "sante", maison: "organisation", papiers: "organisation",
   travail: "business", perso: "moi", autonomie: "autonomie", tout: null,
 };
-const GOAL_MAP: Record<string, SpaceId> = {
+export const GOAL_MAP: Record<string, SpaceId> = {
   journee: "organisation", famille: "famille", sante: "sante", documents: "organisation",
   maison: "organisation", activite: "business", routines: "autonomie", vider: "moi",
 };

@@ -72,3 +72,8 @@
 ## Aujourd’hui connecté — périmètre ciblé
 - [x] Relier la synthèse et les priorités aux données existantes ; petites avancées et erreurs visibles.
 - [x] Adapter l’action du Copilote à la charge : 42 tests ciblés et cinq contrôles navigateur simulés (390 × 844 / 1280 × 1800), toutes écritures bloquées, sans publication.
+
+## Mon portrait intelligent (sans publication)
+- [x] Cinq rubriques, corriger / masquer, espaces masqués respectés, journal privé non lu ; tests ciblés.
+- [x] Choix confirmé : « Moi » masqué, ses notes ne sont pas utilisées.
+- [ ] Publication, sur accord.
