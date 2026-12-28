@@ -5,6 +5,7 @@ import { Check, ChevronRight, Clock, Sparkles, X } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePulseState } from "@/hooks/usePulseState";
 import { useNextAction } from "@/hooks/useNextAction";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { mascotOf } from "@/data/pulseMascots";
 import MascotAvatar from "@/components/pulse/MascotAvatar";
 
@@ -24,7 +25,7 @@ const HIDDEN = [
   "/aujourdhui",
 ];
 
-const NextActionBadge = () => {
+const NextActionBadgeContent = ({ inline }: { inline: boolean }) => {
   const { user, loading, isPaid } = useAuth();
   const location = useLocation();
   const { state } = usePulseState();
@@ -40,7 +41,12 @@ const NextActionBadge = () => {
   const mascot = mascotOf(next.domain);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-20 z-40 flex justify-center px-3">
+    <div
+      className={inline
+        ? "mt-4 flex justify-center"
+        : "pointer-events-none fixed inset-x-0 z-30 flex justify-center px-3"}
+      style={inline ? undefined : { bottom: "calc(56px + max(env(safe-area-inset-bottom), 0.625rem) + 0.75rem)" }}
+    >
       <AnimatePresence mode="wait">
         {open ? (
           <motion.div
@@ -122,6 +128,14 @@ const NextActionBadge = () => {
       </AnimatePresence>
     </div>
   );
+};
+
+/** Sur « Mes petits moments » mobile, la pastille suit le contenu au lieu de le recouvrir. */
+const NextActionBadge = ({ inline = false }: { inline?: boolean }) => {
+  const { pathname } = useLocation();
+  const isMobile = useIsMobile();
+  if (!inline && isMobile && pathname === "/moi/badges") return null;
+  return <NextActionBadgeContent inline={inline} />;
 };
 
 export default NextActionBadge;

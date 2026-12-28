@@ -5,6 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { GENTLE_BADGES } from "@/lib/gentleBadges";
 import { fetchMoments } from "@/lib/personalContext";
+import { useIsMobile } from "@/hooks/use-mobile";
+import NextActionBadge from "@/components/pulse/NextActionBadge";
 
 /**
  * « Mes petits moments » — les badges émotionnels.
@@ -14,6 +16,7 @@ import { fetchMoments } from "@/lib/personalContext";
  */
 const MesBadges = () => {
   const { user } = useAuth();
+  const isMobile = useIsMobile();
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ["moments", user?.id],
     enabled: !!user,
@@ -38,9 +41,11 @@ const MesBadges = () => {
         <header className="mt-4 space-y-1">
           <h1 className="font-serif text-2xl text-foreground">Mes petits moments</h1>
           <p className="text-sm text-muted-foreground">
-            Ils sont à toi seule. Aucun classement, aucune comparaison.
+            Ces moments sont à toi. Aucun classement, aucune comparaison.
           </p>
         </header>
+
+        {isMobile && <NextActionBadge inline />}
 
         {isError && !data ? (
           <p className="mt-5 rounded-2xl bg-primary/5 px-4 py-3 text-center text-sm text-muted-foreground">
