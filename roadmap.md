@@ -58,3 +58,5 @@
 
 ## Évolution 1 — Espace Moi connecté
 - [x] Portrait (faits séparés de l’IA), Copilote (émotion du jour, étapes d’objectifs, aide immédiate) et petits moments liés au compte ; 28 tests ciblés et essai téléphone réussis, sans migration ni déploiement.
+- [ ] Validation finale : contrôler les lectures privées et les écrans avec les deux comptes réels autorisés, sans données fictives ni modification des accès.
+- [ ] Conservation des petits moments : disparition après suppression de la source confirmée dans la logique ; correction côté Cloud suspendue en attente d’autorisation.
