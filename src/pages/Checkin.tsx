@@ -672,12 +672,6 @@ const Checkin = () => {
               <Heart className="h-10 w-10 text-primary" />
             </motion.div>
 
-            <div className="space-y-3 max-w-sm">
-              <h2 className="text-lg font-bold">{selected.action.instruction}</h2>
-              <p className="text-sm text-muted-foreground leading-relaxed">{selected.action.details}</p>
-              <p className="text-xs text-muted-foreground">⏱ {selected.action.duration}</p>
-            </div>
-
             {!actionDone ? (
               <motion.button
                 whileTap={{ scale: 0.96 }}

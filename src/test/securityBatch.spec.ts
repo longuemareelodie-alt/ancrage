@@ -54,6 +54,15 @@ describe("contenu réservé absent de l'appli livrée", () => {
     expect(readFileSync("src/data/lsfNewSigns.ts", "utf8")).not.toMatch(/gesture:\s*"/);
   });
 
+  it("ne contient pas les premières étapes des exercices émotionnels", () => {
+    const entries = Object.values(fr.emotion_detail.data) as Record<string, unknown>[];
+    expect(entries.some((e) => "free" in e)).toBe(false);
+    const variants = readFileSync("src/data/emotionStyleVariants.ts", "utf8");
+    expect(variants).not.toContain("Inspire 4 secondes par le nez");
+    expect(variants).not.toContain("Regarde autour de toi");
+    expect(readFileSync("src/data/emotions.ts", "utf8")).not.toMatch(/details:/);
+  });
+
   it("ne contient pas le programme de 8 semaines", () => {
     const bundled = readFileSync("src/data/parcoursJours.ts", "utf8") + readFileSync("src/data/parcoursSemaines.ts", "utf8");
     expect(bundled).not.toContain("La lettre à moi-même");

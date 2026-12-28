@@ -15,13 +15,8 @@ import {
   setActionStyle,
   recordLastUsedStyle,
 } from "@/lib/actionStyle";
-import {
-  getStyleVariant,
-  hasStyleVariants,
-  EMOTION_STYLE_VARIANTS,
-  type Step,
-} from "@/data/emotionStyleVariants";
-import { useEmotionLockedSteps } from "@/lib/emotionLockedSteps";
+import { hasStyleVariants, type Step } from "@/data/emotionStyleVariants";
+import { useEmotionSteps } from "@/lib/emotionSteps";
 import { writeLastVisited } from "@/lib/lastVisited";
 import {
   resolveAutoStyleFromToday,
@@ -74,7 +69,8 @@ const EmotionDetail = () => {
   const useCopyKey =
     candidates.find((c) => i18n.exists(`emotion_detail.data.${c}.title`)) || key;
   const titleRef = useRef<string>("");
-  const lockedStepsFor = useEmotionLockedSteps();
+  const emotionSteps = useEmotionSteps();
+  const { stepsFor } = emotionSteps;
 
   const [style, setStyle] = useState<ActionStyle>(() => getActionStyle());
   const [autoResolved, setAutoResolved] = useState<ResolvedStyle | null>(null);
@@ -176,12 +172,6 @@ const EmotionDetail = () => {
   const title = px(t(titleKey));
   const validation = px(t(`emotion_detail.data.${useCopyKey}.validation`));
 
-  const i18nFreeRaw = (t(`emotion_detail.data.${useCopyKey}.free`, {
-    returnObjects: true,
-  }) as string[]).map(px);
-  const i18nLockedRaw = lockedStepsFor(useCopyKey, "texte").map((s) => px(s.text));
-
-  const toSteps = (arr: string[]): Step[] => arr.map((text) => ({ text }));
 
   // Tag steps with the style they belong to (breathing or sensory) so each
   // card knows what it represents — needed for "any" alternation.
@@ -211,7 +201,6 @@ const EmotionDetail = () => {
   };
 
   const supportsVariants = hasStyleVariants(key);
-  const variants = supportsVariants ? EMOTION_STYLE_VARIANTS[key] : null;
 
   // Effective style for header/recording: when "any", we pick the dominant
   // (auto-resolved) one but actual cards may alternate.
@@ -221,23 +210,23 @@ const EmotionDetail = () => {
   let freeSteps: TaggedStep[];
   let lockedSteps: TaggedStep[];
 
-  // Apply parentize to step text/hints coming from typed variants too.
+  // Apply parentize to step text and hints.
   const pxSteps = (arr: Step[]): Step[] =>
     arr.map((s) => ({ ...s, text: px(s.text), hint: s.hint ? px(s.hint) : s.hint }));
 
-  if (variants && style === "any" && autoResolved) {
-    freeSteps = buildAlternating(pxSteps(variants.breathing.free), pxSteps(variants.sensory.free), autoResolved);
+  if (supportsVariants && style === "any" && autoResolved) {
+    freeSteps = buildAlternating(pxSteps(stepsFor(key, "breathing_free")), pxSteps(stepsFor(key, "sensory_free")), autoResolved);
     lockedSteps = buildAlternating(
-      pxSteps(lockedStepsFor(key, "breathing")),
-      pxSteps(lockedStepsFor(key, "sensory")),
+      pxSteps(stepsFor(key, "breathing")),
+      pxSteps(stepsFor(key, "sensory")),
       autoResolved,
     );
+  } else if (supportsVariants && (effectiveStyle === "breathing" || effectiveStyle === "sensory")) {
+    freeSteps = tag(pxSteps(stepsFor(key, `${effectiveStyle}_free`)), effectiveStyle);
+    lockedSteps = tag(pxSteps(stepsFor(key, effectiveStyle)), effectiveStyle);
   } else {
-    const variant = getStyleVariant(key, effectiveStyle);
-    freeSteps = variant ? tag(pxSteps(variant.free), effectiveStyle as "breathing" | "sensory") : toSteps(i18nFreeRaw);
-    lockedSteps = variant
-      ? tag(pxSteps(lockedStepsFor(key, effectiveStyle as "breathing" | "sensory")), effectiveStyle as "breathing" | "sensory")
-      : toSteps(i18nLockedRaw);
+    freeSteps = pxSteps(stepsFor(useCopyKey, "texte_free"));
+    lockedSteps = pxSteps(stepsFor(useCopyKey, "texte"));
   }
 
   // Record the resolved style as the last one used (only when it's a real
@@ -318,6 +307,19 @@ const EmotionDetail = () => {
             )}
           </div>
         )}
+
+        {emotionSteps.isError ? (
+          <p role="alert" className="text-center text-sm text-muted-foreground">
+            Impossible de charger l'exercice. Vérifie ta connexion.{" "}
+            <button type="button" onClick={() => void emotionSteps.refetch()} className="font-medium underline">
+              Réessayer
+            </button>
+          </p>
+        ) : emotionSteps.isPending ? (
+          <p role="status" className="text-center text-sm text-muted-foreground">
+            Chargement de l'exercice…
+          </p>
+        ) : null}
 
         <div className="space-y-3">
           {freeSteps.map((step, i) => (

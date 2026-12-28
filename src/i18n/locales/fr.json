@@ -610,323 +610,163 @@
     "data": {
       "panique": {
         "title": "Tu paniques",
-        "validation": "Ton corps essaie de te protéger.",
-        "free": [
-          "Regarde autour de toi",
-          "Nomme 5 objets"
-        ]
+        "validation": "Ton corps essaie de te protéger."
       },
       "panique_maman": {
         "title": "La vague monte",
-        "validation": "Ton corps a passé sa journée à anticiper. Là, il déborde — ce n'est pas toi qui es défaillante.",
-        "free": [
-          "Pose une main sur ton ventre, l'autre sur ton cœur",
-          "Nomme tout bas 5 choses que tu vois — sans les juger"
-        ]
+        "validation": "Ton corps a passé sa journée à anticiper. Là, il déborde — ce n'est pas toi qui es défaillante."
       },
       "panique_papa": {
         "title": "Ça monte d'un coup",
-        "validation": "Ton corps prépare un combat qui n'a pas lieu.",
-        "free": [
-          "Pose les yeux sur un point fixe devant toi",
-          "Nomme 5 trucs concrets autour de toi"
-        ]
+        "validation": "Ton corps prépare un combat qui n'a pas lieu."
       },
       "hypervigilance": {
         "title": "Ton corps est en hypervigilance",
-        "validation": "Ton système est resté en alerte.",
-        "free": [
-          "Regarde 3 choses",
-          "Écoute 2 sons"
-        ]
+        "validation": "Ton système est resté en alerte."
       },
       "hypervigilance_maman": {
         "title": "Tu écoutes tout, tout le temps",
-        "validation": "Ton oreille reste branchée sur les enfants même quand ils dorment. Ton corps n'a jamais reçu l'autorisation de se poser.",
-        "free": [
-          "Regarde 3 choses autour de toi — leur couleur, leur forme",
-          "Écoute 2 sons en arrière-plan, sans chercher à savoir si c'est un enfant"
-        ]
+        "validation": "Ton oreille reste branchée sur les enfants même quand ils dorment. Ton corps n'a jamais reçu l'autorisation de se poser."
       },
       "hypervigilance_papa": {
         "title": "Tu es resté en alerte",
-        "validation": "Ton système n'a pas reçu le signal que la garde est levée.",
-        "free": [
-          "Repère 3 objets devant toi",
-          "Repère 2 sons en fond — la rue, le frigo, ton souffle"
-        ]
+        "validation": "Ton système n'a pas reçu le signal que la garde est levée."
       },
       "rumination": {
         "title": "Ton mental tourne en boucle",
-        "validation": "Ton cerveau cherche une sortie.",
-        "free": [
-          "Regarde un point fixe",
-          "Respire lentement"
-        ]
+        "validation": "Ton cerveau cherche une sortie."
       },
       "rumination_maman": {
         "title": "La phrase repasse en boucle",
-        "validation": "Tu refais le film de ce que tu as dit, fait, raté. Ce n'est pas de la lucidité — c'est ton cerveau qui essaie de te protéger d'une faute déjà passée.",
-        "free": [
-          "Pose les yeux sur un point fixe — un mur, le ciel, tes mains",
-          "Respire lentement, sans rien corriger"
-        ]
+        "validation": "Tu refais le film de ce que tu as dit, fait, raté. Ce n'est pas de la lucidité — c'est ton cerveau qui essaie de te protéger d'une faute déjà passée."
       },
       "rumination_papa": {
         "title": "La tête tourne en boucle",
-        "validation": "Ton cerveau rejoue la scène pour essayer de la régler. Elle est déjà passée.",
-        "free": [
-          "Fixe un point devant toi, 10 secondes",
-          "Inspire / expire lentement, sans corriger ta posture"
-        ]
+        "validation": "Ton cerveau rejoue la scène pour essayer de la régler. Elle est déjà passée."
       },
       "explosion": {
         "title": "La pression est trop forte",
-        "validation": "La pression est trop forte.",
-        "free": [
-          "Serre tes poings",
-          "Relâche"
-        ]
+        "validation": "La pression est trop forte."
       },
       "explosion_maman": {
         "title": "Tu viens de craquer",
-        "validation": "Ce qui est sorti était trop fort, et tu le sais déjà. Tu n'es pas une mauvaise mère — ton corps n'avait juste plus de marge.",
-        "free": [
-          "Serre tes poings 5 secondes, fort",
-          "Relâche d'un coup, expire en silence"
-        ]
+        "validation": "Ce qui est sorti était trop fort, et tu le sais déjà. Tu n'es pas une mauvaise mère — ton corps n'avait juste plus de marge."
       },
       "explosion_papa": {
         "title": "Ça déborde",
-        "validation": "La charge a dépassé ce que ton corps peut contenir. Ce n'est pas un défaut de caractère.",
-        "free": [
-          "Serre les poings 5 secondes",
-          "Relâche d'un coup, expire fort"
-        ]
+        "validation": "La charge a dépassé ce que ton corps peut contenir. Ce n'est pas un défaut de caractère."
       },
       "vide": {
         "title": "Tu te sens vide",
-        "validation": "Ton système s'est coupé pour tenir.",
-        "free": [
-          "Bouge tes mains",
-          "Touche une surface"
-        ]
+        "validation": "Ton système s'est coupé pour tenir."
       },
       "epuisee": {
         "title": "Tu es épuisée",
-        "validation": "Ton système nerveux a trop donné.",
-        "free": [
-          "Pose ta main sur ton cœur",
-          "Sens ta respiration"
-        ]
+        "validation": "Ton système nerveux a trop donné."
       },
       "calme": {
         "title": "Tu te sens plus calme",
-        "validation": "Ton système nerveux redescend.",
-        "free": [
-          "Ferme les yeux",
-          "Respire 3 fois lentement"
-        ]
+        "validation": "Ton système nerveux redescend."
       },
       "apaisee": {
         "title": "Tu te sens apaisée",
-        "validation": "Ton corps a trouvé un espace de sécurité.",
-        "free": [
-          "Inspire profondément",
-          "Pense à une chose positive"
-        ]
+        "validation": "Ton corps a trouvé un espace de sécurité."
       },
       "fiere": {
         "title": "Tu es fière de toi",
-        "validation": "Ton système reconnaît que tu as fait quelque chose de difficile.",
-        "free": [
-          "Souris",
-          "Pose ta main sur ton cœur"
-        ]
+        "validation": "Ton système reconnaît que tu as fait quelque chose de difficile."
       },
       "anxieuse": {
         "title": "Tu es anxieuse",
-        "validation": "Ton système nerveux est en alerte.",
-        "free": [
-          "Inspire 4 secondes",
-          "Expire 6 secondes"
-        ]
+        "validation": "Ton système nerveux est en alerte."
       },
       "oppressee": {
         "title": "Tu te sens oppressée",
-        "validation": "Ton corps porte une charge qu'il n'arrive plus à contenir.",
-        "free": [
-          "Ouvre grand les bras",
-          "Étire-toi"
-        ]
+        "validation": "Ton corps porte une charge qu'il n'arrive plus à contenir."
       },
       "submergee": {
         "title": "Tu te sens submergée",
-        "validation": "Trop d'informations, trop de charge.",
-        "free": [
-          "Pose tes deux pieds au sol",
-          "Nomme 3 choses que tu vois"
-        ]
+        "validation": "Trop d'informations, trop de charge."
       },
       "triste": {
         "title": "Tu es triste",
-        "validation": "La tristesse est une émotion saine.",
-        "free": [
-          "Croise tes bras sur ta poitrine",
-          "Serre doucement"
-        ]
+        "validation": "La tristesse est une émotion saine."
       },
       "colere": {
         "title": "Tu ressens de la colère",
-        "validation": "La colère protège une blessure.",
-        "free": [
-          "Serre fort tes poings 5 secondes",
-          "Relâche"
-        ]
+        "validation": "La colère protège une blessure."
       },
       "perdue": {
         "title": "Tu te sens perdue",
-        "validation": "Ton cerveau cherche une direction mais il y a trop de bruit.",
-        "free": [
-          "Regarde un point fixe",
-          "Respire lentement"
-        ]
+        "validation": "Ton cerveau cherche une direction mais il y a trop de bruit."
       },
       "surmenage": {
         "title": "Tu es en surmenage mental",
-        "validation": "Ton cerveau tourne en boucle.",
-        "free": [
-          "Note 3 pensées qui tournent",
-          "Pose le téléphone"
-        ]
+        "validation": "Ton cerveau tourne en boucle."
       },
       "survie": {
         "title": "Tu es en mode survie",
-        "validation": "Ton système nerveux est bloqué en alerte permanente.",
-        "free": [
-          "Inspire 3 secondes",
-          "Expire 8 secondes"
-        ]
+        "validation": "Ton système nerveux est bloqué en alerte permanente."
       },
       "stable": {
         "title": "Tu te sens stable",
-        "validation": "Ton système nerveux est au centre.",
-        "free": [
-          "Pose tes pieds au sol",
-          "Sens ton corps"
-        ]
+        "validation": "Ton système nerveux est au centre."
       },
       "mieux": {
         "title": "Tu te sens légèrement mieux",
-        "validation": "Même un petit mieux, c'est un signal énorme.",
-        "free": [
-          "Dis-toi « je vais mieux »",
-          "Respire"
-        ]
+        "validation": "Même un petit mieux, c'est un signal énorme."
       },
       "soulagee": {
         "title": "Tu te sens soulagée",
-        "validation": "Le soulagement arrive quand la pression redescend.",
-        "free": [
-          "Un grand soupir",
-          "Laisse tout sortir"
-        ]
+        "validation": "Le soulagement arrive quand la pression redescend."
       },
       "claire": {
         "title": "Tu te sens plus claire",
-        "validation": "La clarté mentale revient.",
-        "free": [
-          "Note une chose à faire aujourd'hui",
-          "Juste une"
-        ]
+        "validation": "La clarté mentale revient."
       },
       "securite": {
         "title": "Tu te sens en sécurité",
-        "validation": "Se sentir en sécurité, c'est le signal le plus profond de régulation.",
-        "free": [
-          "Ne fais rien",
-          "Juste respire"
-        ]
+        "validation": "Se sentir en sécurité, c'est le signal le plus profond de régulation."
       },
       "connectee": {
         "title": "Tu te sens connectée à toi",
-        "validation": "Tu entends tes besoins sans les juger.",
-        "free": [
-          "Scanne ton corps de la tête aux pieds",
-          "Où sens-tu du bien ?"
-        ]
+        "validation": "Tu entends tes besoins sans les juger."
       },
       "presente": {
         "title": "Tu es présente",
-        "validation": "Être présente, c'est le contraire de la dissociation.",
-        "free": [
-          "Nomme 3 choses belles autour de toi",
-          "Souris"
-        ]
+        "validation": "Être présente, c'est le contraire de la dissociation."
       },
       "panique_school": {
         "title": "Ça monte avant l'école",
-        "validation": "Le compte à rebours du matin écrase ton système nerveux. Ce n'est pas toi qui exagères — c'est l'horloge.",
-        "free": [
-          "Arrête-toi 10 secondes, là, dans le couloir",
-          "Pose les yeux sur un objet fixe — la porte, le manteau, un mur"
-        ]
+        "validation": "Le compte à rebours du matin écrase ton système nerveux. Ce n'est pas toi qui exagères — c'est l'horloge."
       },
       "hypervigilance_school": {
         "title": "Tu surveilles tout, en même temps",
-        "validation": "Cartable, chaussures, lunch, dispute, montre — ton cerveau tient 12 fils. C'est normal qu'il soit en alerte.",
-        "free": [
-          "Repère 3 choses qui sont déjà prêtes",
-          "Écoute 2 sons concrets — la bouilloire, une voix"
-        ]
+        "validation": "Cartable, chaussures, lunch, dispute, montre — ton cerveau tient 12 fils. C'est normal qu'il soit en alerte."
       },
       "rumination_school": {
         "title": "La phrase du matin tourne en boucle",
-        "validation": "Tu refais le film du « dépêche-toi ! » dans la voiture. Ton cerveau ressasse parce qu'il croit te protéger.",
-        "free": [
-          "Note la phrase sur le téléphone, ou dis-la tout bas",
-          "Donne-lui un titre court : « la phrase de 8h12 »"
-        ]
+        "validation": "Tu refais le film du « dépêche-toi ! » dans la voiture. Ton cerveau ressasse parce qu'il croit te protéger."
       },
       "explosion_school": {
         "title": "Tu viens de hausser le ton",
-        "validation": "Ce n'est pas le chausson manquant qui t'a fait craquer — c'est tout le matin empilé dessus. Tu n'es pas un mauvais parent.",
-        "free": [
-          "Recule d'un pas, physiquement",
-          "Dis tout bas : « pause, 30 secondes »"
-        ]
+        "validation": "Ce n'est pas le chausson manquant qui t'a fait craquer — c'est tout le matin empilé dessus. Tu n'es pas un mauvais parent."
       },
       "panique_work": {
         "title": "Ça monte avant le boulot",
-        "validation": "Ton corps anticipe la journée comme un sprint. Le mail de 6h47 ne mérite pas ta nuque en feu — mais il l'a déjà eue.",
-        "free": [
-          "Arrête tout 10 secondes — tu n'es pas en retard sur ces 10 secondes",
-          "Pose les yeux sur un point fixe : la tasse, l'écran noir, la porte"
-        ]
+        "validation": "Ton corps anticipe la journée comme un sprint. Le mail de 6h47 ne mérite pas ta nuque en feu — mais il l'a déjà eue."
       },
       "hypervigilance_work": {
         "title": "Tu surveilles tout le matin",
-        "validation": "Mails, agenda, transports, Slack, dossier en cours — ton cerveau tient 10 fils en parallèle. Pas étonnant qu'il soit en alerte.",
-        "free": [
-          "Repère 3 choses qui sont déjà prêtes ou OK",
-          "Écoute 2 sons concrets : le café qui coule, un clavier"
-        ]
+        "validation": "Mails, agenda, transports, Slack, dossier en cours — ton cerveau tient 10 fils en parallèle. Pas étonnant qu'il soit en alerte."
       },
       "rumination_work": {
         "title": "La phrase du chef tourne en boucle",
-        "validation": "Tu refais le mail, la réunion, la formulation. Ton cerveau ressasse parce qu'il croit te préparer.",
-        "free": [
-          "Note la phrase sur le téléphone, ou dis-la tout bas",
-          "Donne-lui un titre court : « le mail de 6h47 »"
-        ]
+        "validation": "Tu refais le mail, la réunion, la formulation. Ton cerveau ressasse parce qu'il croit te préparer."
       },
       "explosion_work": {
         "title": "Tu viens de claquer une porte",
-        "validation": "Ce n'est pas le trousseau qui t'a fait craquer — c'est tout le matin empilé dessus. Tu n'es pas un mauvais collègue, ni un mauvais parent.",
-        "free": [
-          "Recule d'un pas, physiquement",
-          "Dis tout bas : « pause, 30 secondes »"
-        ]
+        "validation": "Ce n'est pas le trousseau qui t'a fait craquer — c'est tout le matin empilé dessus. Tu n'es pas un mauvais collègue, ni un mauvais parent."
       }
     }
   },
