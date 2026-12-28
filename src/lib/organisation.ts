@@ -17,6 +17,13 @@ export type Todo = {
   reminder_offset_hours: number; domain: string | null; profile_id: string | null; updated_at: string;
 };
 
+export const REMINDER_OFFSETS = [
+  { value: 0, label: "Le jour même" },
+  { value: 24, label: "1 jour avant" },
+  { value: 48, label: "2 jours avant" },
+  { value: 72, label: "3 jours avant" },
+];
+
 export const EVENT_CATEGORIES = [
   { id: "perso", label: "Perso", dot: "bg-primary", bar: "border-l-primary" },
   { id: "famille", label: "Famille", dot: "bg-amber-400", bar: "border-l-amber-400" },

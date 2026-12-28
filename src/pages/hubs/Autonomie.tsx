@@ -1,4 +1,4 @@
-import { Sparkles, ShieldAlert, Rainbow, Wand2, Puzzle, Images } from "lucide-react";
+import { Sparkles, ShieldAlert, Rainbow, Wand2, Puzzle, Images, ClipboardList, FolderHeart } from "lucide-react";
 import HelpNowBlock from "@/components/pulse/HelpNowBlock";
 import HubShell from "@/components/hub/HubShell";
 import HubCard from "@/components/hub/HubCard";
@@ -32,6 +32,19 @@ const Autonomie = () => (
       icon={Wand2}
       title="Studio"
       desc="Créer routines, emplois du temps visuels, récompenses, check-lists."
+    />
+
+    <HubCard
+      to="/autonomie/mes-supports"
+      icon={FolderHeart}
+      title="Mes créations"
+      desc="Retrouver tes supports enregistrés et tes favoris."
+    />
+    <HubCard
+      to="/ressources/demarches"
+      icon={ClipboardList}
+      title="Mes démarches"
+      desc="Étapes, échéances et documents, à ton rythme."
     />
 
     <HubCard

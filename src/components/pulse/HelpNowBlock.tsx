@@ -13,6 +13,7 @@ import { toast } from "@/hooks/use-toast";
  * 🆘 « Éclosia m'aide maintenant » — on décrit, Éclosia oriente vers UNE aide.
  * Les données lues sont uniquement celles du compte connecté.
  */
+import { nextStep, readDemarches } from "@/lib/demarches";
 const HelpNowBlock = ({ next }: { next: { title: string; to: string } | null }) => {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -34,14 +35,15 @@ const HelpNowBlock = ({ next }: { next: { title: string; to: string } | null }) 
     enabled: open && !!user,
     queryFn: async () => {
       const uid = user!.id;
-      const [family, contacts, supports, goals, feelingNoted] = await Promise.all([
+      const [family, contacts, supports, goals, feelingNoted, profile] = await Promise.all([
         supabase.from("family_medical_profiles").select("id, first_name").eq("user_id", uid),
         supabase.from("business_contacts").select("id, first_name, last_exchange_date, next_action").eq("user_id", uid),
         supabase.from("autonomy_supports").select("id, title, support_type, profile_id").eq("user_id", uid).eq("archived", false).limit(200),
         supabase.from("personal_goals").select("id, title, done, steps").eq("user_id", uid).eq("done", false).limit(20),
         fetchFeelingNotedToday(uid),
+        supabase.from("profiles").select("personalization_prefs").eq("user_id", uid).limit(1),
       ]);
-      const failed = [family, contacts, supports, goals].find((response) => response.error);
+      const failed = [family, contacts, supports, goals, profile].find((response) => response.error);
       if (failed) throw failed.error;
       const steps = new Map(nextGoalSteps(goals.data ?? []).map((g) => [g.id, g.step]));
       return {
@@ -50,6 +52,9 @@ const HelpNowBlock = ({ next }: { next: { title: string; to: string } | null }) 
         supports: supports.data ?? [],
         goals: (goals.data ?? []).map((g) => ({ title: g.title, step: steps.get(g.id) ?? null })),
         feelingNoted,
+        demarches: readDemarches(profile.data?.[0]?.personalization_prefs)
+          .filter((d) => !d.doneAt)
+          .map((d) => ({ id: d.id, title: d.title, step: nextStep(d)?.label ?? null })),
         next: null,
       };
     },

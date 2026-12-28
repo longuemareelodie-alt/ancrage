@@ -95,3 +95,4 @@
 - [x] Organisation intelligente : agenda jour / semaine / mois, ajout et déplacement d’événements, tâches urgentes et importantes, historique, conflits et répartition proposée ; 12 tests ciblés et contrôle téléphone sans écriture. Sans migration ni publication.
 - [x] Santé et bien-être : prochains rendez-vous, recherche santé, modification des rendez-vous et questions à préparer, présentation et fin de suivi des traitements, suivi facultatif du bien-être ; 11 tests ciblés et contrôle téléphone sans écriture. Sans migration ni publication.
 - [ ] Heure des rappels de traitement (décalage de 1 à 2 h en France) : attend la décision de la propriétaire ; corriger met en service immédiatement.
+- [x] Autonomie et ressources : recherche, thèmes et fiches enregistrées, « Mes démarches » (étapes, documents, échéances, rappel facultatif), liens avec « Nanãh m’aide » ; 9 tests ciblés et contrôle téléphone sans écriture. Sans migration ni publication.

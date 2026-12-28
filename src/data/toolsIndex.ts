@@ -31,6 +31,7 @@ export const TOOLS: ToolEntry[] = [
   { label: "Mes petits moments", desc: "Tes badges privés", to: "/moi/badges", keywords: "badges moments" },
   { label: "Livre de reconstruction", desc: "Ton livre personnel en PDF", to: "/livre-reconstruction", keywords: "livre reconstruction pdf" },
   { label: "Frise", desc: "Avant, tempête, aujourd'hui", to: "/frise-evolution", keywords: "frise evolution" },
+  { label: "Mes démarches", desc: "Étapes, échéances et documents", to: "/ressources/demarches", keywords: "demarche dossier administratif etapes echeance rappel" },
   { label: "Ressources", desc: "Neuroatypie, LSF, activités, annuaire", to: "/ressources", keywords: "ressources lsf neuroatypie annuaire activites" },
   { label: "Liés autrement", desc: "Les familles qui avancent autrement", to: "/lies-autrement", keywords: "communaute familles" },
   { label: "Échanges", desc: "Parler avec d'autres parents", to: "/lies-autrement/communaute", keywords: "communaute parents forum echanges" },

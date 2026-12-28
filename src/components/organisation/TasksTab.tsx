@@ -18,15 +18,9 @@ import type { OrganisationData } from "@/hooks/useOrganisation";
 import { readDayPriorities } from "@/lib/copilotProfile";
 import { isHighPriority, isUrgentTask } from "@/lib/dayPlan";
 import {
-  dayKey, groupOpenTasks, rescheduleFields, shiftDay, suggestSpread, toCalendarItems, type Move, type PlanDay, type Todo,
+  dayKey, groupOpenTasks, REMINDER_OFFSETS as OFFSETS, rescheduleFields, shiftDay, suggestSpread, toCalendarItems, type Move, type PlanDay, type Todo,
 } from "@/lib/organisation";
 
-const OFFSETS = [
-  { value: 0, label: "Le jour même" },
-  { value: 24, label: "1 jour avant" },
-  { value: 48, label: "2 jours avant" },
-  { value: 72, label: "3 jours avant" },
-];
 const HISTORY_STEP = 20;
 const REASONS: Record<Move["reason"], string> = { retard: "en retard", charge: "journée trop pleine", "sans-date": "sans date" };
 

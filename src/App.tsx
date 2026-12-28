@@ -69,6 +69,7 @@ import SanteMedicaments from "./pages/SanteMedicaments";
 import SanteFicheMedicale from "./pages/SanteFicheMedicale";
 import SanteProfilsFamiliaux from "./pages/SanteProfilsFamiliaux";
 import SanteRessources from "./pages/SanteRessources";
+import Demarches from "./pages/Demarches";
 import SanteBienEtre from "./pages/SanteBienEtre";
 import FicheUrgencePublique from "./pages/FicheUrgencePublique";
 import DocumentPartage from "./pages/DocumentPartage";
@@ -280,6 +281,7 @@ const AnimatedRoutes = () => {
         <Route path="/autonomie/choix" element={<PaidRoute><PageTransition><ChoixVisuelPage /></PageTransition></PaidRoute>} />
         <Route path="/autonomie/support/:supportId" element={<PaidRoute><PageTransition><SupportEditor /></PageTransition></PaidRoute>} />
         <Route path="/autonomie/crise" element={<Navigate to="/lies-autrement/crise" replace />} />
+        <Route path="/ressources/demarches" element={<PaidRoute><PageTransition><Demarches /></PageTransition></PaidRoute>} />
         <Route path="/ressources" element={<PaidRoute><PageTransition><Ressources /></PageTransition></PaidRoute>} />
         <Route path="/recherche" element={<PaidRoute><PageTransition><RechercheGlobale /></PageTransition></PaidRoute>} />
         <Route path="/mon-eclosia" element={<PaidRoute><PageTransition><MonEclosia /></PageTransition></PaidRoute>} />

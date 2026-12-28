@@ -6,6 +6,7 @@
  */
 import { isSpaceActive, type SpaceId } from "@/lib/spaces";
 import { matchSituation } from "@/data/situationTemplates";
+import { ficheMentioned } from "@/data/fiches";
 
 const SOCIAL_SITUATIONS = ["pousse", "frappe", "insulte", "objet-pris", "pas-jouer", "dispute", "calin-non", "secret", "non-pas-respecte"];
 
@@ -18,6 +19,8 @@ export type HelpContext = {
   goals?: { title: string; step: string | null }[];
   /** Vrai si une émotion a déjà été notée aujourd'hui : on ne la redemande pas. */
   feelingNoted?: boolean;
+  /** Démarches en cours, avec la prochaine étape écrite par la personne. */
+  demarches?: { id: string; title: string; step: string | null }[];
 };
 
 export type HelpAction =
@@ -64,6 +67,15 @@ const W = {
   ecole: ["ecole", "maitresse", "devoirs", "cantine", "classe", "college"],
   call: ["appeler", "rappeler", "telephoner", "prendre rendez", "rdv", "rendez-vous", "rendez vous"],
   moi: ["fatigue", "epuise", "souffler", "pour moi", "me poser", "angoisse", "stress"],
+};
+
+/** Mots trop communs pour reconnaître une démarche à partir d'une phrase. */
+const COMMON = new Set(["demande", "dossier", "renouvellement", "inscription", "rendez", "vous", "medecin", "docteur", "faire", "pour", "avec", "mon", "mes", "une", "des", "les", "carte", "papiers", "enfant", "ecole", "demarche", "renouveler", "preparer", "envoyer", "demander", "appeler", "rappeler", "prendre", "dans", "chez"]);
+const demarcheFor = (t: string, list: NonNullable<HelpContext["demarches"]>, names: string[]) => {
+  // Un prénom seul ne suffit pas à reconnaître une démarche.
+  const excluded = new Set(names.map(norm));
+  const said = new Set(t.split(/[^a-z0-9]+/).filter((w) => !excluded.has(w)));
+  return list.find((d) => norm(d.title).split(/[^a-z0-9]+/).some((w) => w.length >= 3 && !COMMON.has(w) && said.has(w)));
 };
 
 const SPACE_LABEL: Record<SpaceId, string> = {
@@ -189,6 +201,20 @@ export function helpNow(input: string, ctx: HelpContext): HelpResult {
     };
   }
 
+  // Une démarche déjà notée : on repart de sa prochaine étape.
+  const demarche = demarcheFor(t, ctx.demarches ?? [], ctx.family.map((p) => p.first_name));
+  if (demarche) {
+    return {
+      type: "answer",
+      lead: "Tu suis déjà une démarche à ce sujet.",
+      situation: demarche.title,
+      firstAction: demarche.step ?? "Ouvrir la démarche et noter la prochaine étape, si tu veux",
+      resource: "Mes démarches",
+      primary: { kind: "go", label: "Ouvrir ma démarche", to: `/ressources/demarches?ouvrir=${demarche.id}` },
+      others: [{ kind: "task", label: "En faire une tâche" }],
+    };
+  }
+
   // 4 — Santé : prudence, on oriente vers l'existant ou un professionnel.
   if (has(t, W.sante)) {
     return {
@@ -236,6 +262,7 @@ export function helpNow(input: string, ctx: HelpContext): HelpResult {
   }
 
   if (has(t, W.admin)) {
+    const fiche = ficheMentioned(input);
     return {
       type: "answer",
       lead: "Je pense que ceci peut t'aider.",
@@ -244,7 +271,12 @@ export function helpNow(input: string, ctx: HelpContext): HelpResult {
       firstAction: "Retrouver ou déposer le document",
       resource: "Coffre-fort",
       primary: { kind: "go", label: "Ouvrir", to: "/famille/coffre" },
-      others: [{ kind: "task", label: "En faire une tâche" }, { kind: "go", label: "Budget", to: "/budget" }],
+      others: [
+        ...(fiche ? [{ kind: "go" as const, label: `Fiche : ${fiche.title}`, to: `/ressources?fiche=${fiche.id}` }] : []),
+        { kind: "go", label: "Suivre comme une démarche", to: `/ressources/demarches?titre=${encodeURIComponent(input.trim().slice(0, 120))}` },
+        { kind: "task", label: "En faire une tâche" },
+        { kind: "go", label: "Budget", to: "/budget" },
+      ],
     };
   }
 
@@ -258,6 +290,20 @@ export function helpNow(input: string, ctx: HelpContext): HelpResult {
       primary: { kind: "task", label: "En faire une tâche" },
       others: [{ kind: "go", label: "Calendrier & tâches", to: "/organisation" }],
       hiddenSpace: hiddenIf("organisation"),
+    };
+  }
+
+  const fiche = ficheMentioned(input);
+  if (fiche) {
+    return {
+      type: "answer",
+      lead: "Il existe une fiche à ce sujet.",
+      situation: fiche.title,
+      person: personLabel,
+      firstAction: "Lire la fiche et les contacts indiqués",
+      resource: "Ressources",
+      primary: { kind: "go", label: "Ouvrir la fiche", to: `/ressources?fiche=${fiche.id}` },
+      others: [{ kind: "task", label: "En faire une tâche" }],
     };
   }
 
