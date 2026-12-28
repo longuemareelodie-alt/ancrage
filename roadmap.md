@@ -64,3 +64,6 @@
 - [ ] Conservation durable des moments : périmètre proposé dans la revue « Moments durables » ; propriétaire a confirmé « Préparer seulement » le 28/12 à 13:17 UTC. Historique existant à réutiliser, aucune migration appliquée ni reprise locale automatique ; tests de durabilité après suppression et changement d’appareil attendent autorisation.
 - [x] Correction ciblée des ressentis : aide immédiate lit les deux chemins enregistrés, limite au jour local et aux dates UTC réellement utilisées par Calme en clair, relit avant chaque demande et bloque les suggestions en cas d’erreur ; essais réels en lecture seule et simulations distinctes, sans déploiement.
 - [x] Dossier technique des petits moments : architecture vérifiée, trois scripts SQL non exécutés (conservation, reprise locale optionnelle, retour arrière), risques, sauvegarde et tests à prévoir livrés ; aucune modification applicative ou Cloud, arrêt avant toute autorisation d’exécution.
+- [x] Revue finale avant SQL (28/12) : scripts v2 testés sur base jetable (100 contrôles conformes), rapport livré ; rien appliqué.
+- [ ] Appliquer la v2 des petits moments : attend l’autorisation explicite (inclut `device_timezone` sur les ressentis et son envoi par 3 écrans).
+- [ ] Hors périmètre, à décider : la suppression de compte n’efface pas journal, fiches famille, supports ni objectifs (d’après le code).
