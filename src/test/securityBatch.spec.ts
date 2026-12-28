@@ -53,4 +53,10 @@ describe("contenu réservé absent de l'appli livrée", () => {
     expect(readFileSync("src/data/lsfCatalog.ts", "utf8")).not.toMatch(/gesture:\s*"/);
     expect(readFileSync("src/data/lsfNewSigns.ts", "utf8")).not.toMatch(/gesture:\s*"/);
   });
+
+  it("ne contient pas les exercices calmants", () => {
+    const page = readFileSync("src/pages/CalmeEnClair.tsx", "utf8");
+    expect(page).not.toMatch(/steps:\s*\[/);
+    expect(page).not.toContain("Pose une main sur ton cœur");
+  });
 });

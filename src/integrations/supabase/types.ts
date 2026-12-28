@@ -586,6 +586,37 @@ export type Database = {
           },
         ]
       }
+      calm_micro_actions: {
+        Row: {
+          duration: string
+          emoji: string
+          mood: string
+          steps: NonNullable<Json>
+          title: string
+          variant: string
+          why: string
+        }
+        ComputedFields: never
+        Insert: {
+          duration: string
+          emoji: string
+          mood: string
+          steps: NonNullable<Json>
+          title: string
+          variant: string
+          why: string
+        }
+        Update: {
+          duration?: string
+          emoji?: string
+          mood?: string
+          steps?: NonNullable<Json>
+          title?: string
+          variant?: string
+          why?: string
+        }
+        Relationships: []
+      }
       child_activities: {
         Row: {
           age: string

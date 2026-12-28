@@ -85,6 +85,13 @@
       "when": 1798457681140,
       "tag": "0011_security_private_content_and_access",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798458116845,
+      "tag": "0012_protect_calm_micro_actions",
+      "breakpoints": true
     }
   ]
 }

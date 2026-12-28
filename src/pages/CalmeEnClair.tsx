@@ -5,6 +5,7 @@ import { ArrowLeft, Heart, Flame, Sparkles, TrendingUp, Smile, Wind, AlertCircle
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { getActionStyle, setActionStyle, type ActionStyle } from "@/lib/actionStyle";
+import { useCalmActions } from "@/lib/calmActions";
 
 type MoodKey = "calm" | "ok" | "tense" | "overflow";
 
@@ -17,117 +18,9 @@ const MOOD_OPTIONS: { key: MoodKey; emoji: string; label: string; adjust: number
 
 const todayKey = () => new Date().toISOString().slice(0, 10);
 
-type MicroAction = {
-  emoji: string;
-  title: string;
-  duration: string;
-  steps: string[];
-  why: string;
-};
-
-type ActionVariants = { breathing: MicroAction; sensory: MicroAction };
-
-const MICRO_ACTIONS: Record<MoodKey, ActionVariants> = {
-  calm: {
-    breathing: {
-      emoji: "🌿",
-      title: "Ancrer ce calme — souffle long",
-      duration: "2 min",
-      steps: [
-        "Pose une main sur ton cœur, une sur ton ventre.",
-        "Inspire 4 sec, expire 6 sec — 8 fois.",
-        "Note mentalement : « Ce calme m'appartient. »",
-      ],
-      why: "Le souffle long imprime la sensation de calme.",
-    },
-    sensory: {
-      emoji: "🌿",
-      title: "Ancrer ce calme — par les sens",
-      duration: "2 min",
-      steps: [
-        "Pose tes mains sur une surface : note la texture, la température.",
-        "Repère 3 sons agréables autour de toi.",
-        "Choisis 1 image mentale à garder de ce moment.",
-      ],
-      why: "Tes sens gravent la mémoire du calme.",
-    },
-  },
-  ok: {
-    breathing: {
-      emoji: "🙂",
-      title: "Renforcer ton équilibre — respiration douce",
-      duration: "2 min",
-      steps: [
-        "Inspire 4 sec, expire 4 sec — 6 fois, calmement.",
-        "À chaque expiration, relâche les épaules.",
-        "Cite 1 chose qui va, là, maintenant.",
-      ],
-      why: "Petit souffle pour consolider ton « ça va ».",
-    },
-    sensory: {
-      emoji: "🙂",
-      title: "Renforcer ton équilibre — par les sens",
-      duration: "2 min",
-      steps: [
-        "Étire doucement ta nuque (3 cercles de chaque côté).",
-        "Bois un grand verre d'eau lentement, sens-la descendre.",
-        "Cite 1 chose qui va, là, maintenant.",
-      ],
-      why: "Le corps confirme : « ça va, vraiment ».",
-    },
-  },
-  tense: {
-    breathing: {
-      emoji: "😣",
-      title: "Relâcher la tension — respiration carrée",
-      duration: "2 min",
-      steps: [
-        "Décroche les épaules — laisse-les tomber 3 fois.",
-        "Respire en carré : 4 sec inspire, 4 sec pause, 4 sec expire, 4 sec pause (×6).",
-        "Sens ta mâchoire se desserrer.",
-      ],
-      why: "La respiration carrée sort du mode « alerte ».",
-    },
-    sensory: {
-      emoji: "😣",
-      title: "Relâcher la tension — ancrage par les sens",
-      duration: "2 min",
-      steps: [
-        "Pose les pieds au sol : sens leur poids.",
-        "Regarde autour : nomme 3 objets que tu vois, 2 sons que tu entends.",
-        "Passe une main fraîche sur ton visage ou ta nuque.",
-      ],
-      why: "Tes sens te ramènent ici, hors de la vigilance.",
-    },
-  },
-  overflow: {
-    breathing: {
-      emoji: "🌊",
-      title: "Calmer la vague — souffle d'urgence",
-      duration: "2 min",
-      steps: [
-        "Inspire 4 sec par le nez, expire 8 sec par la bouche (×6).",
-        "À chaque expiration, dis tout bas : « ça passe ».",
-        "Pose une main sur ton ventre, sens-le bouger.",
-      ],
-      why: "L'expiration longue freine la panique en 1 minute.",
-    },
-    sensory: {
-      emoji: "🌊",
-      title: "Revenir dans ton corps — 5-4-3-2-1",
-      duration: "2 min",
-      steps: [
-        "Pose les pieds bien à plat. Sens le sol.",
-        "5-4-3-2-1 : 5 choses vues, 4 entendues, 3 touchées, 2 senties, 1 goûtée.",
-        "Dis-toi : « La vague passe. Je suis là. »",
-      ],
-      why: "Nanãh sensoriel pour sortir du débordement.",
-    },
-  },
-};
-
 const CalmeEnClair = () => {
   const { user } = useAuth();
+  const calmActions = useCalmActions();
   const [streak, setStreak] = useState(0);
   const [checkins14d, setCheckins14d] = useState(0);
   const [baseScore, setBaseScore] = useState(50);
@@ -384,14 +277,29 @@ const CalmeEnClair = () => {
           {/* Micro-action 2 min adaptée au mood */}
           <AnimatePresence mode="wait">
             {mood && (() => {
-              const variants = MICRO_ACTIONS[mood];
               // If user has no preference, default to sensory for overflow (panic),
               // breathing for tense, and breathing for calm/ok.
               const fallback: "breathing" | "sensory" =
                 mood === "overflow" ? "sensory" : "breathing";
               const variantKey: "breathing" | "sensory" =
                 actionStyle === "any" ? fallback : actionStyle;
-              const action = variants[variantKey];
+              const action = calmActions.data?.[`${mood}:${variantKey}`];
+              if (!action) {
+                return (
+                  <p key="calm-action-state" className="text-center text-sm text-muted-foreground">
+                    {calmActions.isLoading ? (
+                      "Chargement de l'exercice…"
+                    ) : (
+                      <>
+                        L'exercice n'a pas pu être chargé.{" "}
+                        <button type="button" onClick={() => void calmActions.refetch()} className="font-medium underline">
+                          Réessayer
+                        </button>
+                      </>
+                    )}
+                  </p>
+                );
+              }
               return (
                 <motion.section
                   key={`${mood}-${variantKey}`}
