@@ -17,7 +17,7 @@ beforeEach(() => {
   m.from.mockImplementation((table: string) => {
     const chain: any = {};
     chain.select = vi.fn((fields: string) => { selects[table] = fields; return chain; });
-    for (const method of ["eq", "gte", "lte", "order", "limit"]) chain[method] = vi.fn((column: string, value: string) => { if (method === "gte" || method === "lte") { ranges[table] ??= {}; ranges[table][method + ":" + column] = value; } return chain; });
+    for (const method of ["eq", "gte", "lt", "lte", "order", "limit"]) chain[method] = vi.fn((column: string, value: string) => { if (method === "gte" || method === "lte") { ranges[table] ??= {}; ranges[table][method + ":" + column] = value; } return chain; });
     chain.then = (resolve: any, reject: any) => (m.deferred ?? Promise.resolve({ data: table === "appointments" ? [{ appointment_at: new Date().toISOString() }] : table === "todo_items" ? [{ done: true, created_at: new Date().toISOString() }] : table === "family_medical_profiles" ? [{ id: "child", first_name: "Léa" }] : [], error: m.failed ? new Error("read failed") : null })).then(resolve, reject);
     return chain;
   });
@@ -53,7 +53,7 @@ it("help waits for the family context before matching", async () => {
   complete({ data: [{ id: "child", first_name: "Léa" }], error: null });
   await waitFor(() => expect(screen.getByRole("button", { name: "M'aider" })).toBeEnabled());
   fireEvent.click(screen.getByRole("button", { name: "M'aider" }));
-  expect(m.help).toHaveBeenCalledWith("Léa refuse de partir", expect.objectContaining({ family: [{ id: "child", first_name: "Léa" }] }));
+  await waitFor(() => expect(m.help).toHaveBeenCalledWith("Léa refuse de partir", expect.objectContaining({ family: [{ id: "child", first_name: "Léa" }] })));
 });
 it("help refuses a suggestion from missing context and offers retry", async () => {
   m.failed = true; show(<HelpNowBlock next={null} />);

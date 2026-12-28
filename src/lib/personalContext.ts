@@ -23,6 +23,34 @@ const HEAVY = new Set(["epuisee", "submergee", "surmenage", "survie", "overflow"
 
 export type FeelingNote = { id: string; at: string };
 
+/** Les saisies utilisent un instant pour les émotions et un jour UTC pour Calme en clair. */
+export function feelingDayBounds(now = new Date()) {
+  const start = new Date(now);
+  start.setHours(0, 0, 0, 0);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 1);
+  return {
+    start: start.toISOString(), end: end.toISOString(),
+    firstDate: start.toISOString().slice(0, 10),
+    lastDate: new Date(end.getTime() - 1).toISOString().slice(0, 10),
+  };
+}
+
+/** Présence seulement : aucune interprétation, ni fusion de ressentis contradictoires. */
+export async function fetchFeelingNotedToday(uid: string, now = new Date()): Promise<boolean> {
+  const day = feelingDayBounds(now);
+  const [checkins, moods] = await Promise.all([
+    supabase.from("emotion_checkins").select("id").eq("user_id", uid)
+      .gte("created_at", day.start).lt("created_at", day.end).limit(1),
+    supabase.from("mood_responses").select("id").eq("user_id", uid)
+      .gte("updated_at", day.start).lt("updated_at", day.end)
+      .gte("response_date", day.firstDate).lte("response_date", day.lastDate).limit(1),
+  ]);
+  if (checkins.error) throw checkins.error;
+  if (moods.error) throw moods.error;
+  return !!(checkins.data?.length || moods.data?.length);
+}
+
 /** Le dernier ressenti noté aujourd'hui (heure locale), s'il appelle à alléger. */
 export function heavyFeelingToday(notes: FeelingNote[], now = new Date()): string | null {
   const start = new Date(now);

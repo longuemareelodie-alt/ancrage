@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Loader2, Mic, PenLine, Square, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { nextGoalSteps } from "@/lib/personalContext";
+import { feelingDayBounds, fetchFeelingNotedToday, nextGoalSteps } from "@/lib/personalContext";
 import { useVoiceDictation } from "@/hooks/useVoiceDictation";
 import { helpNow, type HelpAction, type HelpContext, type HelpResult } from "@/lib/helpNow";
 import { toast } from "@/hooks/use-toast";
@@ -29,21 +29,19 @@ const HelpNowBlock = ({ next }: { next: { title: string; to: string } | null }) 
     onError: (m) => toast({ description: m }),
   });
 
-  const { data: ctx, isPending: contextLoading, isError: contextError, refetch } = useQuery<HelpContext>({
-    queryKey: ["help-now-context", user?.id],
+  const { data: ctx, isFetching: contextLoading, isError: contextError, refetch } = useQuery<HelpContext>({
+    queryKey: ["help-now-context", user?.id, feelingDayBounds().start],
     enabled: open && !!user,
     queryFn: async () => {
       const uid = user!.id;
-      const start = new Date();
-      start.setHours(0, 0, 0, 0);
-      const [family, contacts, supports, goals, feelings] = await Promise.all([
+      const [family, contacts, supports, goals, feelingNoted] = await Promise.all([
         supabase.from("family_medical_profiles").select("id, first_name").eq("user_id", uid),
         supabase.from("business_contacts").select("id, first_name, last_exchange_date, next_action").eq("user_id", uid),
         supabase.from("autonomy_supports").select("id, title, support_type, profile_id").eq("user_id", uid).eq("archived", false).limit(200),
         supabase.from("personal_goals").select("id, title, done, steps").eq("user_id", uid).eq("done", false).limit(20),
-        supabase.from("emotion_checkins").select("id").eq("user_id", uid).gte("created_at", start.toISOString()).limit(1),
+        fetchFeelingNotedToday(uid),
       ]);
-      const failed = [family, contacts, supports, goals, feelings].find((response) => response.error);
+      const failed = [family, contacts, supports, goals].find((response) => response.error);
       if (failed) throw failed.error;
       const steps = new Map(nextGoalSteps(goals.data ?? []).map((g) => [g.id, g.step]));
       return {
@@ -51,16 +49,19 @@ const HelpNowBlock = ({ next }: { next: { title: string; to: string } | null }) 
         contacts: contacts.data ?? [],
         supports: supports.data ?? [],
         goals: (goals.data ?? []).map((g) => ({ title: g.title, step: steps.get(g.id) ?? null })),
-        feelingNoted: !!feelings.data?.length,
+        feelingNoted,
         next: null,
       };
     },
   });
 
-  const run = (value = text) => {
+  const run = async (value = text) => {
     if (!value.trim() || !ctx || contextError) return;
+    // Relire aussi après une suppression ou un choix « passer » dans un autre écran.
+    const fresh = await refetch();
+    if (fresh.isError || !fresh.data) return;
     setMore(false);
-    setResult(helpNow(value, { ...(ctx ?? { family: [], contacts: [], supports: [], next: null }), next }));
+    setResult(helpNow(value, { ...fresh.data, next }));
   };
 
   const reset = () => {
