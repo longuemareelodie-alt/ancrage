@@ -23,6 +23,7 @@ import {
 import { toast } from "sonner";
 import ThemeToggle from "@/components/ThemeToggle";
 import NotificationPreferences from "@/components/settings/NotificationPreferences";
+import ComfortSettings from "@/components/settings/ComfortSettings";
 
 
 
@@ -63,6 +64,12 @@ export default function Parametres() {
           </p>
         </div>
       </header>
+
+      <Link to="/mon-eclosia" className="mb-6 flex min-h-11 items-center rounded-2xl border border-border bg-card px-5 text-sm font-semibold text-foreground">
+        Mon menu, mes raccourcis et mon accueil →
+      </Link>
+
+      <ComfortSettings />
 
       <div className="mb-6">
         <NotificationPreferences />

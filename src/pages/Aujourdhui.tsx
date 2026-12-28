@@ -29,6 +29,10 @@ import { celebrate } from "@/lib/gentleBadges";
 import { toast } from "@/hooks/use-toast";
 import { deviceTimeZone, feelingLabel } from "@/lib/personalContext";
 import { dayLoad } from "@/lib/dayPlan";
+import { useInterfacePrefs } from "@/lib/interfacePrefs";
+import { SPACES, isSpaceActive, useActiveSpaces } from "@/lib/spaces";
+import { shortcutsFor } from "@/data/shortcuts";
+import { useCopilotProfile } from "@/hooks/useCopilotProfile";
 import { getCachedAddressLabel, hasCompletedOnboarding, markOnboardingDone } from "@/lib/onboarding";
 
 /**
@@ -80,6 +84,13 @@ const Aujourdhui = () => {
   const feed = useTodayFeed();
   useWidgetSync(feed);
   const pulse = usePulseState();
+  const prefs = useInterfacePrefs();
+  const { spaces } = useActiveSpaces();
+  const { profile: copilot } = useCopilotProfile();
+  const direct = copilot.preferences.tone === "direct";
+  // Accueil d'origine tant que la personne n'a pas demandé à l'adapter.
+  const uses = (id: "moi" | "famille" | "organisation") => !prefs.homeAdapted || isSpaceActive(id);
+  const mySpaces = SPACES.filter((s) => spaces.includes(s.id) && isSpaceActive(s.id));
 
   const navigate = useNavigate();
   const [savedMood, setSavedMood] = useState<string | null>(null);
@@ -133,7 +144,7 @@ const Aujourdhui = () => {
       .from("profiles")
       .update({ last_emotion: mood.id, last_checkin_date: new Date().toISOString().slice(0, 10) })
       .eq("user_id", uid);
-    toast({ description: "C'est noté. Merci de t'être écoutée." });
+    toast({ description: direct ? "C'est noté." : "C'est noté. Merci de t'être écoutée." });
     celebrate("first_emotion");
     emitPulseChange();
     feed.reload();
@@ -169,7 +180,7 @@ const Aujourdhui = () => {
     const { error } = await supabase.from("todo_items").update({ done: true }).eq("id", feedId.slice(1));
     setBusy(false);
     if (error) return void toast({ description: "Je n'ai pas pu cocher cette tâche. Réessaie dans un instant." });
-    toast({ description: "C'est fait. Tu peux respirer." });
+    toast({ description: direct ? "C'est fait." : "C'est fait. Tu peux respirer." });
     emitPulseChange();
     feed.reload();
   };
@@ -186,7 +197,7 @@ const Aujourdhui = () => {
               {greeting()}
               {addressLabel ? ` ${addressLabel}` : ""} ♡
             </h1>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{phrase}</p>
+            {!prefs.quietHome && <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{phrase}</p>}
           </div>
           <img src={rabbit.url} alt="" className="nanah-rabbit !h-24 !w-24" />
         </header>
@@ -194,11 +205,13 @@ const Aujourdhui = () => {
         {/* 2 — Aujourd'hui : plan du jour + trois repères */}
         <section aria-label="Aujourd'hui" className="nanah-today-panel mt-3 rounded-[24px] p-4">
           <h2 className="px-1 text-lg font-semibold text-foreground">Aujourd'hui</h2>
+          {uses("organisation") && (
           <Link to="/organisation" className="nanah-card mt-3 flex min-h-[52px] items-center gap-3 rounded-[18px] border border-border/60 bg-card px-4 text-sm font-semibold text-foreground">
             <CalendarCheck className="h-5 w-5 text-primary-dark" strokeWidth={1.75} />
             <span className="flex-1">Mon plan du jour</span>
             <ChevronRight className="h-4 w-4 text-muted-foreground" />
           </Link>
+          )}
 
           <div className="mt-3 px-1 text-sm leading-relaxed text-muted-foreground" aria-live="polite">
             {feed.summaryError ? (
@@ -206,33 +219,37 @@ const Aujourdhui = () => {
             ) : summary ? (
               <>
                 <p>{summary.commitments} rendez-vous ou événement{summary.commitments > 1 ? "s" : ""}{feed.todoCount !== null ? ` · ${feed.todoCount} tâche${feed.todoCount > 1 ? "s" : ""} à faire` : " · Tâches indisponibles"}</p>
-                {crowded && <p className="mt-1 font-medium text-foreground">Ta journée semble bien remplie. Tu peux garder un seul petit pas et laisser le reste pour plus tard.</p>}
-                {(summary.tasksDone > 0 || summary.habitsDone > 0) && <p className="mt-1">Déjà avancé : {summary.tasksDone} tâche{summary.tasksDone > 1 ? "s" : ""} du jour cochée{summary.tasksDone > 1 ? "s" : ""} · {summary.habitsDone} habitude{summary.habitsDone > 1 ? "s" : ""} cochée{summary.habitsDone > 1 ? "s" : ""}. Chaque petit pas compte.</p>}
+                {crowded && <p className="mt-1 font-medium text-foreground">{direct ? "Journée chargée : garde une seule action." : "Ta journée semble bien remplie. Tu peux garder un seul petit pas et laisser le reste pour plus tard."}</p>}
+                {!copilot.compact && (summary.tasksDone > 0 || summary.habitsDone > 0) && <p className="mt-1">Déjà avancé : {summary.tasksDone} tâche{summary.tasksDone > 1 ? "s" : ""} du jour cochée{summary.tasksDone > 1 ? "s" : ""} · {summary.habitsDone} habitude{summary.habitsDone > 1 ? "s" : ""} cochée{summary.habitsDone > 1 ? "s" : ""}.{direct ? "" : " Chaque petit pas compte."}</p>}
+                {uses("moi") && (
                 <div className="mt-1 flex flex-wrap gap-x-4">
                   <Link to="/moi/habitudes" className="inline-flex min-h-11 items-center text-xs font-medium text-primary-dark">{summary.habits} habitude{summary.habits > 1 ? "s" : ""} en cours</Link>
                   <Link to="/moi/objectifs" className="inline-flex min-h-11 items-center text-xs font-medium text-primary-dark">{summary.goals} objectif{summary.goals > 1 ? "s" : ""} en cours</Link>
                 </div>
+                )}
                 <Link to="/aujourdhui?copilote=1" className="inline-flex min-h-11 items-center text-xs font-semibold text-primary-dark">Choisir mon prochain petit pas <ChevronRight className="ml-1 h-4 w-4" aria-hidden="true" /></Link>
               </>
             ) : feed.summaryLoading ? <p>Je réunis ta journée…</p> : null}
           </div>
 
-          <div className="mt-3 grid grid-cols-3 gap-2.5">
-            <Link to="/organisation" className={tile}>
+          <div className="mt-3 grid auto-cols-fr grid-flow-col gap-2.5">
+            {uses("organisation") && <Link to="/organisation" className={tile}>
               <ListChecks className="h-5 w-5 text-primary-dark" strokeWidth={1.75} />
               <span className="text-xs font-semibold text-foreground">Mes tâches</span>
               <span className="text-[11px] text-muted-foreground">{feed.todoCount === null ? "\u00a0" : `(${feed.todoCount})`}</span>
-            </Link>
+            </Link>}
             <button type="button" aria-expanded={panel === "energie"} onClick={() => setPanel(panel === "energie" ? null : "energie")} className={tile}>
               <BatteryMedium className="nanah-sage h-5 w-5" strokeWidth={1.75} />
               <span className="text-xs font-semibold text-foreground">Mon énergie</span>
               <span className="text-[11px] text-muted-foreground">{energy ? `${energy.dot} ${energy.label}` : "À choisir"}</span>
             </button>
+            {uses("moi") && (
             <button type="button" aria-expanded={panel === "humeur"} onClick={() => setPanel(panel === "humeur" ? null : "humeur")} className={tile}>
               <Heart className="h-5 w-5 text-primary-dark" strokeWidth={1.75} />
               <span className="text-xs font-semibold text-foreground">Mon humeur</span>
               <span className="text-[11px] text-muted-foreground">{done ? feelingLabel(savedMood || feed.lastEmotion || "") || "Notée ♡" : "À choisir"}</span>
             </button>
+            )}
           </div>
 
           {panel === "energie" && (
@@ -256,7 +273,7 @@ const Aujourdhui = () => {
             </div>
           )}
 
-          {panel === "humeur" && (
+          {panel === "humeur" && uses("moi") && (
             <div className="nanah-card mt-2.5 rounded-[18px] border border-border/60 bg-card p-3">
               {done ? (
                 <div className="flex items-center justify-between gap-3">
@@ -279,6 +296,25 @@ const Aujourdhui = () => {
             </div>
           )}
         </section>
+
+        {prefs.homeAdapted && mySpaces.length > 0 && (
+          <nav aria-label="Mes espaces" className="mt-4 flex flex-wrap gap-2">
+            {mySpaces.map((s) => (
+              <Link key={s.id} to={s.to} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border/60 bg-card px-4 text-sm font-medium text-foreground">
+                <span aria-hidden="true">{s.mascot}</span>{s.label}
+              </Link>
+            ))}
+          </nav>
+        )}
+        {prefs.shortcuts && (
+          <nav aria-label="Mes raccourcis" className="mt-4 grid grid-cols-2 gap-2">
+            {shortcutsFor(prefs.shortcuts).map((s) => (
+              <Link key={s.id} to={s.to} className="nanah-card flex min-h-[52px] items-center gap-2 rounded-[18px] border border-border/60 bg-card px-3 py-2 text-xs font-semibold text-foreground">
+                <s.icon className="h-4 w-4 shrink-0 text-primary-dark" strokeWidth={1.75} />{s.label}
+              </Link>
+            ))}
+          </nav>
+        )}
 
         {/* 3 — Mes priorités du jour : trois maximum */}
         <section aria-label="Mes priorités du jour" className="nanah-card mt-4 rounded-[22px] border border-border/60 bg-card px-4 py-4">
@@ -363,7 +399,7 @@ const Aujourdhui = () => {
             <ChevronRight className="h-4 w-4 text-muted-foreground" />
           </Link>
 
-          {feed.kids.map((k) => (
+          {uses("famille") && feed.kids.map((k) => (
             <Link key={k.id} to={k.to} className="flex min-h-[52px] items-center gap-3 rounded-[18px] border border-border/60 bg-card/70 px-4 py-2.5">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary/60 text-xs font-semibold text-foreground">
                 {k.name.slice(0, 1).toUpperCase()}
@@ -378,7 +414,7 @@ const Aujourdhui = () => {
         </div>
 
         <div className="mt-5">
-          <SoftWhisper />
+          {!prefs.quietHome && <SoftWhisper />}
           <PersonalizeBanner />
         </div>
       </div>

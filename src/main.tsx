@@ -5,6 +5,7 @@ import "./i18n/config";
 import { initPerfMetrics } from "./lib/perfMetrics";
 import { shouldDisableDecorativeMotion } from "./lib/motionPrefs";
 import { applyTheme, watchSystemTheme } from "./lib/theme";
+import { bootDisplay } from "./lib/interfacePrefs";
 import { initNativeShell } from "./lib/native";
 
 
@@ -12,6 +13,7 @@ initPerfMetrics();
 
 // Thème appliqué AVANT le premier render pour éviter tout flash de couleur.
 applyTheme();
+bootDisplay();
 watchSystemTheme();
 
 // Désactive les animations décoratives (box-shadow en boucle, transitions

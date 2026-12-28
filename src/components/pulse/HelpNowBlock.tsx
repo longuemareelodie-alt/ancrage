@@ -13,6 +13,7 @@ import { toast } from "@/hooks/use-toast";
  * 🆘 « Éclosia m'aide maintenant » — on décrit, Éclosia oriente vers UNE aide.
  * Les données lues sont uniquement celles du compte connecté.
  */
+import { useCopilotProfile } from "@/hooks/useCopilotProfile";
 import { nextStep, readDemarches } from "@/lib/demarches";
 const HelpNowBlock = ({ next }: { next: { title: string; to: string } | null }) => {
   const navigate = useNavigate();
@@ -21,6 +22,10 @@ const HelpNowBlock = ({ next }: { next: { title: string; to: string } | null }) 
   const { user } = useAuth();
   const [result, setResult] = useState<HelpResult | null>(null);
   const [more, setMore] = useState(false);
+  const [detail, setDetail] = useState(false);
+  const { profile: copilot } = useCopilotProfile();
+  const direct = copilot.preferences.tone === "direct";
+  const short = !!copilot.compact && !detail;
 
   const dictation = useVoiceDictation({
     onDone: (spoken) => {
@@ -66,6 +71,7 @@ const HelpNowBlock = ({ next }: { next: { title: string; to: string } | null }) 
     const fresh = await refetch();
     if (fresh.isError || !fresh.data) return;
     setMore(false);
+    setDetail(false);
     setResult(helpNow(value, { ...fresh.data, next }));
   };
 
@@ -195,21 +201,24 @@ const HelpNowBlock = ({ next }: { next: { title: string; to: string } | null }) 
 
       {result?.type === "answer" && (
         <div className="mt-3 space-y-3">
-          <p className="font-serif text-lg leading-snug text-foreground">{result.lead}</p>
+          {!direct && <p className="font-serif text-lg leading-snug text-foreground">{result.lead}</p>}
           <dl className="space-y-1 text-xs">
             <div className="flex gap-2"><dt className="text-muted-foreground">Situation :</dt><dd className="font-medium text-foreground">{result.situation}</dd></div>
             {result.person && <div className="flex gap-2"><dt className="text-muted-foreground">Pour :</dt><dd className="font-medium text-foreground">{result.person}</dd></div>}
-            {result.resource && <div className="flex gap-2"><dt className="text-muted-foreground">Ressource :</dt><dd className="font-medium text-foreground">{result.resource}</dd></div>}
+            {!short && result.resource && <div className="flex gap-2"><dt className="text-muted-foreground">Ressource :</dt><dd className="font-medium text-foreground">{result.resource}</dd></div>}
           </dl>
           <div className="rounded-[16px] bg-card px-4 py-3">
             <p className="text-sm text-foreground">{result.firstAction}</p>
-            {result.steps && (
+            {!short && result.steps && (
               <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-foreground">
                 {result.steps.map((s) => <li key={s}>{s}</li>)}
               </ol>
             )}
-            {result.details?.map((d) => <p key={d} className="mt-1 text-xs text-muted-foreground">{d}</p>)}
+            {!short && result.details?.map((d) => <p key={d} className="mt-1 text-xs text-muted-foreground">{d}</p>)}
           </div>
+          {short && (result.steps || result.details || result.resource) && (
+            <button type="button" onClick={() => setDetail(true)} className="min-h-9 text-xs font-semibold text-primary-dark underline">Voir le détail</button>
+          )}
           {result.hiddenSpace && (
             <p className="text-xs text-muted-foreground">
               Cela concerne ton espace {result.hiddenSpace.label} (actuellement masqué). Tu peux l'ouvrir sans le réactiver.

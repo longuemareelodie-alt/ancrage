@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Fragment, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
   CalendarDays,
   Wallet,
@@ -21,6 +21,27 @@ import {
 import HubShell, { HubSection } from "@/components/hub/HubShell";
 import HubCard from "@/components/hub/HubCard";
 import { DayNightButton } from "@/components/DayNightToggle";
+import { useInterfacePrefs } from "@/lib/interfacePrefs";
+
+const MENU = [
+  { title: "Organisation", cards: [
+    { id: "organisation", to: "/organisation", icon: CalendarDays, title: "Calendrier et tâches", desc: "Rendez-vous, rappels, à faire, courses." },
+    { id: "budget", to: "/budget", icon: Wallet, title: "Budget", desc: "Mois par mois, factures et dépenses." },
+    { id: "coffre", to: "/famille/coffre", icon: FolderLock, title: "Coffre-fort", desc: "Les documents importants du foyer." },
+  ] },
+  { title: "Famille", cards: [
+    { id: "sante", to: "/sante", icon: HeartPulse, title: "Santé de la famille", desc: "Rendez-vous, traitements, fiche d'urgence." },
+    { id: "autonomie", to: "/autonomie", icon: Puzzle, title: "Autonomie et supports", desc: "Routines, histoires sociales, cartes visuelles." },
+  ] },
+  { title: "Activité", cards: [
+    { id: "business", to: "/business", icon: Briefcase, title: "Business", desc: "Contacts, relances, clientes. Sans pression." },
+  ] },
+  { title: "Ressources et communauté", cards: [
+    { id: "ressources", to: "/ressources", icon: BookHeart, title: "Ressources", desc: "Neuroatypie, LSF, activités, annuaire." },
+    { id: "lies", to: "/lies-autrement", icon: Sprout, title: "Liés autrement", desc: "L'espace des familles qui avancent autrement." },
+    { id: "echanges", to: "/lies-autrement/communaute", icon: Users, title: "Échanges", desc: "Parler avec d'autres parents." },
+  ] },
+];
 
 /**
  * Menu — « Explorer Éclosia ». Tous les outils, classés par univers.
@@ -29,6 +50,7 @@ import { DayNightButton } from "@/components/DayNightToggle";
 const Plus = () => {
   const navigate = useNavigate();
   const [q, setQ] = useState("");
+  const { hiddenMenu } = useInterfacePrefs();
 
   const search = (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,29 +77,27 @@ const Plus = () => {
         </label>
       </form>
 
-      <HubSection title="Organisation" />
-      <HubCard to="/organisation" icon={CalendarDays} title="Calendrier et tâches" desc="Rendez-vous, rappels, à faire, courses." />
-      <HubCard to="/budget" icon={Wallet} title="Budget" desc="Mois par mois, factures et dépenses." />
-      <HubCard to="/famille/coffre" icon={FolderLock} title="Coffre-fort" desc="Les documents importants du foyer." />
-
-      <HubSection title="Famille" />
-      <HubCard to="/sante" icon={HeartPulse} title="Santé de la famille" desc="Rendez-vous, traitements, fiche d'urgence." />
-      <HubCard to="/autonomie" icon={Puzzle} title="Autonomie et supports" desc="Routines, histoires sociales, cartes visuelles." />
-
-      <HubSection title="Activité" />
-      <HubCard to="/business" icon={Briefcase} title="Business" desc="Contacts, relances, clientes. Sans pression." />
-
-      <HubSection title="Ressources et communauté" />
-      <HubCard to="/ressources" icon={BookHeart} title="Ressources" desc="Neuroatypie, LSF, activités, annuaire." />
-      <HubCard to="/lies-autrement" icon={Sprout} title="Liés autrement" desc="L'espace des familles qui avancent autrement." />
-      <HubCard to="/lies-autrement/communaute" icon={Users} title="Échanges" desc="Parler avec d'autres parents." />
-
+      {MENU.map(({ title, cards }) => {
+        const shown = cards.filter((c) => !hiddenMenu.includes(c.id));
+        return shown.length > 0 && (
+          <Fragment key={title}>
+            <HubSection title={title} />
+            {shown.map(({ id, ...card }) => <HubCard key={id} {...card} />)}
+          </Fragment>
+        );
+      })}
+      {hiddenMenu.length > 0 && (
+        <p className="pt-2 text-xs text-muted-foreground">
+          {hiddenMenu.length} module{hiddenMenu.length > 1 ? "s rangés" : " rangé"} hors du Menu.{" "}
+          <Link to="/mon-eclosia" className="inline-flex min-h-9 items-center font-semibold underline">Modifier</Link>
+        </p>
+      )}
 
       <HubSection title="Mon compte" />
       <HubCard to="/profil" icon={Heart} title="Mon profil" />
-      <HubCard to="/mon-eclosia" icon={SlidersHorizontal} title="Personnalisation" desc="Ce que Nanãh te propose au quotidien." />
+      <HubCard to="/mon-eclosia" icon={SlidersHorizontal} title="Personnalisation" desc="Menu, raccourcis, accueil et espaces." />
       <HubCard to="/mes-espaces" icon={LayoutGrid} title="Tous mes espaces" desc="Tout reste là, même masqué." />
-      <HubCard to="/parametres" icon={Settings} title="Réglages" desc="Notifications, mode jour et nuit, confidentialité." />
+      <HubCard to="/parametres" icon={Settings} title="Réglages" desc="Confort de lecture, Copilote, rappels." />
       <HubCard to="/parametres#support" icon={LifeBuoy} title="Support" desc="Une question ? On te répond." />
     </HubShell>
   );

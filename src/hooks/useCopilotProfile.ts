@@ -7,6 +7,7 @@ import {
   type CopilotPreferences,
   type CopilotProfile,
 } from "@/lib/copilotProfile";
+import { asRecord, updatePrefs } from "@/lib/profilePrefs";
 
 /** Le copilote lit et enrichit le profil existant : aucune préférence parallèle. */
 export function useCopilotProfile() {
@@ -41,33 +42,29 @@ export function useCopilotProfile() {
         organizationGoals: profile.data?.organization_goal ?? [],
         personalGoals: (goals.data ?? []).map((goal) => goal.title),
         preferences: readCopilotPreferences(profile.data?.personalization_prefs),
+        ...(asRecord(asRecord(profile.data?.personalization_prefs).copilot).guidance === "essentiel" ? { compact: true } : {}),
       };
     },
   });
 
   const mutation = useMutation({
     mutationFn: async (preferences: CopilotPreferences) => {
-      const { data: current, error: readError } = await supabase
-        .from("profiles")
-        .select("personalization_prefs")
-        .eq("user_id", uid!)
-        .maybeSingle();
-      if (readError) throw readError;
-      const previous = current?.personalization_prefs && typeof current.personalization_prefs === "object"
-        ? current.personalization_prefs as Record<string, unknown>
-        : {};
-      const { error } = await supabase
-        .from("profiles")
-        .update({ personalization_prefs: { ...previous, copilot: preferences } })
-        .eq("user_id", uid!);
-      if (error) throw error;
+      await updatePrefs(uid!, (previous) => ({ ...previous, copilot: preferences }));
       return preferences;
     },
-    onSuccess: (preferences) => {
+    // Affiché tout de suite : deux choix rapprochés partent ainsi l'un avec l'autre.
+    onMutate: async (preferences: CopilotPreferences) => {
+      await queryClient.cancelQueries({ queryKey });
+      const previous = queryClient.getQueryData<CopilotProfile>(queryKey);
       queryClient.setQueryData<CopilotProfile>(queryKey, (old) => ({
         ...(old ?? EMPTY_COPILOT_PROFILE),
         preferences,
+        compact: preferences.guidance === "essentiel",
       }));
+      return { previous };
+    },
+    onError: (_error, _preferences, context) => {
+      if (context?.previous) queryClient.setQueryData(queryKey, context.previous);
     },
   });
 

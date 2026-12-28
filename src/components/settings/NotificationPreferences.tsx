@@ -120,10 +120,11 @@ const NotificationPreferences = () => {
           <Bell className="h-5 w-5" aria-hidden="true" />
         </span>
         <div>
-          <h2 className="font-serif text-lg text-foreground">Rappels doux</h2>
+          <h2 className="font-serif text-lg text-foreground">Notifications sur cet appareil</h2>
           <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-            Deux rappels par jour au maximum, jamais pendant ta plage de silence.
-            Tu peux tout couper en un geste.
+            Deux au maximum par jour, jamais pendant ta plage de silence.
+            Les envois partent vers 6 h 30 et 19 h 30 en hiver, 7 h 30 et 20 h 30 en été
+            (heure de Paris) : un horaire à plus d'une heure de là ne reçoit rien.
           </p>
         </div>
       </div>
@@ -254,10 +255,10 @@ const NotificationPreferences = () => {
           role="radiogroup"
           aria-label="Nombre maximum de rappels par jour"
           id="max-per-day"
-          className="mt-2 grid grid-cols-4 gap-2"
+          className="mt-2 grid grid-cols-3 gap-2"
         >
-          {[0, 1, 2, 3].map((n) => {
-            const active = prefs.max_per_day === n;
+          {[0, 1, 2].map((n) => {
+            const active = Math.min(prefs.max_per_day, 2) === n;
             return (
               <button
                 key={n}

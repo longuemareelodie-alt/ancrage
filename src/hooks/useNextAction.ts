@@ -348,7 +348,8 @@ export function useNextAction(brainState: BrainState | null) {
       const previousReview = readPreviousDayReview(review.data);
       const overloadedYesterday = isOverloadedReview(previousReview);
 
-      const pool = selectCopilotActions(items, {
+      const muted = copilotProfile.preferences.muted ?? [];
+      const pool = selectCopilotActions(items.filter((item) => !muted.includes(item.source)), {
         brainState, skipped, previousReview, skipCounts, heavyToday: !!heavyFeeling,
         profile: moi ? copilotProfile : { ...copilotProfile, personalGoals: [] },
         busyToday: scheduledCount >= 3,

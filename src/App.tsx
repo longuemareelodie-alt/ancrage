@@ -27,6 +27,7 @@ import GuidedTour from "@/components/GuidedTour";
 import RestartTourButton from "@/components/RestartTourButton";
 import DiscoveryBadge from "@/components/DiscoveryBadge";
 import { DiscoveryProvider } from "@/contexts/DiscoveryContext";
+import PreferencesSync from "@/components/PreferencesSync";
 import Index from "./pages/Index";
 import RechercheGlobale from "./pages/RechercheGlobale";
 import Invitation from "./pages/Invitation";
@@ -333,17 +334,19 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
       <DiscoveryProvider>
-        <TooltipProvider>
-          <SplashScreen />
-          <Toaster />
-          <Sonner />
-          <GentleCelebration />
+        <PreferencesSync>
+          <TooltipProvider>
+            <SplashScreen />
+            <Toaster />
+            <Sonner />
+            <GentleCelebration />
 
-          <BrowserRouter>
+            <BrowserRouter>
 
-            <AnimatedRoutes />
-          </BrowserRouter>
-        </TooltipProvider>
+              <AnimatedRoutes />
+            </BrowserRouter>
+          </TooltipProvider>
+        </PreferencesSync>
       </DiscoveryProvider>
     </AuthProvider>
   </QueryClientProvider>

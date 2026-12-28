@@ -5,6 +5,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { getInterfacePrefs, interfaceRevision, publishInterfacePrefs } from "@/lib/interfacePrefs";
 
 export type SpaceId = "moi" | "famille" | "sante" | "organisation" | "autonomie" | "business";
 
@@ -108,7 +109,8 @@ function publish(p: Prefs) {
 
 /** Lecture instantanée (ex. : prochaine action). */
 export const getActiveSpacesNow = () => current;
-export const isSpaceActive = (id: SpaceId) => current.spaces.includes(id);
+export const isSpaceActive = (id: SpaceId) =>
+  current.spaces.includes(id) && !getInterfacePrefs().hiddenMenu.includes(id);
 
 export async function loadSpaces(): Promise<Prefs> {
   const { data: auth } = await supabase.auth.getUser();
@@ -118,12 +120,14 @@ export async function loadSpaces(): Promise<Prefs> {
     const cached = readCache(uid);
     current = cached ?? { spaces: LEGACY_SPACES, personalized: false, version: 0, uid };
   }
+  const readAt = interfaceRevision();
   const { data } = await supabase
     .from("profiles")
-    .select("active_spaces, personalization_version")
+    .select("active_spaces, personalization_version, personalization_prefs")
     .eq("user_id", uid)
     .maybeSingle();
   if (data) {
+    publishInterfacePrefs(data.personalization_prefs, readAt);
     const list = sortSpaces((data.active_spaces ?? []) as SpaceId[]);
     const personalized = (data.personalization_version ?? 0) > 0;
     publish({

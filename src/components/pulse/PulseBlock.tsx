@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowRight, Check, LineChart, RotateCcw, Sparkles } from "lucide-react";
@@ -24,6 +24,9 @@ const PulseBlock = ({ onChange }: { onChange?: () => void }) => {
   const { state, save } = usePulseState();
   const { next, others, remaining, complete, skip, rename } = useNextAction(state);
   const { profile, savePreferences, saving } = useCopilotProfile();
+  const direct = profile.preferences.tone === "direct";
+  const [changing, setChanging] = useState(false);
+  const today = BRAIN_STATES.find((s) => s.id === state);
 
   const updatePreferences = async (patch: Partial<CopilotPreferences>) => {
     try {
@@ -38,7 +41,7 @@ const PulseBlock = ({ onChange }: { onChange?: () => void }) => {
   const handleDone = async () => {
     if (!next) return;
     await complete(next);
-    toast({ description: "C'est fait. Tu peux respirer." });
+    toast({ description: direct ? "C'est fait." : "C'est fait. Tu peux respirer." });
     onChange?.();
   };
 
@@ -58,6 +61,14 @@ const PulseBlock = ({ onChange }: { onChange?: () => void }) => {
   return (
     <section id="copilote" tabIndex={-1} aria-label="Copilote" ref={(el) => { if (el && !copilotFocused.current && new URLSearchParams(window.location.search).get("copilote") === "1") { copilotFocused.current = true; requestAnimationFrame(() => { el.scrollIntoView({ block: "start" }); el.focus({ preventScroll: true }); }); } }} className="rounded-[24px] border border-border/70 bg-card px-5 py-5 outline-none">
       {/* 1 — État du cerveau du jour */}
+      {/* Déjà répondu aujourd'hui : on rappelle la réponse au lieu de reposer la question. */}
+      {today && !changing ? (
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm font-semibold text-foreground">Ta tête aujourd'hui : {today.dot} {today.label}</p>
+          <button type="button" onClick={() => setChanging(true)} className="min-h-11 text-xs font-semibold text-primary-dark underline">Modifier</button>
+        </div>
+      ) : (
+        <>
       <p className="text-sm font-semibold text-foreground">
         Comment fonctionne ta tête aujourd'hui ?
       </p>
@@ -68,7 +79,7 @@ const PulseBlock = ({ onChange }: { onChange?: () => void }) => {
             <motion.button
               key={s.id}
               whileTap={{ scale: 0.92 }}
-              onClick={() => save(s.id)}
+              onClick={() => { setChanging(false); void save(s.id); }}
               aria-pressed={active}
               className={`flex flex-col items-center gap-1.5 rounded-2xl border py-2.5 transition-colors ${
                 active
@@ -82,6 +93,8 @@ const PulseBlock = ({ onChange }: { onChange?: () => void }) => {
           );
         })}
       </div>
+        </>
+      )}
       <div className="mt-3 flex items-center justify-between gap-3">
         {hint ? (
           <p className="text-xs leading-relaxed text-muted-foreground">{hint}</p>
@@ -115,8 +128,8 @@ const PulseBlock = ({ onChange }: { onChange?: () => void }) => {
         {state === "ko" ? (
           <>
             <p className="mt-3 text-sm leading-relaxed text-foreground">
-              <span className="block font-semibold">On fait simple aujourd'hui. ❤️</span>
-              Rien n'est attendu de toi. Tenir, c'est déjà beaucoup.
+              <span className="block font-semibold">{direct ? "Journée sans objectif." : "On fait simple aujourd'hui. ❤️"}</span>
+              {direct ? "Rien n'est attendu." : "Rien n'est attendu de toi. Tenir, c'est déjà beaucoup."}
             </p>
             <button
               onClick={() => navigate("/moi/apaisement")}

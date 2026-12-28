@@ -45,7 +45,7 @@ const NextActionBadgeContent = ({ inline }: { inline: boolean }) => {
       className={inline
         ? "mt-4 flex justify-center"
         : "pointer-events-none fixed inset-x-0 z-30 flex justify-center px-3"}
-      style={inline ? undefined : { bottom: "calc(56px + max(env(safe-area-inset-bottom), 0.625rem) + 0.75rem)" }}
+      style={inline ? undefined : { bottom: "calc(3.5rem + max(env(safe-area-inset-bottom), 0.625rem) + 0.75rem)" }}
     >
       <AnimatePresence mode="wait">
         {open ? (

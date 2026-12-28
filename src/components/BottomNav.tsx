@@ -8,22 +8,20 @@ import {
   Plus,
   CalendarPlus,
   FileUp,
-  PenLine,
   Repeat,
   ListChecks,
   BookHeart,
   Star,
-  Moon,
-  Target,
   Pill,
   Grid3x3,
-  Brain,
   Sparkles,
   Sprout,
   LucideIcon,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useBottomNavVisible } from "@/lib/bottomNavVisibility";
+import { useInterfacePrefs } from "@/lib/interfacePrefs";
+import { shortcutsFor } from "@/data/shortcuts";
 
 type Action = { to: string; label: string; icon: LucideIcon };
 type Tab = { to: string; label: string; icon: LucideIcon; match: string[] };
@@ -41,16 +39,6 @@ const TABS_LEFT: Tab[] = [
 const TABS_RIGHT: Tab[] = [
   { to: "/moi", label: "Moi", icon: Heart, match: ["/moi", "/lies-autrement/journal", "/portrait-transformation", "/livre-reconstruction", "/frise-evolution"] },
   { to: "/plus", label: "Menu", icon: MenuIcon, match: ["/plus", "/recherche", "/mon-eclosia", "/mes-espaces", "/parametres", "/profil"] },
-];
-
-/** Actions rapides par défaut : ce qui se fait en moins d'une minute. */
-const QUICK: Action[] = [
-  { to: "/moi/emotions", label: "Noter une émotion", icon: Heart },
-  { to: "/lies-autrement/journal", label: "Écrire dans mon journal", icon: PenLine },
-  { to: "/moi/objectifs", label: "Ajouter une priorité ou un objectif", icon: Target },
-  { to: "/moi/apaisement", label: "M'apaiser maintenant", icon: Moon },
-  { to: "/autonomie/studio", label: "Créer un support", icon: Sprout },
-  { to: "/pulse/vider-ma-tete", label: "Vider ma tête", icon: Brain },
 ];
 
 const MENUS: { match: string[]; title: string; actions: Action[] }[] = [
@@ -84,6 +72,7 @@ const BottomNav = () => {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const visible = useBottomNavVisible();
+  const { shortcuts } = useInterfacePrefs();
 
   if (!visible) return null;
 
@@ -91,7 +80,7 @@ const BottomNav = () => {
   const isActive = (t: Tab) => t.match.some((m) => path === m || path.startsWith(m + "/"));
   const menu =
     MENUS.find((m) => m.match.some((p) => path === p || path.startsWith(p + "/"))) ??
-    { title: "Pour toi", actions: QUICK };
+    { title: "Pour toi", actions: shortcutsFor(shortcuts) };
 
   const renderTab = (t: Tab) => {
     const active = isActive(t);
@@ -120,7 +109,7 @@ const BottomNav = () => {
   return (
     <>
       {/* Espace réservé : hauteur barre (56px) + safe-area réelle + marge — rien ne passe dessous */}
-      <div aria-hidden className="h-[calc(56px+max(env(safe-area-inset-bottom),0.625rem)+2rem)] w-full shrink-0" />
+      <div aria-hidden className="h-[calc(3.5rem+max(env(safe-area-inset-bottom),0.625rem)+2rem)] w-full shrink-0" />
       <nav
         className="nanah-bottom-nav fixed bottom-0 left-0 right-0 z-40 px-2 pb-[max(env(safe-area-inset-bottom),0.625rem)]"
         aria-label="Navigation principale"

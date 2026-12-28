@@ -5,9 +5,23 @@ import { matchesReviewTomorrow, reviewMaximumMinutes, type PreviousDayReview } f
 export type CopilotPreferences = {
   availableMinutes: number | null;
   guidance: "essentiel" | "contexte";
+  /** Absent : ton doux, celui d'origine. */
+  tone?: "direct";
+  /** Types de suggestions que la personne ne veut plus voir. */
+  muted?: string[];
 };
 
+/** Les rendez-vous, tâches et priorités restent toujours proposés. */
+export const MUTABLE_SUGGESTIONS = [
+  { id: "habitude", label: "Habitudes" },
+  { id: "objectif", label: "Étapes d'objectifs" },
+  { id: "business", label: "Relances d'activité" },
+  { id: "famille", label: "Vaccins, documents et santé de la famille" },
+];
+
 export type CopilotProfile = {
+  /** Vrai seulement si « L'essentiel » a été enregistré. */
+  compact?: boolean;
   caregiverRole: string | null;
   challenges: string[];
   organizationGoals: string[];
@@ -33,9 +47,14 @@ export function readCopilotPreferences(value: unknown): CopilotPreferences {
   const minutes = typeof raw.availableMinutes === "number" && MINUTES.has(raw.availableMinutes)
     ? raw.availableMinutes
     : null;
+  const muted = Array.isArray(raw.muted)
+    ? raw.muted.filter((id): id is string => MUTABLE_SUGGESTIONS.some((s) => s.id === id))
+    : [];
   return {
     availableMinutes: minutes,
     guidance: raw.guidance === "contexte" ? "contexte" : "essentiel",
+    ...(raw.tone === "direct" ? { tone: "direct" as const } : {}),
+    ...(muted.length ? { muted } : {}),
   };
 }
 

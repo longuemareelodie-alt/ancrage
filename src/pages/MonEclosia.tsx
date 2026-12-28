@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { SPACES, useActiveSpaces, type SpaceId } from "@/lib/spaces";
 import { toast } from "@/hooks/use-toast";
+import MySpaceSettings from "@/components/settings/MySpaceSettings";
 
 const MonEclosia = () => {
   const navigate = useNavigate();
@@ -39,7 +40,7 @@ const MonEclosia = () => {
   return (
     <HubShell
       title="Personnaliser mon Nanãh"
-      subtitle="Choisis les espaces que Nanãh te propose au quotidien. Rien ne disparaît : tout reste dans le Menu."
+      subtitle="Choisis les espaces que Nanãh te propose au quotidien. Rien n'est supprimé."
     >
       <p className="pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
         Mes espaces actifs
@@ -93,7 +94,12 @@ const MonEclosia = () => {
         </>
       )}
 
+      <MySpaceSettings />
+
       <div className="space-y-2 pt-6">
+        <Link to="/parametres" className="block py-2 text-center text-sm text-muted-foreground underline-offset-4 hover:underline">
+          Confort de lecture, Copilote et rappels
+        </Link>
         <button
           onClick={() => navigate("/bienvenue?besoins=1")}
           className="w-full rounded-full bg-primary px-5 py-3.5 text-sm font-semibold text-primary-foreground"

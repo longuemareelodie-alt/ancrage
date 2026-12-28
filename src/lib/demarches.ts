@@ -6,6 +6,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { rescheduleFields } from "@/lib/organisation";
+import { asRecord, enqueue, readPrefs, writePrefs } from "@/lib/profilePrefs";
 
 export type DemarcheStep = { id: string; label: string; done: boolean };
 export type DemarcheDocument = { id: string; label: string; ready: boolean; vaultId: string | null };
@@ -35,14 +36,12 @@ export const DEMARCHE_THEMES = [
 
 export const themeLabel = (id: string) => DEMARCHE_THEMES.find((t) => t.id === id)?.label ?? "Autre";
 
-const record = (value: unknown): Record<string, unknown> =>
-  value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
-const list = (value: unknown) => (Array.isArray(value) ? value.map(record) : []);
+const list = (value: unknown) => (Array.isArray(value) ? value.map(asRecord) : []);
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 const day = (value: unknown) => (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null);
 
 export function readDemarches(prefs: unknown): Demarche[] {
-  return list(record(prefs).demarches)
+  return list(asRecord(prefs).demarches)
     .filter((d) => text(d.id) && text(d.title))
     .map((d) => ({
       id: text(d.id),
@@ -58,7 +57,7 @@ export function readDemarches(prefs: unknown): Demarche[] {
 }
 
 export const readSavedFiches = (prefs: unknown): string[] => {
-  const saved = record(record(prefs).ressources).saved;
+  const saved = asRecord(asRecord(prefs).ressources).saved;
   return Array.isArray(saved) ? saved.filter((v): v is string => typeof v === "string") : [];
 };
 
@@ -84,39 +83,17 @@ export const sortDone = (demarches: Demarche[]) =>
 
 /* ---------- Écriture ---------- */
 
-let queue: Promise<unknown> = Promise.resolve();
-
-/** Une écriture à la fois : deux touchers rapprochés ne s'écrasent pas. */
-function enqueue<T>(job: () => Promise<T>): Promise<T> {
-  const next = queue.then(job, job);
-  queue = next.catch(() => undefined);
-  return next;
-}
-
-async function readPrefs(uid: string) {
-  const { data, error } = await supabase.from("profiles").select("personalization_prefs").eq("user_id", uid).maybeSingle();
-  if (error) throw error;
-  if (!data) throw new Error("Profil introuvable");
-  return record(data.personalization_prefs);
-}
-
 /** Relit le profil avant d'écrire : les autres préférences du compte sont conservées. */
-async function writePrefs(uid: string, patch: (previous: Record<string, unknown>) => Record<string, unknown>) {
-  const previous = await readPrefs(uid);
-  const next = { ...previous, ...patch(previous) };
-  const saved = await supabase.from("profiles").update({ personalization_prefs: next as never }).eq("user_id", uid).select("user_id");
-  if (saved.error) throw saved.error;
-  if (!saved.data?.length) throw new Error("Rien n'a été enregistré");
-  return next;
-}
+const merge = (uid: string, patch: (previous: Record<string, unknown>) => Record<string, unknown>) =>
+  writePrefs(uid, (previous) => ({ ...previous, ...patch(previous) }));
 
 export const toggleSavedFiche = (uid: string, ficheId: string) =>
   enqueue(() =>
-    writePrefs(uid, (previous) => {
+    merge(uid, (previous) => {
       const saved = readSavedFiches(previous);
       return {
         ressources: {
-          ...record(previous.ressources),
+          ...asRecord(previous.ressources),
           saved: saved.includes(ficheId) ? saved.filter((id) => id !== ficheId) : [...saved, ficheId],
         },
       };
@@ -124,7 +101,7 @@ export const toggleSavedFiche = (uid: string, ficheId: string) =>
   );
 
 const save = (uid: string, change: (current: Demarche[]) => Demarche[]) =>
-  writePrefs(uid, (previous) => ({ demarches: change(readDemarches(previous)) }));
+  merge(uid, (previous) => ({ demarches: change(readDemarches(previous)) }));
 
 const replace = (uid: string, id: string, change: (d: Demarche) => Demarche) =>
   save(uid, (all) => all.map((d) => (d.id === id ? change(d) : d)));
