@@ -17,6 +17,17 @@ const rank = (items: RankableAction[], profile = EMPTY_COPILOT_PROFILE) => selec
 });
 
 describe("profil et suggestions du copilote", () => {
+  it("sur une journée remplie garde un pas court, sans masquer les engagements fixes", () => {
+    expect(selectCopilotActions([action("longue", 30), action("courte", 5), action("rdv", 30, 0, { source: "rdv" })], {
+      brainState: "go", skipped: new Set(), profile: EMPTY_COPILOT_PROFILE, busyToday: true,
+    }).map((item) => item.id)).toEqual(["rdv", "courte"]);
+  });
+
+  it("ne réintroduit pas une action longue quand l’émotion du jour appelle un pas court", () => {
+    expect(selectCopilotActions([action("longue", 30)], {
+      brainState: null, skipped: new Set(), profile: EMPTY_COPILOT_PROFILE, heavyToday: true,
+    })).toEqual([]);
+  });
   it("reprend les préférences enregistrées sans en inventer", () => {
     expect(readCopilotPreferences({ copilot: { availableMinutes: 10, guidance: "contexte" } }))
       .toEqual({ availableMinutes: 10, guidance: "contexte" });

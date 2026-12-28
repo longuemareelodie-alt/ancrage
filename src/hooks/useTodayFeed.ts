@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { entriesForMonth } from "@/lib/budgetMonth";
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/contexts/AuthContext";
+import { format, startOfDay, addDays } from "date-fns";
+import { readDayPriorities } from "@/lib/copilotProfile";
+import { isHighPriority, selectTodayPriorities } from "@/lib/dayPlan";
+import { onPulseChange } from "@/lib/pulseBus";
 
 export type FeedItem = {
   id: string;
@@ -10,6 +16,7 @@ export type FeedItem = {
   time?: string;
   to: string;
   urgent?: boolean;
+  priority?: boolean;
 };
 
 export type KidItem = {
@@ -37,6 +44,10 @@ export type TodaySnapshot = {
   kids: KidItem[];
   weekDays: number;
   budgetLeftCents: number | null;
+  summary?: { commitments: number; tasksDone: number; habitsDone: number; habits: number; goals: number; priorities: ReturnType<typeof readDayPriorities> };
+  summaryLoading?: boolean;
+  summaryError?: boolean;
+  prioritiesError?: boolean;
   reload: () => void;
 };
 
@@ -65,8 +76,36 @@ const avg = (values: number[]) =>
  * Un cockpit qui affiche tout n'est plus un cockpit.
  */
 export function useTodayFeed(): TodaySnapshot {
+  const { user } = useAuth();
+  const uid = user?.id;
+  const day = format(new Date(), "yyyy-MM-dd");
   const [tick, setTick] = useState(0);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const reload = useCallback(() => setTick((t) => t + 1), []);
+  useEffect(() => onPulseChange(reload), [reload]);
+  const summary = useQuery({
+    queryKey: ["today-summary", uid, day, tick],
+    enabled: !!uid,
+    retry: false,
+    queryFn: async () => {
+      const start = startOfDay(new Date()).toISOString();
+      const end = addDays(startOfDay(new Date()), 1).toISOString();
+      const [appts, events, tasks, habitsDone, habits, goals, planner] = await Promise.all([
+        supabase.from("appointments").select("id", { count: "exact", head: true }).eq("user_id", uid!).gte("appointment_at", start).lt("appointment_at", end),
+        supabase.from("agenda_events").select("id", { count: "exact", head: true }).eq("user_id", uid!).eq("event_date", day),
+        supabase.from("todo_items").select("id", { count: "exact", head: true }).eq("user_id", uid!).eq("done", true).eq("due_date", day),
+        supabase.from("habit_checks").select("id", { count: "exact", head: true }).eq("user_id", uid!).eq("day", day),
+        supabase.from("habits").select("id", { count: "exact", head: true }).eq("user_id", uid!).eq("archived", false),
+        supabase.from("personal_goals").select("id", { count: "exact", head: true }).eq("user_id", uid!).eq("done", false),
+        supabase.from("daily_planner").select("priorities").eq("user_id", uid!).eq("day", day).maybeSingle(),
+      ]);
+      for (const result of [appts, events, tasks, habitsDone, habits, goals, planner]) {
+        if (result.error) throw result.error;
+      }
+      if ([appts, events, tasks, habitsDone, habits, goals].some((result) => result.count === null)) throw new Error("Missing daily count");
+      return { commitments: appts.count! + events.count!, tasksDone: tasks.count!, habitsDone: habitsDone.count!, habits: habits.count!, goals: goals.count!, priorities: readDayPriorities(planner.data?.priorities) };
+    },
+  });
   const [snap, setSnap] = useState<Omit<TodaySnapshot, "reload">>({
     loading: true,
     firstName: "",
@@ -86,18 +125,19 @@ export function useTodayFeed(): TodaySnapshot {
     let cancelled = false;
 
     const load = async () => {
+      if (!cancelled) setSnap((s) => ({ ...s, loading: true }));
       const { data: auth } = await supabase.auth.getUser();
       const uid = auth.user?.id;
-      if (!uid) {
+      if (!uid || uid !== user?.id) {
         if (!cancelled) setSnap((s) => ({ ...s, loading: false }));
         return;
       }
 
       const today = new Date();
-      const iso = today.toISOString().slice(0, 10);
+      const iso = format(today, "yyyy-MM-dd");
       const yIso = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
-      const dayStart = new Date(iso + "T00:00:00").toISOString();
-      const dayEnd = new Date(iso + "T23:59:59").toISOString();
+      const dayStart = startOfDay(today).toISOString();
+      const dayEnd = addDays(startOfDay(today), 1).toISOString();
       const weekAgo = new Date(Date.now() - 6 * 864e5).toISOString();
       const twoWeeksAgo = new Date(Date.now() - 13 * 864e5).toISOString();
       const monthStart = iso.slice(0, 8) + "01";
@@ -116,12 +156,12 @@ export function useTodayFeed(): TodaySnapshot {
         children,
       ] = await Promise.all([
         supabase.from("profiles").select("first_name, current_streak, last_emotion, last_checkin_date").eq("user_id", uid).maybeSingle(),
-        supabase.from("appointments").select("id, title, appointment_at, location").gte("appointment_at", dayStart).lte("appointment_at", dayEnd).order("appointment_at"),
-        supabase.from("agenda_events").select("id, title, event_time, location").eq("event_date", iso).order("event_time"),
+        supabase.from("appointments").select("id, title, appointment_at, location").eq("user_id", uid).gte("appointment_at", dayStart).lt("appointment_at", dayEnd).order("appointment_at"),
+        supabase.from("agenda_events").select("id, title, event_time, location").eq("user_id", uid).eq("event_date", iso).order("event_time"),
         supabase.from("medications").select("id, name, dosage, schedule_times").eq("active", true),
-        supabase.from("todo_items").select("id, title, due_date, priority").eq("done", false).lte("due_date", iso).order("due_date"),
+        supabase.from("todo_items").select("id, title, due_date, priority", { count: "exact" }).eq("user_id", uid).eq("done", false).lte("due_date", iso).order("due_date").order("id"),
         supabase.from("bills").select("id, label, amount_cents, due_date").eq("is_paid", false).lte("due_date", soon).order("due_date"),
-        supabase.from("emotion_checkins").select("created_at, emotion, emotion_type").gte("created_at", twoWeeksAgo).order("created_at", { ascending: false }),
+        supabase.from("emotion_checkins").select("created_at, emotion, emotion_type").eq("user_id", uid).gte("created_at", twoWeeksAgo).order("created_at", { ascending: false }),
         supabase.from("autonomy_supports").select("id, title, support_type, profile_id").order("updated_at", { ascending: false }),
         supabase.from("budget_entries").select("kind, amount_cents, month, created_at"),
         supabase.from("family_medical_profiles").select("id, first_name").order("created_at"),
@@ -167,13 +207,14 @@ export function useTodayFeed(): TodaySnapshot {
         });
       });
 
-      (todos.data ?? []).slice(0, 3).forEach((t) =>
+      (todos.data ?? []).forEach((t) =>
         now.push({
           id: "t" + t.id,
           kind: "tache",
           label: t.title,
           to: "/plus/organisation",
           urgent: !!t.due_date && t.due_date < iso,
+          priority: isHighPriority(t.priority),
         }),
       );
 
@@ -194,7 +235,8 @@ export function useTodayFeed(): TodaySnapshot {
       });
 
       const rows = checkins.data ?? [];
-      const checkedInToday = rows.some((r) => r.created_at.slice(0, 10) === iso);
+      const todaysFeelings = rows.filter((r) => r.created_at >= dayStart && r.created_at < dayEnd);
+      const checkedInToday = todaysFeelings.length > 0;
       const weekDays = new Set(
         rows.filter((r) => r.created_at >= weekAgo).map((r) => r.created_at.slice(0, 10)),
       ).size;
@@ -239,23 +281,27 @@ export function useTodayFeed(): TodaySnapshot {
         loading: false,
         firstName: profile.data?.first_name ?? "",
         streak: profile.data?.current_streak ?? 0,
-        lastEmotion: profile.data?.last_emotion ?? null,
+        lastEmotion: todaysFeelings[0]?.emotion ?? null,
         checkedInToday,
         calmScore,
         calmDelta,
-        now: now.slice(0, 3),
-        todoCount: todos.error ? null : (todos.data ?? []).length,
+        now: selectTodayPriorities(now),
+        todoCount: todos.error ? null : todos.count,
+        prioritiesError: !!(todos.error || appts.error || events.error || meds.error || bills.error),
         kids: kids.slice(0, 2),
         weekDays,
         budgetLeftCents,
       });
+      setLoadedFor(uid);
     };
 
     load();
     return () => {
       cancelled = true;
     };
-  }, [tick]);
+  }, [tick, uid, day]);
 
-  return { ...snap, reload };
+  const priorities: FeedItem[] = (summary.data?.priorities ?? []).map((item) => ({ id: `p-${day}-${item.index}`, kind: "routine", label: item.text, to: "/organisation", priority: true }));
+  if (loadedFor !== uid) return { ...snap, loading: !!uid, firstName: "", now: [], kids: [], todoCount: null, checkedInToday: false, lastEmotion: null, calmScore: null, calmDelta: null, streak: 0, weekDays: 0, budgetLeftCents: null, summaryLoading: summary.isPending, summaryError: summary.isError, reload };
+  return { ...snap, now: selectTodayPriorities([...snap.now, ...priorities]), summary: summary.data, summaryLoading: summary.isPending, summaryError: summary.isError, reload };
 }

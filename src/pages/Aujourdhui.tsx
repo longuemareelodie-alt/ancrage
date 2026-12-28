@@ -27,7 +27,8 @@ import rabbit from "@/assets/nanah/reference-rabbit.asset.json";
 import { celebrate } from "@/lib/gentleBadges";
 
 import { toast } from "@/hooks/use-toast";
-import { deviceTimeZone } from "@/lib/personalContext";
+import { deviceTimeZone, feelingLabel } from "@/lib/personalContext";
+import { dayLoad } from "@/lib/dayPlan";
 import { getCachedAddressLabel, hasCompletedOnboarding, markOnboardingDone } from "@/lib/onboarding";
 
 /**
@@ -134,12 +135,15 @@ const Aujourdhui = () => {
       .eq("user_id", uid);
     toast({ description: "C'est noté. Merci de t'être écoutée." });
     celebrate("first_emotion");
+    emitPulseChange();
     feed.reload();
     if (mood.type === "negative") navigate("/moi/apaisement");
   };
 
   const done = feed.checkedInToday || savedMood;
   const energy = BRAIN_STATES.find((s) => s.id === pulse.state);
+  const summary = feed.summary;
+  const crowded = summary && feed.todoCount !== null && dayLoad(pulse.state, feed.todoCount, summary.priorities.length, summary.commitments).crowded;
 
   const addTask = async (e: FormEvent) => {
     e.preventDefault();
@@ -196,6 +200,23 @@ const Aujourdhui = () => {
             <ChevronRight className="h-4 w-4 text-muted-foreground" />
           </Link>
 
+          <div className="mt-3 px-1 text-sm leading-relaxed text-muted-foreground" aria-live="polite">
+            {feed.summaryError ? (
+              <p role="alert">Je n'ai pas pu réunir ta journée. <button type="button" onClick={feed.reload} className="min-h-11 font-semibold text-primary-dark underline">Réessayer</button></p>
+            ) : summary ? (
+              <>
+                <p>{summary.commitments} rendez-vous ou événement{summary.commitments > 1 ? "s" : ""}{feed.todoCount !== null ? ` · ${feed.todoCount} tâche${feed.todoCount > 1 ? "s" : ""} à faire` : " · Tâches indisponibles"}</p>
+                {crowded && <p className="mt-1 font-medium text-foreground">Ta journée semble bien remplie. Tu peux garder un seul petit pas et laisser le reste pour plus tard.</p>}
+                {(summary.tasksDone > 0 || summary.habitsDone > 0) && <p className="mt-1">Déjà avancé : {summary.tasksDone} tâche{summary.tasksDone > 1 ? "s" : ""} du jour cochée{summary.tasksDone > 1 ? "s" : ""} · {summary.habitsDone} habitude{summary.habitsDone > 1 ? "s" : ""} cochée{summary.habitsDone > 1 ? "s" : ""}. Chaque petit pas compte.</p>}
+                <div className="mt-1 flex flex-wrap gap-x-4">
+                  <Link to="/moi/habitudes" className="inline-flex min-h-11 items-center text-xs font-medium text-primary-dark">{summary.habits} habitude{summary.habits > 1 ? "s" : ""} en cours</Link>
+                  <Link to="/moi/objectifs" className="inline-flex min-h-11 items-center text-xs font-medium text-primary-dark">{summary.goals} objectif{summary.goals > 1 ? "s" : ""} en cours</Link>
+                </div>
+                <Link to="/aujourdhui?copilote=1" className="inline-flex min-h-11 items-center text-xs font-semibold text-primary-dark">Choisir mon prochain petit pas <ChevronRight className="ml-1 h-4 w-4" aria-hidden="true" /></Link>
+              </>
+            ) : feed.summaryLoading ? <p>Je réunis ta journée…</p> : null}
+          </div>
+
           <div className="mt-3 grid grid-cols-3 gap-2.5">
             <Link to="/organisation" className={tile}>
               <ListChecks className="h-5 w-5 text-primary-dark" strokeWidth={1.75} />
@@ -210,7 +231,7 @@ const Aujourdhui = () => {
             <button type="button" aria-expanded={panel === "humeur"} onClick={() => setPanel(panel === "humeur" ? null : "humeur")} className={tile}>
               <Heart className="h-5 w-5 text-primary-dark" strokeWidth={1.75} />
               <span className="text-xs font-semibold text-foreground">Mon humeur</span>
-              <span className="text-[11px] text-muted-foreground">{done ? "Notée ♡" : "À choisir"}</span>
+              <span className="text-[11px] text-muted-foreground">{done ? feelingLabel(savedMood || feed.lastEmotion || "") || "Notée ♡" : "À choisir"}</span>
             </button>
           </div>
 
@@ -264,6 +285,8 @@ const Aujourdhui = () => {
           <h2 className="text-sm font-semibold text-foreground">Mes priorités du jour</h2>
           {feed.loading ? (
             <p className="mt-3 text-sm text-muted-foreground">Un instant…</p>
+          ) : feed.prioritiesError || feed.summaryError ? (
+            <p role="alert" className="mt-3 text-sm text-muted-foreground">Certaines priorités sont indisponibles. <button type="button" onClick={feed.reload} className="min-h-11 font-semibold text-primary-dark underline">Réessayer</button></p>
           ) : feed.now.length > 0 ? (
             <ul className="mt-2 divide-y divide-border/50">
               {feed.now.map((item) => {
@@ -287,6 +310,7 @@ const Aujourdhui = () => {
                     )}
                     <Link to={item.to} className="flex min-w-0 flex-1 items-center gap-2 py-2 text-sm text-foreground">
                       <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                      {(item.urgent || item.priority) && <span className="shrink-0 text-[10px] font-medium text-primary-dark">{item.urgent ? "À reprendre" : "Priorité"}</span>}
                       {item.time && <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{item.time}</span>}
                     </Link>
                   </li>

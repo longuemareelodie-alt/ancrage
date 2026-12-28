@@ -68,3 +68,7 @@
 - [x] Intégration des petits moments préparée et testée hors de l’application (`.lovable/prepared/nanah-moments`) : lecture durable, envoi du fuseau par les deux écrans actifs (Checkin.tsx exclu, inaccessible), erreurs et tests.
 - [ ] Petits moments : publication à faire par la propriétaire pour que le site en ligne affiche l'historique durable.
 - [ ] Hors périmètre, à décider : la suppression de compte n’efface pas journal, fiches famille, supports ni objectifs (d’après le code).
+
+## Aujourd’hui connecté — périmètre ciblé
+- [x] Relier la synthèse et les priorités aux données existantes ; petites avancées et erreurs visibles.
+- [x] Adapter l’action du Copilote à la charge : 42 tests ciblés et cinq contrôles navigateur simulés (390 × 844 / 1280 × 1800), toutes écritures bloquées, sans publication.

@@ -28,6 +28,28 @@ export function isHighPriority(priority: string | null) {
   return priority === "haute" || priority === "high";
 }
 
+/** Repère de charge, pas une détection de conflit : les événements n'ont pas tous une durée. */
+export function dayLoad(energy: BrainState | null, tasks: number, priorities: number, commitments: number) {
+  const energyCapacity = energy === "sature" || energy === "ko" ? 1 : energy === "moyen" ? 2 : 3;
+  const capacity = Math.max(1, energyCapacity - Math.min(2, priorities) - Math.min(2, commitments));
+  return { capacity, crowded: commitments >= 3 || tasks + priorities > energyCapacity };
+}
+
+/** Une priorité écrite et une tâche de même nom occupent un seul repère. */
+export function selectTodayPriorities<T extends { label: string; urgent?: boolean; time?: string; priority?: boolean; kind?: string; id?: string }>(items: T[]) {
+  const seen = new Set<string>();
+  return [...items].sort((a, b) =>
+    Number(!!b.urgent) - Number(!!a.urgent) ||
+    Number(!!b.priority) - Number(!!a.priority) ||
+    (a.time ?? "99:99").localeCompare(b.time ?? "99:99")
+  ).filter((item) => {
+    const key = item.kind === "rdv" && item.id ? item.id : item.label.trim().toLocaleLowerCase("fr");
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0, 3);
+}
+
 export function isUrgentTask(task: DayPlanTask, day: string) {
   if (task.done) return false;
   return Boolean(
@@ -66,13 +88,7 @@ export function buildDayPlan(todos: DayPlanTask[], options: DayPlanOptions) {
       a.title.localeCompare(b.title, "fr")
     );
 
-  const energyCapacity = options.energy === "sature" || options.energy === "ko"
-    ? 1
-    : options.energy === "moyen"
-      ? 2
-      : 3;
-  const occupiedSlots = Math.min(2, options.pendingPriorities) + Math.min(2, options.fixedCommitments);
-  const capacity = options.lightDay ? 1 : Math.max(1, energyCapacity - occupiedSlots);
+  const capacity = options.lightDay ? 1 : dayLoad(options.energy, 0, options.pendingPriorities, options.fixedCommitments).capacity;
 
   const visible: PlannedTask[] = [];
   const later: PlannedTask[] = [];

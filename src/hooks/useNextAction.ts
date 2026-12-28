@@ -79,7 +79,7 @@ export function useNextAction(brainState: BrainState | null) {
         return;
       }
 
-      const iso = new Date().toISOString().slice(0, 10);
+      const iso = format(new Date(), "yyyy-MM-dd");
       const dayEnd = new Date(iso + "T23:59:59").toISOString();
       const horizon = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
       const yesterday = format(subDays(new Date(), 1), "yyyy-MM-dd");
@@ -274,7 +274,7 @@ export function useNextAction(brainState: BrainState | null) {
           (t.profile_id as string | null) ?? null,
           "/plus/organisation",
           true,
-          late ? 1 : dueToday ? 2 : isHighPriority(t.priority) ? 3 : 4,
+          late ? 1 : dueToday && isHighPriority(t.priority) ? 1 : dueToday ? 2 : isHighPriority(t.priority) ? 3 : 4,
         );
       });
 
@@ -330,11 +330,14 @@ export function useNextAction(brainState: BrainState | null) {
 
       const pool = selectCopilotActions(items, {
         brainState, skipped, profile: copilotProfile, previousReview, skipCounts, heavyToday: !!heavyFeeling,
+        busyToday: scheduledCount >= 3,
       });
       setQueue(pool.map(({ weight: _w, ...rest }) => ({
         ...rest,
         reason: matchesReviewTomorrow(rest, previousReview)
           ? "En lien avec ton bilan d’hier"
+          : scheduledCount >= 3 && _w > 2
+            ? "Un petit pas pour une journée déjà remplie"
           : !brainState && heavyFeeling && _w > 2 && rest.minutes <= 10
             ? `Plus court : tu as noté « ${heavyFeeling} » aujourd'hui`
           : rest.source === "objectif"

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDayPlan, nextDayKey, postponableAfterDisruption, type DayPlanTask } from "@/lib/dayPlan";
+import { buildDayPlan, dayLoad, selectTodayPriorities, nextDayKey, postponableAfterDisruption, type DayPlanTask } from "@/lib/dayPlan";
 
 const task = (id: string, due_date: string | null, priority: string | null = "normal", done = false): DayPlanTask => ({
   id,
@@ -19,6 +19,29 @@ const options = {
 };
 
 describe("organisation de la journée existante", () => {
+  it("signale une charge potentielle selon les engagements et l’énergie déclarée", () => {
+    expect(dayLoad("go", 0, 0, 3).crowded).toBe(true);
+    expect(dayLoad("ko", 2, 0, 0).crowded).toBe(true);
+    expect(dayLoad("go", 2, 0, 0).crowded).toBe(false);
+    expect(dayLoad(null, 0, 0, 0).crowded).toBe(false);
+  });
+
+  it("garde trois repères importants sans doubler une tâche déjà écrite en priorité", () => {
+    const items = [
+      { label: "Ordinaire" }, { label: "Appeler", priority: true },
+      { label: " appeler ", priority: true }, { label: "Échéance", urgent: true },
+      { label: "Rendez-vous", time: "09:00" },
+    ];
+    expect(selectTodayPriorities(items).map((item) => item.label)).toEqual(["Échéance", "Appeler", "Rendez-vous"]);
+    expect(items).toHaveLength(5);
+  });
+
+  it("ne confond pas deux rendez-vous de même nom", () => {
+    expect(selectTodayPriorities([
+      { id: "a1", kind: "rdv", label: "Consultation", time: "09:00" },
+      { id: "a2", kind: "rdv", label: "Consultation", time: "14:00" },
+    ])).toHaveLength(2);
+  });
   it("fait passer les échéances dépassées et les tâches importantes en premier", () => {
     const plan = buildDayPlan([
       task("libre", null),

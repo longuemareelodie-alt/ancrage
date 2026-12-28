@@ -66,6 +66,8 @@ type RankOptions = {
   skipCounts?: Readonly<Record<string, number>>;
   /** Fatigue ou débordement notés aujourd'hui par la personne. */
   heavyToday?: boolean;
+  /** Trois engagements fixes ou davantage : alléger seulement les actions souples. */
+  busyToday?: boolean;
 };
 
 const maxMinutesFor = (state: BrainState | null) => {
@@ -105,18 +107,18 @@ function affinity(action: RankableAction, profile: CopilotProfile) {
 
 export function selectCopilotActions<T extends RankableAction>(
   items: T[],
-  { brainState, skipped, profile, previousReview = null, skipCounts = {}, heavyToday = false }: RankOptions,
+  { brainState, skipped, profile, previousReview = null, skipCounts = {}, heavyToday = false, busyToday = false }: RankOptions,
 ): T[] {
   const available = profile.preferences.availableMinutes;
   const maximum = Math.min(maxMinutesFor(brainState), available ?? 999);
   const reviewMaximum = reviewMaximumMinutes(previousReview);
   // L'état choisi à la main l'emporte toujours sur l'émotion notée.
-  const gentleMaximum = Math.min(reviewMaximum, !brainState && heavyToday ? 10 : 999);
+  const gentleMaximum = Math.min(reviewMaximum, !brainState && heavyToday ? 10 : 999, busyToday ? 10 : 999);
   const fits = items.filter((item) => {
     const urgentOrFixed = item.weight <= 2;
     return item.minutes <= maximum && (urgentOrFixed || item.minutes <= gentleMaximum);
   });
-  const strict = brainState === "ko" || brainState === "sature" || available !== null || reviewMaximum < 999;
+  const strict = brainState === "ko" || brainState === "sature" || available !== null || gentleMaximum < 999;
   const pool = fits.length || strict ? fits : items;
   return [...pool].sort((a, b) =>
     Number(skipped.has(a.id)) - Number(skipped.has(b.id)) ||
