@@ -17,10 +17,14 @@ import {
 } from "@/lib/copilotProfile";
 import { isHighPriority, nextDayKey } from "@/lib/dayPlan";
 import { isOverloadedReview, matchesReviewTomorrow, readPreviousDayReview } from "@/lib/dayReview";
+import { heavyFeelingToday, nextGoalSteps } from "@/lib/personalContext";
 import { format, subDays } from "date-fns";
 
 /**
  * ⚡ Prochaine action — le cœur de PULSE.
+ *
+ * L'émotion notée aujourd'hui allège les suggestions ; les étapes d'objectifs
+ * écrites par la personne ne sont proposées que les jours qui ont de la place.
  *
  * On ne crée AUCUNE nouvelle base de contenu : les candidats viennent des
  * tâches (`todo_items`), des rendez-vous (`appointments`, `agenda_events`)
@@ -33,7 +37,7 @@ import { format, subDays } from "date-fns";
  */
 export type NextAction = {
   id: string;
-  source: "tache" | "rdv" | "famille" | "business" | "habitude" | "priorite";
+  source: "tache" | "rdv" | "famille" | "business" | "habitude" | "priorite" | "objectif";
   rowId: string;
   label: string;
   minutes: number;
@@ -81,7 +85,7 @@ export function useNextAction(brainState: BrainState | null) {
       const yesterday = format(subDays(new Date(), 1), "yyyy-MM-dd");
       const skipWindow = format(subDays(new Date(), 7), "yyyy-MM-dd");
 
-      const [todos, appts, events, samples, profiles, vaccins, medEvents, skips, relances, habits, checks, planner, review] =
+      const [todos, appts, events, samples, profiles, vaccins, medEvents, skips, relances, habits, checks, planner, review, checkins, moods, goals] =
         await Promise.all([
           supabase
             .from("todo_items")
@@ -139,6 +143,12 @@ export function useNextAction(brainState: BrainState | null) {
           supabase.from("daily_planner").select("priorities").eq("user_id", uid).eq("day", iso).maybeSingle(),
           supabase.from("daily_planner").select("review_saved_at, mood, intensity, review_tomorrow, review_unfinished_count")
             .eq("user_id", uid).eq("day", yesterday).not("review_saved_at", "is", null).maybeSingle(),
+          supabase.from("emotion_checkins").select("emotion, created_at")
+            .eq("user_id", uid).order("created_at", { ascending: false }).limit(1),
+          supabase.from("mood_responses").select("mood, updated_at")
+            .eq("user_id", uid).order("updated_at", { ascending: false }).limit(1),
+          supabase.from("personal_goals").select("id, title, done, steps")
+            .eq("user_id", uid).eq("done", false).order("updated_at", { ascending: false }).limit(10),
         ]);
 
       if (cancelled) return;
@@ -295,6 +305,18 @@ export function useNextAction(brainState: BrainState | null) {
           );
       }
 
+      const heavyFeeling = heavyFeelingToday([
+        ...(checkins.data ?? []).map((c) => ({ id: c.emotion, at: c.created_at })),
+        ...(moods.data ?? []).map((m) => ({ id: m.mood, at: m.updated_at })),
+      ]);
+
+      // 🎯 Une étape d'objectif qu'elle a écrite, aux mêmes conditions que les habitudes.
+      if (isSpaceActive("moi") && canSuggestHabits(brainState, scheduledCount, dayPriorities.length)) {
+        nextGoalSteps(goals.data ?? []).forEach((g) =>
+          push("o", "objectif", g.id, `${g.step} — ${g.title}`, "moi", null, "/moi/objectifs", false, 5),
+        );
+      }
+
       // Reporté aujourd'hui → on le garde, mais en fin de file.
       const skipped = new Set((skips.data ?? [])
         .filter((s) => (s.created_at as string) >= iso + "T00:00:00")
@@ -306,11 +328,17 @@ export function useNextAction(brainState: BrainState | null) {
       const previousReview = readPreviousDayReview(review.data);
       const overloadedYesterday = isOverloadedReview(previousReview);
 
-      const pool = selectCopilotActions(items, { brainState, skipped, profile: copilotProfile, previousReview, skipCounts });
+      const pool = selectCopilotActions(items, {
+        brainState, skipped, profile: copilotProfile, previousReview, skipCounts, heavyToday: !!heavyFeeling,
+      });
       setQueue(pool.map(({ weight: _w, ...rest }) => ({
         ...rest,
         reason: matchesReviewTomorrow(rest, previousReview)
           ? "En lien avec ton bilan d’hier"
+          : !brainState && heavyFeeling && _w > 2 && rest.minutes <= 10
+            ? `Plus court : tu as noté « ${heavyFeeling} » aujourd'hui`
+          : rest.source === "objectif"
+            ? "Une étape de ton objectif"
           : overloadedYesterday && rest.source === "tache"
             ? "Suggestion allégée après ta journée d’hier"
             : rest.source === "priorite"

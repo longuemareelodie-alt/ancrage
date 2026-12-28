@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import PortraitFacts from "@/components/portrait/PortraitFacts";
 
 type Portrait = {
   id: string;
@@ -107,10 +108,10 @@ const PortraitTransformation = () => {
     <div className="min-h-screen bg-background pb-16">
       <div className="mx-auto max-w-2xl px-5 py-6">
         <Link
-          to="/dashboard"
+          to="/moi"
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
         >
-          <ArrowLeft className="h-4 w-4" /> Tableau de bord
+          <ArrowLeft className="h-4 w-4" /> Moi
         </Link>
 
         <div className="mt-5 text-center space-y-2">
@@ -121,12 +122,27 @@ const PortraitTransformation = () => {
             Mon Portrait de Transformation 🌸
           </h1>
           <p className="text-sm text-muted-foreground max-w-md mx-auto">
-            Chaque mois, ton journal devient un miroir doux de ton parcours. Voici ce que tu traverses,
-            développes et deviens.
+            D'abord ce que tu as noté. Ensuite, seulement si tu le souhaites, une relecture de ton
+            journal du mois.
           </p>
         </div>
 
-        <div className="mt-6 flex flex-col items-center gap-2">
+        <div className="mt-6">
+          <PortraitFacts />
+        </div>
+
+        <div className="mt-10 border-t border-border/70 pt-6">
+          <p className="inline-block rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
+            Interprétation de l'IA
+          </p>
+          <h2 className="mt-2 text-lg font-semibold text-foreground">Relecture de ton journal</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Écrite par une intelligence artificielle à partir de tes pages du mois. Ce ne sont pas des
+            faits, elle peut se tromper et elle ne pose aucun diagnostic.
+          </p>
+        </div>
+
+        <div className="mt-4 flex flex-col items-center gap-2">
           <Button onClick={generate} disabled={generating} size="lg" className="rounded-full">
             {generating ? (
               <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Génération…</>

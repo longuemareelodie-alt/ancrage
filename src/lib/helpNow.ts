@@ -14,6 +14,10 @@ export type HelpContext = {
   contacts: { id: string; first_name: string; last_exchange_date: string | null; next_action: string | null }[];
   supports: { id: string; title: string; support_type: string; profile_id: string | null }[];
   next: { title: string; to: string } | null;
+  /** Objectifs en cours, avec la prochaine étape écrite par la personne. */
+  goals?: { title: string; step: string | null }[];
+  /** Vrai si une émotion a déjà été notée aujourd'hui : on ne la redemande pas. */
+  feelingNoted?: boolean;
 };
 
 export type HelpAction =
@@ -257,6 +261,21 @@ export function helpNow(input: string, ctx: HelpContext): HelpResult {
     };
   }
 
+  // Un objectif qu'elle a déjà noté : on repart de là, sans conseil général.
+  const words = new Set(t.split(/[^a-z0-9]+/).filter((w) => w.length >= 5));
+  const goal = (ctx.goals ?? []).find((g) => norm(g.title).split(/[^a-z0-9]+/).some((w) => words.has(w)));
+  if (goal) {
+    return {
+      type: "answer",
+      lead: "Ça rejoint un objectif que tu as noté.",
+      situation: goal.title,
+      firstAction: goal.step ?? "Revoir cet objectif, sans rien t'imposer",
+      resource: "Mes objectifs",
+      primary: { kind: "go", label: "Ouvrir mes objectifs", to: "/moi/objectifs" },
+      others: [{ kind: "task", label: "En faire une tâche" }],
+    };
+  }
+
   if (has(t, W.moi)) {
     return {
       type: "answer",
@@ -264,7 +283,11 @@ export function helpNow(input: string, ctx: HelpContext): HelpResult {
       situation: "Prendre soin de toi",
       firstAction: "Un moment pour souffler",
       primary: { kind: "go", label: "M'apaiser", to: "/moi/apaisement" },
-      others: [{ kind: "go", label: "Noter une émotion", to: "/moi/emotions" }],
+      others: [
+        ctx.feelingNoted
+          ? { kind: "go", label: "Écrire dans mon journal", to: "/lies-autrement/journal" }
+          : { kind: "go", label: "Noter une émotion", to: "/moi/emotions" },
+      ],
     };
   }
 

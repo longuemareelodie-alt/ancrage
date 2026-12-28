@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Loader2, Mic, PenLine, Square, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { nextGoalSteps } from "@/lib/personalContext";
 import { useVoiceDictation } from "@/hooks/useVoiceDictation";
 import { helpNow, type HelpAction, type HelpContext, type HelpResult } from "@/lib/helpNow";
 import { toast } from "@/hooks/use-toast";
@@ -33,14 +34,26 @@ const HelpNowBlock = ({ next }: { next: { title: string; to: string } | null }) 
     enabled: open && !!user,
     queryFn: async () => {
       const uid = user!.id;
-      const [family, contacts, supports] = await Promise.all([
+      const start = new Date();
+      start.setHours(0, 0, 0, 0);
+      const [family, contacts, supports, goals, feelings] = await Promise.all([
         supabase.from("family_medical_profiles").select("id, first_name").eq("user_id", uid),
         supabase.from("business_contacts").select("id, first_name, last_exchange_date, next_action").eq("user_id", uid),
         supabase.from("autonomy_supports").select("id, title, support_type, profile_id").eq("user_id", uid).eq("archived", false).limit(200),
+        supabase.from("personal_goals").select("id, title, done, steps").eq("user_id", uid).eq("done", false).limit(20),
+        supabase.from("emotion_checkins").select("id").eq("user_id", uid).gte("created_at", start.toISOString()).limit(1),
       ]);
-      const failed = [family, contacts, supports].find((response) => response.error);
+      const failed = [family, contacts, supports, goals, feelings].find((response) => response.error);
       if (failed) throw failed.error;
-      return { family: family.data ?? [], contacts: contacts.data ?? [], supports: supports.data ?? [], next: null };
+      const steps = new Map(nextGoalSteps(goals.data ?? []).map((g) => [g.id, g.step]));
+      return {
+        family: family.data ?? [],
+        contacts: contacts.data ?? [],
+        supports: supports.data ?? [],
+        goals: (goals.data ?? []).map((g) => ({ title: g.title, step: steps.get(g.id) ?? null })),
+        feelingNoted: !!feelings.data?.length,
+        next: null,
+      };
     },
   });
 

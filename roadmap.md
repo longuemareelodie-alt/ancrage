@@ -55,3 +55,6 @@
 - [x] Page de vente : refaite au style Nanãh (lapin, ivoire, pastels, boutons roses), écran Aujourd’hui à jour, sections « soin de toi » et « après l’achat » ; vérifiée sur téléphone et ordinateur, achat inchangé. Non publiée.
 - [x] Sécurité (28/12) : 33 constats sélectionnés corrigés (fichiers familiaux, contenus réservés, paiement, journaux, communauté, badges, invitations), base mise à jour et services déployés.
 - [ ] Sécurité : publication à faire par la propriétaire ; sans elle, les proches ne peuvent plus ouvrir les fichiers partagés sur le site en ligne.
+
+## Évolution 1 — Espace Moi connecté
+- [x] Portrait (faits séparés de l’IA), Copilote (émotion du jour, étapes d’objectifs, aide immédiate) et petits moments liés au compte ; 28 tests ciblés et essai téléphone réussis, sans migration ni déploiement.

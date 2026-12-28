@@ -1,7 +1,10 @@
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
-import { GENTLE_BADGES, getUnlockedKeys } from "@/lib/gentleBadges";
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/contexts/AuthContext";
+import { GENTLE_BADGES } from "@/lib/gentleBadges";
+import { fetchMomentCounts, unlockedMoments } from "@/lib/personalContext";
 
 /**
  * « Mes petits moments » — les badges émotionnels.
@@ -10,7 +13,13 @@ import { GENTLE_BADGES, getUnlockedKeys } from "@/lib/gentleBadges";
  * pas ce qui manque.
  */
 const MesBadges = () => {
-  const unlocked = getUnlockedKeys();
+  const { user } = useAuth();
+  const { data, isPending, isError, refetch } = useQuery({
+    queryKey: ["moments", user?.id],
+    enabled: !!user,
+    queryFn: async () => unlockedMoments(await fetchMomentCounts(user!.id)),
+  });
+  const unlocked = data ?? [];
   const done = GENTLE_BADGES.filter((b) => unlocked.includes(b.key));
   const upcoming = GENTLE_BADGES.filter((b) => !unlocked.includes(b.key));
 
@@ -31,6 +40,17 @@ const MesBadges = () => {
           </p>
         </header>
 
+        {isError ? (
+          <p className="mt-5 rounded-2xl bg-primary/5 px-4 py-3 text-center text-sm text-muted-foreground">
+            Je n'ai pas pu retrouver tes moments.{" "}
+            <button type="button" onClick={() => void refetch()} className="font-medium text-foreground underline">
+              Réessayer
+            </button>
+          </p>
+        ) : isPending ? (
+          <p className="mt-5 text-center text-sm text-muted-foreground">Chargement…</p>
+        ) : (
+        <>
         <p className="mt-5 rounded-2xl bg-primary/5 px-4 py-3 text-center font-serif text-sm text-primary/90">
           {done.length === 0
             ? "Ton premier moment arrive bientôt, sans rien forcer."
@@ -78,6 +98,8 @@ const MesBadges = () => {
               ))}
             </ul>
           </>
+        )}
+        </>
         )}
       </div>
     </div>
