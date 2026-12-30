@@ -42,6 +42,8 @@ const NextActionBadgeContent = ({ inline }: { inline: boolean }) => {
   const mascot = mascotOf(next.domain);
 
   return (
+    <>
+    {!inline && <div aria-hidden="true" className="h-20 shrink-0" />}
     <div
       className={inline
         ? "mt-4 flex justify-center"
@@ -131,6 +133,7 @@ const NextActionBadgeContent = ({ inline }: { inline: boolean }) => {
         )}
       </AnimatePresence>
     </div>
+    </>
   );
 };
 

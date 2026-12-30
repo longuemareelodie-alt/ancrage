@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { confirmSoft, gentleError, haptic } from "@/lib/feedback";
 import SoftLoading from "@/components/SoftLoading";
+import LoadError from "@/components/LoadError";
 
 type Prefs = {
   routine_reminders: boolean;
@@ -44,6 +45,8 @@ const NotificationPreferences = () => {
     usePushNotifications();
   const [prefs, setPrefs] = useState<Prefs>(DEFAULTS);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!user) {
@@ -52,7 +55,7 @@ const NotificationPreferences = () => {
     }
     let active = true;
     (async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("notification_preferences")
         .select(
           "routine_reminders, emotion_reminders, morning_time, evening_time, quiet_start, quiet_end, max_per_day, timezone",
@@ -60,6 +63,7 @@ const NotificationPreferences = () => {
         .eq("user_id", user.id)
         .maybeSingle();
       if (!active) return;
+      setLoadFailed(!!error);
       if (data) {
         setPrefs({
           routine_reminders: data.routine_reminders,
@@ -77,7 +81,7 @@ const NotificationPreferences = () => {
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [user, attempt]);
 
   const save = useCallback(
     async (patch: Partial<Prefs>) => {
@@ -112,6 +116,7 @@ const NotificationPreferences = () => {
   };
 
   if (loading) return <SoftLoading count={1} label="Chargement de tes rappels" />;
+  if (loadFailed) return <LoadError what="tes réglages de notification" onRetry={() => { setLoading(true); setAttempt((n) => n + 1); }} />;
 
   return (
     <section className="rounded-3xl border border-border bg-card p-5 shadow-sm">

@@ -18,7 +18,7 @@ import {
   Sprout,
   LucideIcon,
 } from "lucide-react";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { useBottomNavVisible } from "@/lib/bottomNavVisibility";
 import { useInterfacePrefs } from "@/lib/interfacePrefs";
 import { shortcutsFor } from "@/data/shortcuts";
@@ -133,9 +133,10 @@ const BottomNav = () => {
       </nav>
 
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto rounded-t-3xl">
+        <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-3xl">
           <SheetHeader className="mb-4">
             <SheetTitle className="text-left text-2xl">{menu.title}</SheetTitle>
+            <SheetDescription className="sr-only">Choisis un raccourci vers les outils de Nanãh.</SheetDescription>
           </SheetHeader>
           <div className="space-y-2 pb-8">
             {menu.actions.map((a, i) => (

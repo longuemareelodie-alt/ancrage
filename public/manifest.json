@@ -1,22 +1,24 @@
 {
   "name": "Nanãh",
   "short_name": "Nanãh",
-  "description": "Prends soin de toi, un check-in à la fois",
+  "description": "Ta famille, ton organisation et un petit pas à la fois.",
   "start_url": "/dashboard",
   "display": "standalone",
-  "background_color": "#FFF8F0",
-  "theme_color": "#D4A574",
+  "background_color": "#F8F5F2",
+  "theme_color": "#F8F5F2",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/icons/icon-192.png",
+      "src": "/icons/nanah-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "/icons/icon-512.png",
+      "src": "/icons/nanah-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

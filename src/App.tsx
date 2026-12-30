@@ -1,6 +1,6 @@
-import { forwardRef, ReactNode } from "react";
-import SituationPage from "./pages/autonomie/Situation";
-import ChoixVisuelPage from "./pages/autonomie/ChoixVisuel";
+import { forwardRef, ReactNode, lazy, Suspense } from "react";
+const SituationPage = lazy(() => import("./pages/autonomie/Situation"));
+const ChoixVisuelPage = lazy(() => import("./pages/autonomie/ChoixVisuel"));
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -12,6 +12,8 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import PaidRoute from "@/components/PaidRoute";
 import AdminRoute from "@/components/AdminRoute";
 import PageTransition from "@/components/PageTransition";
+import ConnectionStatus from "@/components/ConnectionStatus";
+import PageLoadBoundary from "@/components/PageLoadBoundary";
 import BottomNav from "@/components/BottomNav";
 import DayNightToggle from "@/components/DayNightToggle";
 import NextActionBadge from "@/components/pulse/NextActionBadge";
@@ -28,119 +30,119 @@ import RestartTourButton from "@/components/RestartTourButton";
 import DiscoveryBadge from "@/components/DiscoveryBadge";
 import { DiscoveryProvider } from "@/contexts/DiscoveryContext";
 import PreferencesSync from "@/components/PreferencesSync";
-import Index from "./pages/Index";
-import RechercheGlobale from "./pages/RechercheGlobale";
-import Invitation from "./pages/Invitation";
+const Index = lazy(() => import("./pages/Index"));
+const RechercheGlobale = lazy(() => import("./pages/RechercheGlobale"));
+const Invitation = lazy(() => import("./pages/Invitation"));
 import { useAcceptPendingInvitation } from "@/hooks/useAcceptPendingInvitation";
-import QuizResultat from "./pages/QuizResultat";
-import Dashboard from "./pages/Dashboard";
-import Emotions from "./pages/Emotions";
-import EmotionDetail from "./pages/EmotionDetail";
-import Comprendre from "./pages/Comprendre";
-import Avancer from "./pages/Avancer";
+const QuizResultat = lazy(() => import("./pages/QuizResultat"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Emotions = lazy(() => import("./pages/Emotions"));
+const EmotionDetail = lazy(() => import("./pages/EmotionDetail"));
+const Comprendre = lazy(() => import("./pages/Comprendre"));
+const Avancer = lazy(() => import("./pages/Avancer"));
 import { ParcoursBilanPage, ParcoursJourPage } from "./pages/ParcoursFiche";
-import AllerPlusLoin from "./pages/AllerPlusLoin";
-import Parcours from "./pages/Parcours";
+const AllerPlusLoin = lazy(() => import("./pages/AllerPlusLoin"));
+const Parcours = lazy(() => import("./pages/Parcours"));
 
-import Auth from "./pages/Auth";
-import Profil from "./pages/Profil";
-import ProfilStyle from "./pages/ProfilStyle";
-import Parametres from "./pages/Parametres";
-import ResetPassword from "./pages/ResetPassword";
-import SetPassword from "./pages/SetPassword";
-import ActivationCompte from "./pages/ActivationCompte";
-import NotFound from "./pages/NotFound";
-import CGV from "./pages/CGV";
-import Confidentialite from "./pages/Confidentialite";
-import MentionsLegales from "./pages/MentionsLegales";
-import PaymentSuccess from "./pages/PaymentSuccess";
-import PaymentPending from "./pages/PaymentPending";
-import PaymentCanceled from "./pages/PaymentCanceled";
-import Checkin from "./pages/Checkin";
-import Historique from "./pages/Historique";
-import PostFlow from "./pages/PostFlow";
-import Paywall from "./pages/Paywall";
-import Comparison from "./pages/Comparison";
-import AppliOrganisationFamiliale from "./pages/AppliOrganisationFamiliale";
-import Unsubscribe from "./pages/Unsubscribe";
-import Emergency from "./pages/Emergency";
-import Sante from "./pages/Sante";
-import SanteRendezVous from "./pages/SanteRendezVous";
-import SanteMedicaments from "./pages/SanteMedicaments";
-import SanteFicheMedicale from "./pages/SanteFicheMedicale";
-import SanteProfilsFamiliaux from "./pages/SanteProfilsFamiliaux";
-import SanteRessources from "./pages/SanteRessources";
-import Demarches from "./pages/Demarches";
-import SanteBienEtre from "./pages/SanteBienEtre";
-import FicheUrgencePublique from "./pages/FicheUrgencePublique";
-import DocumentPartage from "./pages/DocumentPartage";
-import CalmeEnClair from "./pages/CalmeEnClair";
-import PackSanteFamilial from "./pages/PackSanteFamilial";
-import CarnetMedical from "./pages/CarnetMedical";
-import DocumentsProfil from "./pages/DocumentsProfil";
-import OrdonnancesProfil from "./pages/OrdonnancesProfil";
+const Auth = lazy(() => import("./pages/Auth"));
+const Profil = lazy(() => import("./pages/Profil"));
+const ProfilStyle = lazy(() => import("./pages/ProfilStyle"));
+const Parametres = lazy(() => import("./pages/Parametres"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const SetPassword = lazy(() => import("./pages/SetPassword"));
+const ActivationCompte = lazy(() => import("./pages/ActivationCompte"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const CGV = lazy(() => import("./pages/CGV"));
+const Confidentialite = lazy(() => import("./pages/Confidentialite"));
+const MentionsLegales = lazy(() => import("./pages/MentionsLegales"));
+const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
+const PaymentPending = lazy(() => import("./pages/PaymentPending"));
+const PaymentCanceled = lazy(() => import("./pages/PaymentCanceled"));
+const Checkin = lazy(() => import("./pages/Checkin"));
+const Historique = lazy(() => import("./pages/Historique"));
+const PostFlow = lazy(() => import("./pages/PostFlow"));
+const Paywall = lazy(() => import("./pages/Paywall"));
+const Comparison = lazy(() => import("./pages/Comparison"));
+const AppliOrganisationFamiliale = lazy(() => import("./pages/AppliOrganisationFamiliale"));
+const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
+const Emergency = lazy(() => import("./pages/Emergency"));
+const Sante = lazy(() => import("./pages/Sante"));
+const SanteRendezVous = lazy(() => import("./pages/SanteRendezVous"));
+const SanteMedicaments = lazy(() => import("./pages/SanteMedicaments"));
+const SanteFicheMedicale = lazy(() => import("./pages/SanteFicheMedicale"));
+const SanteProfilsFamiliaux = lazy(() => import("./pages/SanteProfilsFamiliaux"));
+const SanteRessources = lazy(() => import("./pages/SanteRessources"));
+const Demarches = lazy(() => import("./pages/Demarches"));
+const SanteBienEtre = lazy(() => import("./pages/SanteBienEtre"));
+const FicheUrgencePublique = lazy(() => import("./pages/FicheUrgencePublique"));
+const DocumentPartage = lazy(() => import("./pages/DocumentPartage"));
+const CalmeEnClair = lazy(() => import("./pages/CalmeEnClair"));
+const PackSanteFamilial = lazy(() => import("./pages/PackSanteFamilial"));
+const CarnetMedical = lazy(() => import("./pages/CarnetMedical"));
+const DocumentsProfil = lazy(() => import("./pages/DocumentsProfil"));
+const OrdonnancesProfil = lazy(() => import("./pages/OrdonnancesProfil"));
 
-import ChargeMentale from "./pages/ChargeMentale";
-import Danger from "./pages/Danger";
-import PremiumActivationLogPage from "./pages/admin/PremiumActivationLog";
-import PremiumAuditListPage from "./pages/admin/PremiumAuditList";
-import WebhookAnomaliesPage from "./pages/admin/WebhookAnomalies";
-import PendingEmailsAdminPage from "./pages/admin/PendingEmails";
-import AmbassadorPayoutsPage from "./pages/admin/AmbassadorPayouts";
-import FounderOrdersPage from "./pages/admin/FounderOrders";
-import LiesAutrementHome from "./pages/lies/LiesAutrementHome";
-import LsfHome from "./pages/lies/LsfHome";
-import LsfTheme from "./pages/lies/LsfTheme";
-import SignesNouveaux from "./pages/lies/SignesNouveaux";
-import LsfFlashcards from "./pages/lies/LsfFlashcards";
-import RessourcesPage from "./pages/lies/RessourcesPage";
-import CrisePage from "./pages/lies/CrisePage";
-import JournalPage from "./pages/lies/JournalPage";
-import CommunautePage from "./pages/lies/CommunautePage";
-import ActivitesPage from "./pages/lies/ActivitesPage";
-import FeelingsHome from "./pages/feelings/FeelingsHome";
-import FeelingsHistory from "./pages/feelings/FeelingsHistory";
-import CommunauteModeration from "./pages/admin/CommunauteModeration";
-import Moi from "./pages/hubs/Moi";
-import MoiApaisement from "./pages/hubs/MoiApaisement";
-import MoiChemin from "./pages/hubs/MoiChemin";
-import Autonomie from "./pages/hubs/Autonomie";
-import AutonomieStudio from "./pages/hubs/AutonomieStudio";
-import Ressources from "./pages/hubs/Ressources";
-import PlusHub from "./pages/hubs/Plus";
-import PortraitTransformation from "./pages/PortraitTransformation";
-import LivreReconstruction from "./pages/LivreReconstruction";
-import FriseEvolution from "./pages/FriseEvolution";
-import MonImpact from "./pages/MonImpact";
-import AmbassadriceContrat from "./pages/AmbassadriceContrat";
-import DevenirAmbassadrice from "./pages/DevenirAmbassadrice";
+const ChargeMentale = lazy(() => import("./pages/ChargeMentale"));
+const Danger = lazy(() => import("./pages/Danger"));
+const PremiumActivationLogPage = lazy(() => import("./pages/admin/PremiumActivationLog"));
+const PremiumAuditListPage = lazy(() => import("./pages/admin/PremiumAuditList"));
+const WebhookAnomaliesPage = lazy(() => import("./pages/admin/WebhookAnomalies"));
+const PendingEmailsAdminPage = lazy(() => import("./pages/admin/PendingEmails"));
+const AmbassadorPayoutsPage = lazy(() => import("./pages/admin/AmbassadorPayouts"));
+const FounderOrdersPage = lazy(() => import("./pages/admin/FounderOrders"));
+const LiesAutrementHome = lazy(() => import("./pages/lies/LiesAutrementHome"));
+const LsfHome = lazy(() => import("./pages/lies/LsfHome"));
+const LsfTheme = lazy(() => import("./pages/lies/LsfTheme"));
+const SignesNouveaux = lazy(() => import("./pages/lies/SignesNouveaux"));
+const LsfFlashcards = lazy(() => import("./pages/lies/LsfFlashcards"));
+const RessourcesPage = lazy(() => import("./pages/lies/RessourcesPage"));
+const CrisePage = lazy(() => import("./pages/lies/CrisePage"));
+const JournalPage = lazy(() => import("./pages/lies/JournalPage"));
+const CommunautePage = lazy(() => import("./pages/lies/CommunautePage"));
+const ActivitesPage = lazy(() => import("./pages/lies/ActivitesPage"));
+const FeelingsHome = lazy(() => import("./pages/feelings/FeelingsHome"));
+const FeelingsHistory = lazy(() => import("./pages/feelings/FeelingsHistory"));
+const CommunauteModeration = lazy(() => import("./pages/admin/CommunauteModeration"));
+const Moi = lazy(() => import("./pages/hubs/Moi"));
+const MoiApaisement = lazy(() => import("./pages/hubs/MoiApaisement"));
+const MoiChemin = lazy(() => import("./pages/hubs/MoiChemin"));
+const Autonomie = lazy(() => import("./pages/hubs/Autonomie"));
+const AutonomieStudio = lazy(() => import("./pages/hubs/AutonomieStudio"));
+const Ressources = lazy(() => import("./pages/hubs/Ressources"));
+const PlusHub = lazy(() => import("./pages/hubs/Plus"));
+const PortraitTransformation = lazy(() => import("./pages/PortraitTransformation"));
+const LivreReconstruction = lazy(() => import("./pages/LivreReconstruction"));
+const FriseEvolution = lazy(() => import("./pages/FriseEvolution"));
+const MonImpact = lazy(() => import("./pages/MonImpact"));
+const AmbassadriceContrat = lazy(() => import("./pages/AmbassadriceContrat"));
+const DevenirAmbassadrice = lazy(() => import("./pages/DevenirAmbassadrice"));
 
-import OAuthConsent from "./pages/OAuthConsent";
+const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
 import { useEffect } from "react";
-import Budget from "./pages/Budget";
-import Coffre from "./pages/Coffre";
-import Organisation from "./pages/Organisation";
-import Statistiques from "./pages/Statistiques";
-import Famille from "./pages/Famille";
-import Aujourdhui from "./pages/Aujourdhui";
-import BilanJournee from "./pages/BilanJournee";
-import ViderMaTete from "./pages/pulse/ViderMaTete";
-import MonRythme from "./pages/pulse/MonRythme";
-import Onboarding from "./pages/Onboarding";
-import MonEclosia from "./pages/MonEclosia";
-import MesEspaces from "./pages/MesEspaces";
-import MoiEmotions from "./pages/moi/MoiEmotions";
-import MoiObjectifs from "./pages/moi/MoiObjectifs";
-import MoiHabitudes from "./pages/moi/MoiHabitudes";
-import Business from "./pages/business/Business";
-import FicheMembre from "./pages/famille/FicheMembre";
-import StudioHome from "./pages/autonomie/StudioHome";
-import SupportEditor from "./pages/autonomie/SupportEditor";
-import Bibliotheque from "./pages/autonomie/Bibliotheque";
-import MesSupports from "./pages/autonomie/MesSupports";
+const Budget = lazy(() => import("./pages/Budget"));
+const Coffre = lazy(() => import("./pages/Coffre"));
+const Organisation = lazy(() => import("./pages/Organisation"));
+const Statistiques = lazy(() => import("./pages/Statistiques"));
+const Famille = lazy(() => import("./pages/Famille"));
+const Aujourdhui = lazy(() => import("./pages/Aujourdhui"));
+const BilanJournee = lazy(() => import("./pages/BilanJournee"));
+const ViderMaTete = lazy(() => import("./pages/pulse/ViderMaTete"));
+const MonRythme = lazy(() => import("./pages/pulse/MonRythme"));
+const Onboarding = lazy(() => import("./pages/Onboarding"));
+const MonEclosia = lazy(() => import("./pages/MonEclosia"));
+const MesEspaces = lazy(() => import("./pages/MesEspaces"));
+const MoiEmotions = lazy(() => import("./pages/moi/MoiEmotions"));
+const MoiObjectifs = lazy(() => import("./pages/moi/MoiObjectifs"));
+const MoiHabitudes = lazy(() => import("./pages/moi/MoiHabitudes"));
+const Business = lazy(() => import("./pages/business/Business"));
+const FicheMembre = lazy(() => import("./pages/famille/FicheMembre"));
+const StudioHome = lazy(() => import("./pages/autonomie/StudioHome"));
+const SupportEditor = lazy(() => import("./pages/autonomie/SupportEditor"));
+const Bibliotheque = lazy(() => import("./pages/autonomie/Bibliotheque"));
+const MesSupports = lazy(() => import("./pages/autonomie/MesSupports"));
 
-import Assistant from "./pages/autonomie/Assistant";
-import GenerateurPdf from "./pages/autonomie/GenerateurPdf";
+const Assistant = lazy(() => import("./pages/autonomie/Assistant"));
+const GenerateurPdf = lazy(() => import("./pages/autonomie/GenerateurPdf"));
 
 
 const queryClient = new QueryClient();
@@ -171,10 +173,13 @@ const AnimatedRoutes = () => {
       <ScrollToHash />
       <TopNav />
       <DiscoveryBadge />
+      <ConnectionStatus />
 
       <GuidedTour />
       <AnimatePresence mode="wait">
         <RoutesWrapper key={location.pathname}>
+          <PageLoadBoundary>
+          <Suspense fallback={<p role="status" className="mx-auto max-w-lg px-5 py-12 text-center text-sm">J’ouvre ta page…</p>}>
           <Routes location={location}>
         <Route path="/" element={<PageTransition><Index /></PageTransition>} />
         <Route path="/devenir-ambassadrice" element={<Navigate to="/" replace />} />
@@ -320,6 +325,8 @@ const AnimatedRoutes = () => {
         <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
         <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
           </Routes>
+          </Suspense>
+          </PageLoadBoundary>
         </RoutesWrapper>
       </AnimatePresence>
       <RestartTourButton />

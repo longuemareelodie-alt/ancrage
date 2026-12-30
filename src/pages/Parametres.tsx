@@ -24,6 +24,7 @@ import { toast } from "sonner";
 import ThemeToggle from "@/components/ThemeToggle";
 import NotificationPreferences from "@/components/settings/NotificationPreferences";
 import ComfortSettings from "@/components/settings/ComfortSettings";
+import InstallPWAPrompt from "@/components/InstallPWAPrompt";
 
 
 
@@ -69,6 +70,7 @@ export default function Parametres() {
         Mon menu, mes raccourcis et mon accueil →
       </Link>
 
+      <InstallPWAPrompt />
       <ComfortSettings />
 
       <div className="mb-6">

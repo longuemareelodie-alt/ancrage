@@ -246,8 +246,8 @@ const Profil = () => {
   return (
     <div className="min-h-screen bg-background">
       <SectionBlock variant="blue">
-        <div className="flex items-center justify-between">
-          <div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0 break-words">
             <h1 className="text-2xl font-bold">
               {profile?.first_name ? `Bonjour ${profile.first_name} 💛` : "Mon espace"}
             </h1>

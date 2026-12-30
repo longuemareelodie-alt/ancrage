@@ -16,5 +16,5 @@ export default function PreferencesSync({ children }: { children: ReactNode }) {
     void loadSpaces().catch(() => undefined);
   }, [uid, loading]);
 
-  return <MotionConfig reducedMotion={reduceMotion ? "always" : "never"}>{children}</MotionConfig>;
+  return <MotionConfig reducedMotion={reduceMotion ? "always" : "user"}>{children}</MotionConfig>;
 }

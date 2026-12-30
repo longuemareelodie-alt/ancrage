@@ -208,14 +208,14 @@ const Business = () => {
     <HubShell title="Business" subtitle="Ton activité, rangée. Privée, et sans pression.">
       <nav
         aria-label="Onglets Business"
-        className="-mx-6 flex snap-x gap-1.5 overflow-x-auto scroll-px-6 px-6 pb-1 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex max-w-full snap-x gap-1.5 overflow-x-auto pb-1 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {TABS.map(([k, l]) => (
           <Link
             key={k}
             ref={tab === k ? (el) => el?.scrollIntoView({ block: "nearest", inline: "nearest" }) : undefined}
             to={`/business/${k}`}
-            className={`shrink-0 snap-start whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
+            className={`min-h-11 flex items-center shrink-0 snap-start whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
               tab === k ? "border-primary bg-primary text-primary-foreground" : "border-border/70 bg-card text-foreground"
             }`}
           >

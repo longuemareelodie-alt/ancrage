@@ -98,3 +98,10 @@
 - [x] Autonomie et ressources : recherche, thèmes et fiches enregistrées, « Mes démarches » (étapes, documents, échéances, rappel facultatif), liens avec « Nanãh m’aide » ; 9 tests ciblés et contrôle téléphone sans écriture. Sans migration ni publication.
 - [x] Personnalisation : modules du Menu, raccourcis, accueil adapté, taille du texte, contraste, animations, détail et ton du Copilote, suggestions désactivables, réinitialisation ; 12 tests ciblés et contrôle téléphone et ordinateur sans écriture. Sans migration ni publication.
 - [x] Copilote intelligent (transversal) : faits, manques et suggestions distingués, éléments déjà notés, confirmation avant toute écriture, succès annoncé seulement si enregistré, alléger la journée, espaces masqués ; 10 tests ciblés et essai téléphone sans écriture. Sans migration ni publication.
+
+## Expérience mobile & PWA (sans publication)
+- [ ] Remplacer l'icône d'installation par le lapin Nanãh (choix confirmé le 29/12).
+- [ ] Corriger les lectures en échec de la journée et des réglages de notification ; fiche d'urgence et frise déjà protégées.
+- [ ] Corriger les débordements ciblés, fenêtres, zones tactiles et éléments flottants.
+- [ ] Alléger le chargement initial ; conserver le service de notifications sans cache hors ligne.
+- [ ] Vérifier les parcours mobiles, tablette et ordinateur, perte/retour de connexion et métadonnées d'installation.

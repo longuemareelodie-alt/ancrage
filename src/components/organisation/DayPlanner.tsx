@@ -4,6 +4,7 @@ import { addDays, format, isToday, isTomorrow, isYesterday } from "date-fns";
 import { fr } from "date-fns/locale";
 import { supabase } from "@/integrations/supabase/client";
 import { Checkbox } from "@/components/ui/checkbox";
+import LoadError from "@/components/LoadError";
 import { toast } from "sonner";
 import { CalendarClock, ChevronLeft, ChevronRight, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { BRAIN_STATES, usePulseState } from "@/hooks/usePulseState";
@@ -61,6 +62,8 @@ export default function DayPlanner({ userId, onChange, onEditEvent, revision = 0
   const pRef = useRef(p);
   const keyRef = useRef(key);
   const dirtyRef = useRef(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [ready, setReady] = useState(false);
   const { state: energy, save: saveEnergy } = usePulseState();
   const { profile, savePreferences, saving: savingPreferences } = useCopilotProfile();
   keyRef.current = key;
@@ -76,6 +79,10 @@ export default function DayPlanner({ userId, onChange, onEditEvent, revision = 0
       supabase.from("agenda_events").select("id,title,event_time").eq("user_id", userId).eq("event_date", key).order("event_time", { nullsFirst: true }),
       supabase.from("appointments").select("id,title,appointment_at").eq("user_id", userId).gte("appointment_at", dayStart).lte("appointment_at", dayEnd).order("appointment_at"),
     ]);
+    const failure = [pl, td, ev, appts].some((r) => !!r.error);
+    setLoadFailed(failure);
+    if (failure) return;
+    setReady(true);
     const d = pl.data as any;
     if (!dirtyRef.current) {
       const next = d ? {
@@ -99,16 +106,19 @@ export default function DayPlanner({ userId, onChange, onEditEvent, revision = 0
     );
     setSaveStatus(error ? "error" : "saved");
     if (error) toast.error("Je n'ai pas pu enregistrer. Réessaie dans un instant.");
+    return !error;
   }, [userId]);
 
   const flushPlanner = useCallback(async () => {
     window.clearTimeout(saveRef.current);
     if (!dirtyRef.current) return;
-    dirtyRef.current = false;
-    await writePlanner(pRef.current, keyRef.current);
+    const snapshot = pRef.current;
+    const saved = await writePlanner(snapshot, keyRef.current);
+    if (saved && pRef.current === snapshot) dirtyRef.current = false;
   }, [writePlanner]);
 
   const persist = (next: Planner, delay = 600) => {
+    if (!ready || loadFailed) return;
     pRef.current = next;
     setP(next);
     dirtyRef.current = true;
@@ -125,6 +135,8 @@ export default function DayPlanner({ userId, onChange, onEditEvent, revision = 0
   const goToDay = async (next: Date) => {
     setConfirmingLighten(false);
     await flushPlanner();
+    if (dirtyRef.current) return;
+    setReady(false);
     setDay(next);
   };
 
@@ -263,6 +275,9 @@ export default function DayPlanner({ userId, onChange, onEditEvent, revision = 0
     </li>
   );
 
+  if (loadFailed) return <LoadError what="ta journée" onRetry={() => void load()} />;
+  if (!ready) return <p role="status" className="py-8 text-sm text-muted-foreground">Je retrouve ta journée…</p>;
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -336,12 +351,13 @@ export default function DayPlanner({ userId, onChange, onEditEvent, revision = 0
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Les tâches souples passent au lendemain, après ta confirmation. Les rendez-vous et l'urgent ne bougent pas.</p>
         </div>
         <p role="status" className="mt-3 min-h-4 text-xs text-muted-foreground">
+          {saveStatus === "error" && <button type="button" onClick={() => void flushPlanner()} className="mr-2 min-h-11 font-semibold underline">Réessayer l’enregistrement</button>}
           {saveStatus === "saving" || savingPreferences ? "Enregistrement…" : saveStatus === "error" ? "Modification non enregistrée" : saveStatus === "saved" ? "Modifications enregistrées" : ""}
         </p>
       </Card>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="space-y-4">
+      <div className="grid min-w-0 gap-4 md:grid-cols-2">
+        <div className="min-w-0 space-y-4">
           <Card title={p.light_day ? "Ma priorité" : "Mes trois priorités"}>
             <div className="divide-y divide-border">
               {prios.map((pr, i) => (
@@ -351,7 +367,7 @@ export default function DayPlanner({ userId, onChange, onEditEvent, revision = 0
                     ref={(el) => { if (el && focusPriority && !priorityFocused.current && i === Math.max(0, prios.findIndex((x) => !x.text.trim()))) { priorityFocused.current = true; requestAnimationFrame(() => { el.scrollIntoView({ block: "center" }); el.focus(); }); } }}
                     onChange={(e) => { const a = [...p.priorities]; a[i] = { ...pr, text: e.target.value }; persist({ ...p, priorities: a }); }}
                     onBlur={() => { emitPulseChange(); }}
-                    className={`w-full bg-transparent text-[15px] outline-none placeholder:text-muted-foreground ${pr.done ? "text-muted-foreground line-through" : "text-foreground"}`} />
+                    className={`min-w-0 w-full bg-transparent text-[15px] outline-none placeholder:text-muted-foreground ${pr.done ? "text-muted-foreground line-through" : "text-foreground"}`} />
                 </label>
               ))}
             </div>
