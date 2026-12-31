@@ -13,7 +13,7 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: () => {
 } } }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "test-account" } }) }));
 vi.mock("@/hooks/usePushNotifications", () => ({ usePushNotifications: () => ({ isSupported: false }) }));
-vi.mock("@/hooks/usePulseState", () => ({ usePulseState: () => ({ state: null }) }));
+vi.mock("@/hooks/usePulseState", () => ({ BRAIN_STATES: [], usePulseState: () => ({ state: null }) }));
 vi.mock("@/hooks/useCopilotProfile", () => ({ useCopilotProfile: () => ({ profile: { preferences: { availableMinutes: null } } }) }));
 vi.mock("@/components/moi/PathTimeline", () => ({ default: () => null }));
 import SanteFicheMedicale from "@/pages/SanteFicheMedicale";
