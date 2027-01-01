@@ -100,8 +100,27 @@
 - [x] Copilote intelligent (transversal) : faits, manques et suggestions distingués, éléments déjà notés, confirmation avant toute écriture, succès annoncé seulement si enregistré, alléger la journée, espaces masqués ; 10 tests ciblés et essai téléphone sans écriture. Sans migration ni publication.
 
 ## Expérience mobile & PWA (sans publication)
-- [ ] Remplacer l'icône d'installation par le lapin Nanãh (choix confirmé le 29/12).
-- [ ] Corriger les lectures en échec de la journée et des réglages de notification ; fiche d'urgence et frise déjà protégées.
-- [ ] Corriger les débordements ciblés, fenêtres, zones tactiles et éléments flottants.
-- [ ] Alléger le chargement initial ; conserver le service de notifications sans cache hors ligne.
-- [ ] Vérifier les parcours mobiles, tablette et ordinateur, perte/retour de connexion et métadonnées d'installation.
+- [x] Remplacer l'icône d'installation par le lapin Nanãh (choix confirmé le 29/12).
+- [x] Corriger les lectures en échec de la journée et des réglages de notification ; fiche d'urgence et frise déjà protégées.
+- [x] Corriger les débordements ciblés, fenêtres, zones tactiles et éléments flottants.
+- [x] Alléger le chargement initial ; conserver le service de notifications sans cache hors ligne.
+- [x] Vérifier six pages et menu à 320, 360, 375, 430, 768 et 1280 px ; interruptions réseau simulées sur fiche/frise ; six tests ciblés réussis. Installation et mise à jour sur vrais iOS/Android non vérifiées, attendent appareil et publication autorisée.
+
+## Documents complémentaires reçus — sans publication, déploiement, migration ni paiement
+- [ ] Sécurité & confidentialité : vérifier les constats réels et tests d'accès, préparer tout SQL nécessaire sans l'appliquer.
+- [ ] Fiabilité & qualité : erreurs, boutons, sauvegardes et tests de non-régression ciblés.
+- [ ] Assistance & support : FAQ, signalements et suivi isolé ; vérifier les mécanismes existants avant toute extension.
+- [ ] Administration : centraliser les écrans autorisés ; statistiques et gestion nécessitant de nouveaux droits à présenter avant modification.
+- [ ] Écosystème unifié : liens et sources communes, sans permissions élargies.
+- [ ] Onboarding : reprise et choix facultatifs, sur le parcours existant.
+- [ ] Notifications : catégories, silence, report, doublons ; envois conservés tant qu'une modification n'est pas autorisée.
+- [ ] Bibliothèque : favoris et ressources existants, sans copie parallèle.
+- [ ] SEO : pages publiques et fichiers d'indexation, sans traceur nouveau.
+- [ ] Identité visuelle : finitions ciblées et navigation cohérente, sans reconstruction.
+- [ ] Lancement : rapport prêt / à corriger / bloquant fondé sur les vérifications, aucune mise en production.
+- [ ] Acquisition : parcours public et partage ; inscription marketing à examiner avant création d'un stockage ou envoi.
+- [ ] Fidélisation : reprise, progression factuelle et assistance, aucun mécanisme financier.
+
+- Sécurité : contrôles de base sans constat ; analyse approfondie lancée le 01/01, résultat attendu. Ne constitue pas une preuve réelle d’isolation entre comptes.
+- Ensemble des tests : 491 réussis / 11 anciens échecs sur page d’achat et mentions d’essai gratuit ; corrections de fiabilité à traiter sans changer le paiement.
+- Ordre des documents complémentaires : attend le choix de la propriétaire ; priorité utilisée « Sécurité et lancement ».
